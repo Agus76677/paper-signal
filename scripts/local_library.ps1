@@ -34,5 +34,10 @@ try {
     $logDir = Join-Path $privateRoot 'daily'
     [void](New-Item -ItemType Directory -Path $logDir -Force)
     & $python -m scripts.library_worker --repo $Repository --institution --tdm *> (Join-Path $logDir 'last-sync.log')
-    exit $LASTEXITCODE
+    $dailyExit = $LASTEXITCODE
+    if (Test-Path -LiteralPath (Join-Path $privateRoot 'replay/queues')) {
+        & $python -m scripts.library_worker --repo $Repository --institution --tdm --replay *> (Join-Path $logDir 'last-replay.log')
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    }
+    exit $dailyExit
 } finally { Pop-Location }

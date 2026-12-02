@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from auto_paper_download.downloader import download_from_dois, load_env_file
 from auto_paper_download.ratelimit import Ledger
-from auto_paper_download.real_browser import RealBrowser
+from auto_paper_download.real_browser import PDF_JS, RealBrowser
 
 from scripts.common import iso_utc, now_utc, write_json_atomic
 from scripts.configure_harvester import normalize_connection
@@ -34,6 +34,11 @@ class LibraryChrome(RealBrowser):
     def _run(self, *args, timeout=90):
         if args and args[0] == "goto" and getattr(self, "publisher_landing", None):
             args = ("goto", self.publisher_landing)
+        if args == ("run-code", PDF_JS):
+            # Some Xplore pages show the document title before the PDF link is mounted.
+            wait = """await page.waitForSelector('meta[name="citation_pdf_url"], a[href*="stamp.jsp"], a[href*="/pdf"]',
+                      {state:"attached", timeout:15000}).catch(() => {});"""
+            args = ("run-code", "async page => {" + wait + "return (" + PDF_JS + ")(page);}")
         cli = Path(self.cli or "")
         if os.name != "nt" or cli.suffix.lower() != ".cmd":
             return super()._run(*args, timeout=timeout)
@@ -41,13 +46,17 @@ class LibraryChrome(RealBrowser):
         node = shutil.which("node")
         if not node or not entry.is_file():
             raise RuntimeError("project Playwright CLI not installed")
-        proc = subprocess.run([node, str(entry), "-s=" + self.session, *args], env=self._env(),
+        proc = subprocess.run([node, str(entry), "-s=" + self.session, *args], env=self._env(), cwd=self.work_dir,
                               capture_output=True, encoding="utf-8", errors="replace", timeout=timeout)
+        if args[0] == "run-code" and not re.search(r"B64:\d+:", proc.stdout):
+            reply = (proc.stderr + proc.stdout).lower()
+            self.download_error = ("publisher_response_timeout" if "timeout" in reply or "timed out" in reply
+                                   else "browser_did_not_return_pdf")
         # Never log CLI output: a successful response contains the full PDF.
         return proc.stdout + proc.stderr
 
 
-def publisher_landing(doi, ledger):
+def publisher_record(doi, ledger):
     """Use the deposited canonical publisher page. An authenticated resource portal may use its own host."""
     import requests
     from auto_paper_download.ratelimit import install
@@ -60,22 +69,28 @@ def publisher_landing(doi, ledger):
             work = reply.json()["message"]
             url = work.get("resource", {}).get("primary", {}).get("URL", "")
             if work["DOI"].lower() == doi and shareable_url(url):
-                return url
+                return url, work.get("page") or ""
         except (requests.RequestException, ValueError, KeyError, RuntimeError):
             pass
-    return "https://doi.org/" + doi
+    return "https://doi.org/" + doi, ""
 
 
-def publisher_version(pdf, doi):
+def publisher_version(pdf, doi, published_pages=""):
     import fitz
     with fitz.open(pdf) as doc:
-        text = " ".join(doc[0].get_text().split()).casefold().replace("’", "'")
+        first = doc[0].get_text()
+        text = " ".join(first.split()).casefold().replace("’", "'")
+        pages = re.fullmatch(r"(\d+)\s*[-–]\s*(\d+)", published_pages)
+        matches_pages = bool(pages and int(pages[2]) - int(pages[1]) + 1 == len(doc)
+                             and pages[1] in first.splitlines() and pages[2] in doc[-1].get_text().splitlines())
     if ("author's version" in text or "author accepted manuscript" in text or
             ("accepted for publication" in text and "not been fully edited" in text)):
         return "accepted_manuscript", "The first page identifies the accepted author's version."
     if "version of record" in text or (doi.lower() in text and "date of publication" in text
-            and re.search(r"ieee transactions on [a-z ,:]+, vol\.\s*\d+, no\.\s*\d+", text)):
+            and re.search(r"ieee transactions on [^.\n]{3,160}, vol\.\s*\d+, no\.\s*\d+", text)):
         return "version_of_record", "Publisher copy identifies the version of record or the journal issue, date and article DOI on page 1."
+    if matches_pages and doi.lower() in text and "conference" in text and "©" in text:
+        return "version_of_record", f"Publisher proceedings, imprint and DOI on page 1; printed pages match Crossref {published_pages}."
     return "unknown", "Publisher supplied the file without an unambiguous version marker on page 1."
 
 
@@ -107,11 +122,12 @@ def browser_status(reason: str) -> str:
     return "browser_unavailable"
 
 
-def check_cooldown(doi, paper, ledger):
+def site_cooldown(doi, paper, ledger):
     hosts = {urlsplit(paper.get("url", "")).hostname, urlsplit(paper.get("pdf_url", "")).hostname,
              {"10.1109": "ieeexplore.ieee.org", "10.23919": "ieeexplore.ieee.org",
               "10.1145": "dl.acm.org"}.get(doi.split("/")[0]), "browser:" + doi.split("/")[0]}
-    return any(ledger.cooling(h) for h in hosts if h)
+    deadlines = [r[0] for h in hosts if h for r in ledger.db.execute("SELECT until FROM cooldown WHERE host=?", (h,))]
+    return max(deadlines, default=0)
 
 
 def acquire_private(paper, library, ledger, allow_browser):
@@ -121,10 +137,11 @@ def acquire_private(paper, library, ledger, allow_browser):
     stamp = now_utc().strftime("%Y%m%dT%H%M%S%fZ")
     receipt_path = library / "receipts" / slug / "downloads" / (stamp + ".json")
     outcome = {"doi": doi, "at": iso_utc(now_utc()), "status": "no_private_route", "route": "none"}
+    published_pages = ""
 
     def accept(path, route, url):
         official = "https://doi.org/" + doi
-        version, evidence = publisher_version(path, doi)
+        version, evidence = publisher_version(path, doi, published_pages)
         src = {"route": route, "url": url if url and shareable_url(url) else official,
                "record": official, "version": version, "version_evidence": evidence,
                "downloaded_at": iso_utc(now_utc())}
@@ -133,8 +150,10 @@ def acquire_private(paper, library, ledger, allow_browser):
         return result
 
     try:
-        if check_cooldown(doi, paper, ledger):
+        until = site_cooldown(doi, paper, ledger)
+        if until > time.time():
             outcome["status"] = "cooldown_or_limit"
+            outcome["retry_after"] = until
             return None, outcome
         from auto_paper_download.downloader import classify_publisher
         publisher = (classify_publisher(doi) or "").casefold()
@@ -151,17 +170,27 @@ def acquire_private(paper, library, ledger, allow_browser):
             return None, outcome
         outcome["route"] = "institution_chrome"
         browser = LibraryChrome(session="paper-signal-library", ledger=ledger)
-        browser.publisher_landing = publisher_landing(doi, ledger)
+        browser.publisher_landing, published_pages = publisher_record(doi, ledger)
+        browser.work_dir = library / "tool-config/browser"
+        browser.work_dir.mkdir(parents=True, exist_ok=True)
         ready, why = browser.available()
         if not ready:
             outcome["status"] = browser_status(why)
             return None, outcome
         try:
+            host = urlsplit(browser.publisher_landing).hostname
+            if host:
+                ledger.pace_request(host, "browser")
             result = browser.download(doi, base / "institution" / slug / stamp)
             if result.status == "ok" and result.saved_path:
                 return accept(result.saved_path, "institution_chrome", result.url), outcome
+            if host and result.status == "challenge":
+                from auto_paper_download.ratelimit import COOLDOWN_S
+                ledger.block(host, "browser challenge", seconds=COOLDOWN_S)
             outcome["status"] = ("cooldown_or_limit" if result.status == "rate_limited"
                                  else browser_status(result.reason or result.status))
+            if result.reason == "no PDF link or no result from page" and getattr(browser, "download_error", None):
+                outcome["status"] = browser.download_error
             if result.http is not None:
                 outcome["http_status"] = result.http
         finally:
@@ -170,6 +199,6 @@ def acquire_private(paper, library, ledger, allow_browser):
         outcome["status"] = "identity_or_pdf_invalid" if isinstance(exc, ValueError) else browser_status(str(exc))
     finally:
         outcome["finished_at"] = iso_utc(now_utc())
-        outcome["retry_after"] = time.time() + 86400
+        outcome.setdefault("retry_after", time.time() + 86400)
         write_json_atomic(receipt_path, outcome)
     return None, outcome

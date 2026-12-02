@@ -699,17 +699,7 @@ def main() -> int:
     )
     if args.queue:
         from scripts.fulltext_queue import write_queue
-        missing = [p for p in candidates["papers"] if p.get("reading_track") == "backfill"
-                   and p.get("fulltext_status") != "available" and p not in prepared]
-        # Rate publicly available abstracts once so newly acquired subscription PDFs can
-        # enter local selection without disclosing their contents to an external LLM.
-        deferred = []
-        if missing:
-            try:
-                deferred, _ = rank_all(missing, config, mock=args.mock)
-            except RuntimeError as exc:
-                LOGGER.warning("Private queue retained for later review: %s", safe_error(exc))
-        write_queue(args.queue, candidates["papers"], ranked + deferred, issue)
+        write_queue(args.queue, candidates["papers"], ranked, issue)
     if reuse_issue:
         write_json_atomic(Path(args.data_dir) / "latest.json", existing)
         return 0

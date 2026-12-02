@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 import sys
@@ -22,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "private-library"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from scripts.common import load_config, make_session, write_json_atomic
+from scripts.common import canonical_key, load_config, make_session, write_json_atomic
 from scripts.pdf_identity import validate_pdf
 from scripts.paper_links import download_pdf
 
@@ -34,9 +35,15 @@ def private_path(path: Path, library: Path = LIBRARY) -> Path:
     return path
 
 
+def library_slug(paper: dict) -> str:
+    key = canonical_key(paper)
+    raw = key[4:] if key.startswith("doi:") else key
+    return re.sub(r"[^a-zA-Z0-9._-]", "_", raw)
+
+
 def save_verified(path: Path, paper: dict, source: dict, library: Path = LIBRARY) -> dict:
     checks = validate_pdf(path, paper)
-    slug = paper["identifiers"]["doi"].replace("/", "_")
+    slug = library_slug(paper)
     dest = private_path(library / "papers" / slug / (checks["sha256"] + ".pdf"), library)
     dest.parent.mkdir(parents=True, exist_ok=True)
     if path.resolve() != dest:
@@ -78,7 +85,7 @@ def enrich_private(receipt: dict, library: Path = LIBRARY) -> dict:
     enriched.update(
                     visibility="private", ranking_status="pending_current_ranker",
                     notice="Images and evidence refer to this PDF version; not automatically published.")
-    slug = paper["identifiers"]["doi"].replace("/", "_")
+    slug = library_slug(paper)
     write_json_atomic(library / "preview" / (slug + ".json"), enriched)
     receipt["card_status"] = "private_evidence_extracted_ranking_pending"
     write_json_atomic(library / "receipts" / slug / (checks["sha256"] + ".json"), receipt)

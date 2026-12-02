@@ -168,15 +168,7 @@ schedule:
   - cron: '50 23 * * *'
 ```
 
-GitHub cron 默认按 UTC 运行，因此对应北京时间次日 07:50。流程顺序为：
-
-1. 单元测试；
-2. 抓取与本地过滤；
-3. LLM 评级、Top 10、更新去重账本；
-4. 生成 `docs/`；
-5. commit + pull --rebase + push；
-6. 发布 GitHub Pages；
-7. 微信推送。
+每天北京时间 07:50 触发。Actions 抓取候选后，先从预印本、作者稿和 DOI 多来源获取并核验全文，再从同一份 PDF 提取原图、页码和实验段落，交给现有评级与 Top 10 筛选。公开期数发布后，剩余补读候选的公开摘要也可用于私人队列评级。学校登录、订阅全文及其原图保存在本机。Windows 任务在用户登录后每 30 分钟接收新期数，离线后可补取最近 14 天的清单。[全文自动化与私人卡片使用说明](FULLTEXT_RECOVERY.md)
 
 GitHub 官方说明 schedule 在负载高峰可能延迟，因此“08:00 前”是正常情况下的目标而不是平台 SLA。如果 08:00 是硬约束，可把 cron 提前到 `45 23 * * *`，或使用有执行 SLA 的外部调度器触发 `workflow_dispatch`。
 
@@ -193,7 +185,7 @@ GitHub 官方说明 schedule 在负载高峰可能延迟，因此“08:00 前”
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-fulltext.txt
 $env:PYTHONUTF8 = '1'
 python scripts/dry_run.py
 python -m http.server 8000 --directory work/preview/docs
@@ -261,7 +253,7 @@ OpenAlex 429/5xx 会有限重试，单个检索组失败不会丢掉其他组的
 
 - `enrich_papers.py` 下载公开 PDF（单篇上限 35 MiB），使用 PyMuPDF 渲染带图注的图表区域，因此向量图也能保留。不会用 AI 配图替代原图。自动裁切可能包含相邻文字；卡片标为“节选”，可放大并跳转 PDF 页码核对。
 - 每篇最多三张不同图表，优先硬件架构、数据流、互连和流水线。横滑或点击 01/02/03 切换，每图附独立中文解读。Gemini 同时读取真实裁图和图注/页内上下文；OpenAI-compatible 路径依据图注及上下文解读，不声称看到了未提供的图像。
-- PDF 与全文摘录只在忽略的 `work/` 中暂存；公开目录只保存最终入选论文的图像、摘要解读和短证据引文，保留原文链接与 PDF 哈希。
+- Actions 的公开 PDF 在忽略的 `work/` 中暂存，本机校验通过的全文长期保存在忽略的 `private-library/papers/`；公开目录只保存最终入选论文的图像、摘要解读和短证据引文，保留原文链接与 PDF 哈希。
 - 模型读取带页码的原文片段，优先提取器件/工艺、LUT/FF/DSP/BRAM、频率、延迟、吞吐、功耗和同条件基线。每个结果须带连续原文引句；程序统一 PDF 断行、空格与 LaTeX 数学符号后，校验引句确实出现在该页片段，且结果数字出现在引句里。单篇不重复引文合计限制为 180 英文词。未通过的结果重试或丢弃，不以猜测补齐。
 - 页码、连续引句与数字校验能防止无来源数字；语义解释仍需阅读原文复核。CPU/GPU 结果、理论界和 FPGA/ASIC 实测必须区分。没有硬件实验时明确说明，不把“未报告”写成零开销或零资源。
 - 如果当前引句只覆盖本文测量值、未覆盖对比表另一行的基线，保留已核验的本文指标，删除未获支持的基线数字，并在卡片上说明，不把它变成无依据的加速比。

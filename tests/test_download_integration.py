@@ -8,7 +8,7 @@ import fitz
 
 from scripts.common import load_config
 from scripts.configure_harvester import NAME, normalize_connection
-from scripts.fulltext_queue import write_queue
+from scripts.fulltext_queue import review_pending, write_queue
 from scripts.institutional_fulltext import browser_status, publisher_version
 from scripts.library_worker import pdf_experiments, verified_receipt
 from scripts.public_fulltext import PublicFulltexts, shareable_url
@@ -97,6 +97,29 @@ class DownloadIntegrationTests(unittest.TestCase):
         review = {"experiments": [{"value": "500 MHz", "evidence_quote": "Different version at 500 MHz on Artix-7."}]}
         res = pdf_experiments(review, e)
         self.assertEqual([(r["page"], r["value"]) for r in res], [(2, "125 MHz")])
+
+    def test_deferred_review_sends_only_public_abstract_and_does_not_repeat(self):
+        f = self.root / "queue.json"
+        p = {**self.paper, "reading_track": "backfill", "evidence": [{"text": "do not transmit"}]}
+        f.write_text(json.dumps({"candidates": [p]}))
+        with patch("scripts.rank_papers.rank_all", return_value=([{**p, "stars": 1}], {})) as rank:
+            review_pending(f)
+            review_pending(f)
+            self.assertEqual(rank.call_count, 1)
+            self.assertNotIn("evidence", rank.call_args.args[0][0])
+            self.assertEqual(json.loads(f.read_bytes())["candidates"][0]["review_basis"], "public_abstract")
+        f.write_text(json.dumps({"candidates": [dict(p, visibility="private")]}))
+        with self.assertRaisesRegex(ValueError, "publicly sourced"):
+            review_pending(f)
+
+    def test_preprint_without_doi_can_be_permanently_archived(self):
+        paper = {**self.paper, "identifiers": {"eprint": "2026/4"}}
+        pdf = self.root / "no-doi.pdf"
+        pdf.write_bytes(self.pdf)
+        library = self.root / "library"
+        r = save_verified(pdf, paper, {"route": "direct", "version": "preprint"}, library)
+        self.assertEqual(r["verification"]["doi_relation"], "no DOI supplied")
+        self.assertEqual(verified_receipt(library, paper)["pdf_path"], r["pdf_path"])
 
     def test_repair_assignment_is_idempotent_and_status_distinguishes_auth(self):
         f = self.root / ".env"

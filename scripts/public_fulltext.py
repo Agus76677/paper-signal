@@ -12,7 +12,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 import requests
 
-from scripts.common import canonical_key, iso_utc, now_utc, read_json, write_json_atomic
+from scripts.common import canonical_key, iso_utc, normalize_title, now_utc, read_json, write_json_atomic
 from scripts.paper_links import download_pdf, landing_pdf, public_mirror_pdf
 from scripts.pdf_identity import validate_pdf
 
@@ -67,6 +67,7 @@ class SourceSession(requests.Session):
         self.headers["User-Agent"] = config["project"]["user_agent"]
         self.trust_env = os.getenv("PAPER_SIGNAL_DIRECT_NETWORK") != "1"
         self.locations = {}
+        self.alternates = []
         self.last_pdf_url = ""
         self.hooks["response"].append(self.observe)
         install(ledger, [self], channel="oa")
@@ -94,7 +95,12 @@ class SourceSession(requests.Session):
             for location in (data.get("locations") or []) + (data.get("oa_locations") or []):
                 if isinstance(location, dict):
                     url = location.get("pdf_url") or location.get("url_for_pdf")
-                    self.locations[url] = VERSIONS.get(location.get("version"), "unknown")
+                    version = VERSIONS.get(location.get("version"), "unknown")
+                    self.locations[url] = version
+                    if location.get("is_oa") or host == "api.unpaywall.org":
+                        landing = location.get("landing_page_url") or location.get("url_for_landing_page") or ""
+                        if (url and shareable_url(url)) or (landing and shareable_url(landing)):
+                            self.alternates.append((url or "", landing, version))
             for entry in (data.get("message") or {}).get("link", []) if host == "api.crossref.org" else []:
                 self.locations[entry.get("URL")] = VERSIONS.get(entry.get("content-version"), "unknown")
         elif response.request.method == "GET" and not response.is_redirect:
@@ -148,13 +154,35 @@ class PublicFulltexts:
             except (requests.RequestException, RuntimeError, ValueError) as exc:
                 reasons.append(label + "=" + failure_code(exc))
 
+    def repository_sources(self, paper, doi):
+        for pdf, record, version in self.session.alternates[:6]:
+            if not pdf and shareable_url(record):
+                try:
+                    pdf = landing_pdf(self.session, {**paper, "url": record})
+                except (requests.RequestException, RuntimeError, ValueError):
+                    continue
+            if pdf and shareable_url(pdf):
+                yield {"url": pdf, "record": record if shareable_url(record) else "https://doi.org/" + doi,
+                       "version": version, "route": "oa_repository"}
+        # A separate, exact-DOI lookup can identify a public preprint or author's copy.
+        response = self.session.get("https://api.semanticscholar.org/graph/v1/paper/DOI:" + doi,
+                                    params={"fields": "title,externalIds,openAccessPdf"})
+        response.raise_for_status()
+        result = response.json()
+        oa = result.get("openAccessPdf") or {}
+        url = oa.get("url", "")
+        if (isinstance(url, str) and shareable_url(url) and
+                str((result.get("externalIds") or {}).get("DOI", "")).lower() == doi and
+                normalize_title(result.get("title", "")) == normalize_title(paper["title"])):
+            yield basic_source(url, "Semantic Scholar", paper)
+
     def resolve(self, paper: dict):
         """Return (verified cache path, source, failures). A miss is retried on a later run."""
         from auto_paper_download.clients import OpenAlexClient, UnpaywallClient, CrossrefClient
         from auto_paper_download.ratelimit import LimitReached
         doi = paper.get("identifiers", {}).get("doi", "").lower()
         known = self.options.get("public_copies", {}).get(doi, {})
-        signature = json.dumps([canonical_key(paper), paper["title"], paper.get("authors"), paper.get("url"),
+        signature = json.dumps(["oa-locations-v2", canonical_key(paper), paper["title"], paper.get("authors"), paper.get("url"),
                                 paper.get("pdf_url"), paper.get("pdf_candidates"), known], sort_keys=True)
         key = hashlib.sha256(signature.encode()).hexdigest()
         cached = self.cache / (key + ".pdf")
@@ -195,6 +223,8 @@ class PublicFulltexts:
                 contact = os.getenv("OPENALEX_MAILTO") or self.config.get("sources", {}).get("openalex_mailto")
                 if doi and not source and contact and self.budget > 0:
                     start = time.monotonic()
+                    self.session.alternates.clear()
+                    visited = set()
                     try:
                         for cls, arg in [(OpenAlexClient, "mailto"), (UnpaywallClient, "email"), (CrossrefClient, "mailto")]:
                             if time.monotonic() - start >= self.budget:
@@ -213,6 +243,25 @@ class PublicFulltexts:
                                 break
                             except (requests.RequestException, ValueError, RuntimeError, OSError) as exc:
                                 reasons.append(cls.__name__.removesuffix("Client") + "=" + failure_code(exc))
+                            if self.session.last_pdf_url:
+                                visited.add(self.session.last_pdf_url)
+                        if not source and time.monotonic() - start < self.budget:
+                            try:
+                                for alternative in self.repository_sources(paper, doi):
+                                    if time.monotonic() - start >= self.budget:
+                                        reasons.append("doi_budget_deferred")
+                                        break
+                                    if alternative["url"] in visited:
+                                        continue
+                                    visited.add(alternative["url"])
+                                    try:
+                                        staging.write_bytes(download_pdf(self.session, alternative["url"]))
+                                        source = accept(alternative)
+                                        break
+                                    except (requests.RequestException, RuntimeError, ValueError, OSError) as exc:
+                                        reasons.append(alternative["route"] + "=" + failure_code(exc))
+                            except (requests.RequestException, RuntimeError, ValueError, OSError) as exc:
+                                reasons.append("repository_lookup=" + failure_code(exc))
                     finally:
                         self.budget -= time.monotonic() - start
                 elif doi and not source:

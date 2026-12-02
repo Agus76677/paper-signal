@@ -28,6 +28,10 @@ class LibraryHandler(SimpleHTTPRequestHandler):
         else:
             area = "daily"
         root = LIBRARY / area / "site"
+        if route in {"/recovery/", "/recovery/index.html"}:
+            return str(LIBRARY / "preview/index.html")
+        if area == "daily" and not (root / "index.html").is_file():
+            root = LIBRARY.parent / "docs"
         match = re.fullmatch(r"/pdf/([a-f0-9]{64})\.pdf", route)
         if match:
             hits = list((LIBRARY / "papers").glob("*/" + match[1] + ".pdf"))

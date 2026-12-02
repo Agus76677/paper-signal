@@ -128,15 +128,6 @@ jobs:
           if [ "$REFRESH_TODAY" = 'true' ]; then flags+=(--refresh-existing); fi
           python scripts/rank_papers.py --input work/enriched.json --queue work/fulltext-queue.json "${flags[@]}"
 
-      - name: Deliver public candidate manifest to the private local worker
-        if: ${{ !inputs.rebuild_only }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ inputs.replay_run && 'paper-signal-replay' || 'paper-signal-fulltext' }}
-          path: work/fulltext-queue.json
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Build static card feed
         if: ${{ !inputs.replay_run }}
         run: python scripts/build_site.py
@@ -181,3 +172,16 @@ jobs:
           WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
           SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
         run: python scripts/notify_wechat.py
+
+      - name: Review remaining public abstracts for the local library
+        if: ${{ !cancelled() && !inputs.rebuild_only && hashFiles('work/fulltext-queue.json') != '' }}
+        run: python -m scripts.fulltext_queue work/fulltext-queue.json
+
+      - name: Deliver public candidate manifest to the private local worker
+        if: ${{ !cancelled() && !inputs.rebuild_only && hashFiles('work/fulltext-queue.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.replay_run && 'paper-signal-replay' || 'paper-signal-fulltext' }}
+          path: work/fulltext-queue.json
+          if-no-files-found: error
+          retention-days: 14
