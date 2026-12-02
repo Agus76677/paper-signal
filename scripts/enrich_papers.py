@@ -11,6 +11,7 @@ import hashlib
 import logging
 import re
 import sys
+import unicodedata
 from difflib import SequenceMatcher
 from html.parser import HTMLParser
 from pathlib import Path
@@ -93,8 +94,18 @@ def landing_pdf(session, paper: dict) -> str:
     return link if similarity >= .88 and link.startswith("https://") else ""
 
 
+def normalized_evidence(value: str) -> str:
+    value = unicodedata.normalize("NFKC", value).replace("\u00ad", "")
+    value = re.sub(r"(?<=[A-Za-z])-\s*\n\s*(?=[A-Za-z])", "", value)
+    value = value.replace("\\times", "×").replace("$", "").replace("{,}", ",")
+    value = re.sub(r"\^\{([^{}]+)\}", r"^\1", value)
+    value = value.replace("’", "'").replace("‘", "'")
+    value = re.sub(r"(?<=\d)\s*×\s*(?=\d)", "×", value)
+    return re.sub(r"\s+", " ", value).strip()
+
+
 def evidence_text(value: str) -> str:
-    return re.sub(r"\s+", " ", value.replace("\u00ad", "")).strip().casefold()
+    return normalized_evidence(value).casefold()
 
 
 def extract_evidence(doc, max_chars: int = 20000) -> list[dict]:
@@ -102,7 +113,9 @@ def extract_evidence(doc, max_chars: int = 20000) -> list[dict]:
     for number, page in enumerate(doc):
         if number >= 60:
             break
-        text = page.get_text("text", sort=True).replace("\u00ad", "")
+        # Preserve the PDF's logical column order. Geometric y-sorting can
+        # interleave two-column papers and corrupt experimental sentences.
+        text = page.get_text("text", sort=False).replace("\u00ad", "")
         for offset in range(0, len(text), 1400):
             chunk = text[offset:offset + 1700]
             score = len(EXPERIMENT.findall(chunk))

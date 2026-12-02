@@ -143,6 +143,9 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(rejected, 0)
         for replacement in ({"value": "900 MHz"}, {"value": "24 LUTs"}, {"evidence_id": "p8-0"}, {"evidence_quote": "Our FPGA reaches 900 MHz with no cost."}):
             self.assertEqual(validate_experiments([{**row, **replacement}], paper), ([], 1))
+        math_paper = {"abstract": r"Our FPGA reports a speedup of $4.80\times$ over the baseline in the evalua-\ntion.".replace(r"\n", "\n")}
+        math_row = {**row, "value": "4.80×", "evidence_id": "abstract", "evidence_quote": "Our FPGA reports a speedup of 4.80× over the baseline in the evaluation."}
+        self.assertEqual(len(validate_experiments([math_row], math_paper)[0]), 1)
 
     def test_real_pdf_rendering_and_evidence_extraction(self) -> None:
         import fitz
