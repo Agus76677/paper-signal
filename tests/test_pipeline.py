@@ -201,8 +201,10 @@ class PipelineTests(unittest.TestCase):
     def test_focus_contradiction_does_not_reject_honest_asic_limitations(self) -> None:
         paper = {"id":"scope", "title":"scope", "mock_stars":0}
         row = {**_mock_result(paper), "focus":"pqc_hardware", "hardware_note":"攻击评估运行于ARM，未直接涉及FPGA/ASIC硬件加速器设计。"}
-        with self.assertRaises(ValueError):
-            _validate_batch({"papers":[row]},[paper])
+        self.assertEqual(_validate_batch({"papers":[row]},[paper])["scope"]["focus"],"pqc_theory")
+        row.update({"focus":"fhe_hardware", "hardware_note":"该算法不涉及FPGA/ASIC的RTL定制，可为自举调度提供参考。"})
+        self.assertEqual(_validate_batch({"papers":[row]},[paper])["scope"]["focus"],"fhe_system")
+        row["focus"] = "pqc_hardware"
         row["hardware_note"] = "实现了FPGA硬件架构，未提供ASIC流片实测，不能把综合估算视为芯片测量。"
         self.assertEqual(_validate_batch({"papers":[row]},[paper])["scope"]["focus"],"pqc_hardware")
 

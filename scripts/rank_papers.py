@@ -48,6 +48,7 @@ SYSTEM_PROMPT = r"""
 3 星：极度稀缺，允许整批没有 3 星。仅限：颠覆性密码分析/攻防突破；跨数量级性能跃升（如 FHE LLM 推理质变）；解决长期硬瓶颈的范式级架构；或头部组在顶刊/顶会刚放榜且有重量级 SOTA 基准。必须给出一句尖锐、具体的“为何出金”。仅仅来自顶刊、声称 SOTA、或小幅改进绝不够 3 星。
 
 对每篇论文输出：与输入 id 完全相同的 id、stars（0-3 整数）、简明中文标题、2-3 个精准英文短标签、summary、highlight、pain_point、innovation、metrics、gold_reason，以及下列新增字段。无关字段使用空字符串。
+中文采用硬件领域常用术语：chiplet译为芯粒，side-channel译为侧信道；指标名优先中文，保留必要英文缩写。
 focus 必须为 pqc_hardware / pqc_theory / fhe_hardware / fhe_system / other 之一。只有主要贡献是抗量子密码、格密码及相关密码分析才属于 PQC；背景里提到 PQC 不算。Falcon 勒索软件检测、泛泛的密码资产管理、普通联邦学习、TEE/MPC 不是主线，标 other。FHE 仅保留以同态计算本身为核心贡献的系统/算法/硬件，不保留把加密当配件的应用。
 对 1-3 星：summary 用 90-160 字中文、3-4 句具体解释“做什么、怎么做、解决什么、限制是什么”；不能用空话凑字。highlight / pain_point / innovation 各 40-110 字。0 星 summary 仍 <=40 字，可标记噪音。
 hardware_note：用 50-120 字给 FPGA/ASIC 研究者的判断：可迁移的数据流、算子、访存、并行度、防护开销，或说明为什么理论/CPU/GPU 结果不能等同硬件实现。
@@ -357,8 +358,12 @@ def _validate_batch(
         cleaned["hardware_note"] = str(row.get("hardware_note") or "").strip()
         if not cleaned["hardware_note"]:
             raise ValueError("Missing hardware interpretation")
-        if focus.endswith("hardware") and re.search(r"(?:未|没有|不)(?:直接)?(?:涉及|提供|进行|包含).{0,5}(?:FPGA[/／]ASIC(?:硬件)?(?:加速器)?(?:设计|实现)|定制硬件(?:设计|实现)|硬件加速器设计)", cleaned["hardware_note"], re.I):
-            raise ValueError("focus says hardware but hardware_note explicitly says no FPGA/ASIC implementation. Classify software attacks/theory as pqc_theory and software FHE as fhe_system; do not claim a hardware accelerator.")
+        if focus.endswith("hardware") and re.search(r"(?:未|没有|不)(?:直接)?(?:涉及|提供|进行|包含).{0,5}(?:FPGA[/／]ASIC(?:的)?(?:RTL|硬件|加速器|设计|实现)|定制硬件(?:设计|实现)|硬件加速器设计)", cleaned["hardware_note"], re.I):
+            # An explicit no-hardware statement is stronger than the model's
+            # contradictory enum. Keep a useful software result, correctly named.
+            focus = "fhe_system" if focus.startswith("fhe_") else "pqc_theory"
+            cleaned["focus"] = focus
+            cleaned["focus_correction"] = "明确未涉及定制硬件，按原文解读纠正分类"
         diagnostics = []
         cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]], diagnostics)
         if rejected and not cleaned["experiments"] and stars > 0 and focus != "pqc_theory":

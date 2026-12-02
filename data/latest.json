@@ -45,7 +45,7 @@
   "selection": {
     "pqc": 8,
     "fhe": 2,
-    "hardware": 10,
+    "hardware": 9,
     "policy": {
       "max_theory_papers": 1,
       "require_pqc_title_or_hardware": true,
@@ -383,7 +383,7 @@
       "pdf_pages": 24,
       "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
       "stars": 2,
-      "title_zh": "面向ML-KEM的高阶旁路安全硬件实现设计框架",
+      "title_zh": "面向ML-KEM的高阶侧信道防护硬件设计框架",
       "tags": [
         "PQC",
         "ML-KEM",
@@ -701,7 +701,7 @@
       "pdf_pages": 24,
       "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
       "stars": 2,
-      "title_zh": "HRaccoon：高性能可配置抗旁路攻击Raccoon硬件加速器",
+      "title_zh": "HRaccoon：可配置的高性能抗侧信道硬件加速器",
       "tags": [
         "PQC",
         "Raccoon Signature",
@@ -1516,7 +1516,7 @@
       "pdf_pages": 46,
       "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
       "stars": 2,
-      "title_zh": "REED：面向全同态加密的多芯片小芯片加速器",
+      "title_zh": "REED：面向全同态加密的芯粒加速器",
       "tags": [
         "FHE",
         "Chiplet",
@@ -1655,14 +1655,14 @@
       "innovation": "利用树形结构计算低成本的粗粒度对数配分锚点，在保留原始logits基础上采用正数载体和单侧倒数逼近，并证明了输出误差界限与O(n)时间复杂度。",
       "metrics": "在128密钥实验中，相比THOR和Cho Alg. 2，最大绝对误差分别降低高达3.0×10^4和7.3×10^4倍，加速比最高达2.36×和4.80×。",
       "gold_reason": "针对FHE大模型推理中长期存在的Softmax性能瓶颈，提出了巧妙的误差抵消机制与严格的数学误差界限，在多个大模型与基准上实现了数量级的精度提升与明显的延迟下降。",
-      "focus": "fhe_hardware",
-      "hardware_note": "该算法专为CKKS同态矩阵算术设计，不涉及FPGA/ASIC的RTL定制，但其算子数据流（树形对数配分、Goldschmidt求逆迭代、计数感知合并）对同态密码加速器的向量槽分配、自举调度及多模运算单元设计具有高度的可迁移参考价值。",
+      "focus": "fhe_system",
+      "hardware_note": "实验平台为 Intel Xeon Gold 6530 CPU（PDF 第9页）。该算法专为CKKS同态矩阵算术设计，不涉及FPGA/ASIC的RTL定制，但其算子数据流（树形对数配分、Goldschmidt求逆迭代、计数感知合并）对同态密码加速器的向量槽分配、自举调度及多模运算单元设计具有高度的可迁移参考价值。",
       "experiments": [
         {
           "metric": "最大绝对误差相对THOR降低倍数 (Llama masked)",
           "value": "3.0×10^4",
           "baseline": "THOR",
-          "conditions": "128 keys | logits [−15.3, 66.9]",
+          "conditions": "Intel Xeon Gold 6530 CPU，8线程（平台见PDF第9页）；128 keys | logits [−15.3, 66.9]",
           "evidence_quote": "In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to 3.0×10^4 and 7.3×10^4 and achieves speedups of up to 2.36× and 4.80×, respectively.",
           "page": 0
         },
@@ -1670,7 +1670,7 @@
           "metric": "加速比相对THOR (Llama masked)",
           "value": "2.36×",
           "baseline": "THOR",
-          "conditions": "128 keys | logits [−15.3, 66.9]",
+          "conditions": "Intel Xeon Gold 6530 CPU，8线程（平台见PDF第9页）；128 keys | logits [−15.3, 66.9]",
           "evidence_quote": "In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to 3.0×10^4 and 7.3×10^4 and achieves speedups of up to 2.36× and 4.80×, respectively.",
           "page": 0
         },
@@ -1678,7 +1678,7 @@
           "metric": "加速比相对Cho Alg. 2 (Llama full)",
           "value": "4.80×",
           "baseline": "Cho Alg. 2",
-          "conditions": "128 keys | logits [−17.1, 62.2]",
+          "conditions": "Intel Xeon Gold 6530 CPU，8线程（平台见PDF第9页）；128 keys | logits [−17.1, 62.2]",
           "evidence_quote": "In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to 3.0×10^4 and 7.3×10^4 and achieves speedups of up to 2.36× and 4.80×, respectively.",
           "page": 0
         }
@@ -1701,7 +1701,14 @@
           "found_on_page": 9,
           "executed": false
         }
-      ]
+      ],
+      "focus_correction": "原文第9页为Intel Xeon Gold 6530 CPU实验，未设计FPGA/ASIC加速器。"
     }
-  ]
+  ],
+  "editorial_review": {
+    "reviewed_at": "2026-12-02T15:45:49.668991Z",
+    "notes": [
+      "COAST分类及CPU测试平台依据原文第9页核对，实验引文和数值保持原样。"
+    ]
+  }
 }
