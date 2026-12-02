@@ -317,7 +317,13 @@ def main():
     p.add_argument("--batch", type=int, default=3)
     args = p.parse_args()
     with single_worker(LIBRARY / "tool-config/worker.lock") as acquired:
-        return run(args) if acquired else 0
+        if not acquired:
+            return 0
+        result = run(args)
+        if args.replay and result == 0 and (LIBRARY / "receipts/cohort.json").is_file():
+            from scripts.report_fulltext_recovery import main as update_recovery_report
+            update_recovery_report()
+        return result
 
 
 if __name__ == "__main__":

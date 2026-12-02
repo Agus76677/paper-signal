@@ -90,13 +90,16 @@ def main():
     write_json_atomic(LIBRARY / "receipts/recovery-summary.json", report)
     rows = []
     for r in records:
-        route = r["route_label"]
+        route = html.escape(r["route_label"])
+        record_url = r["route"].get("record") or r["route"].get("url")
+        if record_url and record_url.startswith("https://"):
+            route += f'<br><a href="{html.escape(record_url, quote=True)}">来源记录</a>'
         location = html.escape(r["pdf_path"] or "—")
         if r["success"]:
             location = f'<a href="http://127.0.0.1:8771/pdf/{r["verification"]["sha256"]}.pdf">阅读本机 PDF</a><br>' + location
         rows.append('<tr>'+''.join('<td>'+v+'</td>' for v in [
             '<strong>'+html.escape(r['title'])+'</strong><br><code>'+html.escape(r['doi'])+'</code>',
-            html.escape(r['original_failure']), html.escape(route),
+            html.escape(r['original_failure']), route,
             '<span class="ok">成功</span>' if r['success'] else '尚未成功',
             '<code>'+location+'</code>', html.escape(r['card_status']) + (f' · {r["stars"]} 星' if r["stars"] is not None else '')])+'</tr>')
     page = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper Signal · 私人全文验证</title><style>
