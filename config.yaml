@@ -177,5 +177,21 @@ enrichment:
   max_evidence_chars: 20000
   max_figures: 3
 
+fulltext:
+  doi_budget_seconds: 100
+  retry_after_hours: 24
+  # Public source records. Hashes bind figure pages and version labels to exact files.
+  public_copies:
+    10.1109/tc.2025.3558044:
+      url: https://re.public.polimi.it/retrieve/595ec190-f60b-440a-8319-96e6000b5d30/main.pdf
+      record: https://re.public.polimi.it/handle/11311/1288768
+      version: accepted_manuscript
+      sha256: 5715bb6543163d2ba415621fa9ba74e11bac94feb0789d982ae69b94f6d134a2
+    10.1109/tc.2026.3729145:
+      url: https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf
+      record: https://eprint.iacr.org/2024/1194
+      version: preprint
+      sha256: 9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8
+
 site:
   default_url: ""

@@ -7,13 +7,10 @@ and short, verified evidence quotes are published. No generated substitute art.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import logging
 import re
 import sys
 import unicodedata
-from difflib import SequenceMatcher
-from html.parser import HTMLParser
 from pathlib import Path
 
 import fitz
@@ -22,7 +19,9 @@ from PIL import Image, ImageChops
 
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.common import load_config, make_session, normalize_title, read_json, safe_error, write_json_atomic
+from scripts.common import load_config, read_json, write_json_atomic
+
+from scripts.paper_links import download_pdf, landing_pdf, public_mirror_pdf
 
 LOGGER = logging.getLogger("paper-signal.enrich")
 EXPERIMENT = re.compile(r"FPGA|ASIC|LUT|DSP|BRAM|MHz|GHz|latency|throughput|speedup|speed.up|performance|evaluation|experiment|benchmark|cycles|area|power|energy|Table\s+\d", re.I)
@@ -38,60 +37,6 @@ def save_excerpt(pix, destination: Path) -> tuple[int, int]:
     destination.parent.mkdir(parents=True, exist_ok=True)
     image.save(destination, "JPEG", quality=88, optimize=True)
     return image.size
-
-
-class CitationPDFParser(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.metadata = {}
-
-    def handle_starttag(self, tag, attrs):
-        values = dict(attrs)
-        if tag == "meta" and values.get("name") in {"citation_title", "citation_pdf_url"}:
-            self.metadata[values["name"]] = values.get("content", "")
-
-
-def download_pdf(session, url: str) -> bytes:
-    with session.get(url, timeout=(10, 35), stream=True) as response:
-        response.raise_for_status()
-        content = bytearray()
-        for chunk in response.iter_content(65536):
-            content.extend(chunk)
-            if len(content) > 35 * 1024 * 1024:
-                raise ValueError("PDF exceeds 35 MiB limit")
-    if not bytes(content).lstrip().startswith(b"%PDF"):
-        raise ValueError("Response is not a PDF")
-    return bytes(content)
-
-
-def public_mirror_pdf(session, paper: dict, config: dict) -> str:
-    """Discover a legitimate public copy; verify the paper id and title first."""
-    identifier = (paper.get("identifiers") or {}).get("eprint", "")
-    base = config.get("sources", {}).get("eprint_public_mirror", "").rstrip("/")
-    if not base or not re.fullmatch(r"\d{4}/\d+", identifier):
-        return ""
-    response = session.get(f"{base}/{identifier}", timeout=25)
-    response.raise_for_status()
-    parser = CitationPDFParser()
-    parser.feed(response.text)
-    meta = parser.metadata
-    similarity = SequenceMatcher(None, normalize_title(paper["title"]), normalize_title(meta.get("citation_title", ""))).ratio()
-    expected_url = f"{base}/{identifier}.pdf"
-    return expected_url if similarity >= .88 and meta.get("citation_pdf_url") == expected_url else ""
-
-
-def landing_pdf(session, paper: dict) -> str:
-    url = paper.get("url", "")
-    if not url.startswith("https://"):
-        return ""
-    response = session.get(url, timeout=(10, 25))
-    response.raise_for_status()
-    parser = CitationPDFParser()
-    parser.feed(response.text)
-    meta = parser.metadata
-    similarity = SequenceMatcher(None, normalize_title(paper["title"]), normalize_title(meta.get("citation_title", ""))).ratio()
-    link = meta.get("citation_pdf_url", "")
-    return link if similarity >= .88 and link.startswith("https://") else ""
 
 
 def normalized_evidence(value: str) -> str:
@@ -230,66 +175,41 @@ def extract_figures(doc, destination: Path, max_figures: int = 3) -> list[dict]:
     return output
 
 
-def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
-    result = dict(paper)
-    result["evidence"] = [{"id": "abstract", "page": 0, "text": paper.get("abstract", "")}]
-    pdf_url = paper.get("pdf_url") or ""
-    result["fulltext_status"] = "unavailable"
-    session = make_session(config)
-    if not pdf_url.startswith("https://"):
-        try:
-            pdf_url = landing_pdf(session, paper)
-        except (requests.RequestException, ValueError):
-            pdf_url = ""
-    if not pdf_url.startswith("https://"):
-        result["figure"] = {"status": "unavailable", "reason": "暂无可公开下载的 PDF"}
-        return result
-    digest = hashlib.sha256(pdf_url.encode()).hexdigest()[:24]
-    cached = cache / f"{digest}.pdf"
+def extract_document(paper: dict, pdf: Path, source: dict, config: dict, cache: Path, assets: Path) -> dict:
+    """Bind every crop and evidence page to the same, already verified document."""
+    from scripts.inspect_artifacts import inspect_artifacts
+    sha = source["sha256"]
+    with fitz.open(str(pdf)) as doc:
+        evidence = [{"id": "abstract", "page": 0, "text": paper.get("abstract", "")}]
+        evidence.extend(extract_evidence(doc, config.get("enrichment", {}).get("max_evidence_chars", 20000)))
+        figures = extract_figures(doc, assets / (sha[:24] + ".jpg"), config.get("enrichment", {}).get("max_figures", 3))
+        for fig in figures:
+            fig.update(source_url=source["url"], source_version=source["version"], pdf_sha256=sha)
+        return {**paper, "original_pdf_url": paper.get("pdf_url", ""), "pdf_url": source["url"],
+                "fulltext_status": "available", "pdf_sha256": sha, "pdf_pages": len(doc),
+                "fulltext_provenance": source, "evidence": evidence, "figures": figures, "figure": figures[0],
+                "code_evidence": inspect_artifacts(doc, paper, config, cache)}
+
+
+def enrich_one(paper: dict, config: dict, cache: Path, assets: Path, resolver=None) -> dict:
+    from scripts.public_fulltext import PublicFulltexts
+    owned = resolver is None
+    if owned:
+        resolver = PublicFulltexts(config, cache, cache / "limits")
     try:
-        if not cached.exists():
-            try:
-                content = download_pdf(session, pdf_url)
-            except (requests.RequestException, ValueError):
-                content = None
-                for alternative in paper.get("pdf_candidates", [])[:4]:
-                    if alternative == pdf_url:
-                        continue
-                    try:
-                        content = download_pdf(session, alternative)
-                        pdf_url = alternative
-                        break
-                    except (requests.RequestException, ValueError):
-                        continue
-                if content is None:
-                    alternative = public_mirror_pdf(session, paper, config) or landing_pdf(session, paper)
-                    if not alternative or alternative == pdf_url:
-                        raise
-                    content = download_pdf(session, alternative)
-                    pdf_url = alternative
-            cache.mkdir(parents=True, exist_ok=True)
-            cached.write_bytes(content)
-            write_json_atomic(cached.with_suffix(".json"), {"resolved_url": pdf_url})
-        pdf_url = read_json(cached.with_suffix(".json"), {}).get("resolved_url", pdf_url)
-        result["original_pdf_url"] = paper.get("pdf_url", "")
-        result["pdf_url"] = pdf_url
-        with fitz.open(str(cached)) as doc:
-            if doc.needs_pass:
-                raise ValueError("PDF requires a password")
-            result["evidence"].extend(extract_evidence(doc, config.get("enrichment", {}).get("max_evidence_chars", 20000)))
-            result["figures"] = extract_figures(doc, assets / f"{digest}.jpg", config.get("enrichment", {}).get("max_figures", 3))
-            for figure in result["figures"]:
-                figure["source_url"] = pdf_url
-            result["figure"] = result["figures"][0]
-            from scripts.inspect_artifacts import inspect_artifacts
-            result["code_evidence"] = inspect_artifacts(doc, paper, config, cache)
-            result["fulltext_status"] = "available"
-            result["pdf_pages"] = len(doc)
-            result["pdf_sha256"] = hashlib.sha256(cached.read_bytes()).hexdigest()
+        pdf, source, reasons = resolver.resolve(paper)
+        if pdf is not None:
+            return extract_document(paper, pdf, source, config, cache, assets)
     except (requests.RequestException, ValueError, RuntimeError, OSError) as exc:
-        LOGGER.warning("PDF unavailable for %s: %s", paper.get("id"), safe_error(exc))
-        result["figure"] = {"status": "unavailable", "reason": "原文 PDF 暂时无法下载，稍后可从原文入口查看"}
-    return result
+        from scripts.public_fulltext import failure_code
+        reasons = ["extraction=" + failure_code(exc)]
+    finally:
+        if owned:
+            resolver.close()
+    LOGGER.warning("PDF unavailable for %s: %s", paper.get("id"), ", ".join(reasons))
+    return {**paper, "fulltext_status": "unavailable", "fulltext_failures": reasons,
+            "evidence": [{"id": "abstract", "page": 0, "text": paper.get("abstract", "")}],
+            "figure": {"status": "unavailable", "reason": "本次未取得可核验的全文，仍可从原文入口阅读。"}}
 
 
 def main() -> int:
@@ -299,18 +219,27 @@ def main() -> int:
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--cache", default="work/pdf-cache")
     parser.add_argument("--assets", default="work/paper-assets")
+    parser.add_argument("--state", default="work/fulltext-state", help="Persistent public rate ledger and retry times")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     payload = read_json(args.input, None)
     config = load_config(args.config)
     output = []
     # Sequential requests avoid hammering arXiv/ePrint and PyMuPDF threading.
-    for paper in payload["papers"]:
-        enriched = enrich_one(paper, config, Path(args.cache), Path(args.assets))
-        output.append(enriched)
-        LOGGER.info("Enriched %s: PDF=%s figure=%s", paper["id"], enriched["fulltext_status"], enriched["figure"]["status"])
+    from scripts.private_library import require_private_output
+    for target in [args.output, args.cache, args.assets, args.state]:
+        require_private_output(payload, Path(target), Path(args.input))
+    from scripts.public_fulltext import PublicFulltexts
+    resolver = PublicFulltexts(config, Path(args.cache), Path(args.state))
+    try:
+        for paper in payload["papers"]:
+            enriched = enrich_one(paper, config, Path(args.cache), Path(args.assets), resolver)
+            output.append(enriched)
+            LOGGER.info("Enriched %s: PDF=%s figure=%s", paper["id"], enriched["fulltext_status"], enriched["figure"]["status"])
+    finally:
+        resolver.close()
     payload["papers"] = output
-    payload["enrichment_version"] = 2
+    payload["enrichment_version"] = 3
     write_json_atomic(args.output, payload)
     return 0
 

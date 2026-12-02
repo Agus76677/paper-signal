@@ -642,6 +642,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-update-seen", action="store_true")
     parser.add_argument("--refresh-existing", action="store_true", help="Explicitly revise the current issue after re-fetching inside the strict time window")
     parser.add_argument("--assets-dir", default="work/paper-assets")
+    parser.add_argument("--queue", type=Path, help="Write the public candidate manifest for the local library")
     parser.add_argument("--verbose", action="store_true")
     return parser.parse_args()
 
@@ -656,7 +657,8 @@ def main() -> int:
     config["_assets_dir"] = args.assets_dir
     issue_date = args.date or beijing_date()
     existing = read_json(Path(args.data_dir) / "archive" / f"{issue_date}.json", None)
-    if existing and not args.mock and not args.no_update_seen and not args.refresh_existing:
+    reuse_issue = bool(existing and not args.mock and not args.no_update_seen and not args.refresh_existing)
+    if reuse_issue and not args.queue:
         LOGGER.info("Issue %s already exists; reusing it for safe deployment/notification retry", issue_date)
         write_json_atomic(Path(args.data_dir) / "latest.json", existing)
         return 0
@@ -664,6 +666,8 @@ def main() -> int:
     if not isinstance(candidates, dict) or not isinstance(candidates.get("papers"), list):
         raise SystemExit(f"Invalid candidate file: {args.input}")
     require_private_output(candidates, Path(args.data_dir), Path(args.input))
+    if args.queue:
+        require_private_output(candidates, args.queue, Path(args.input))
     if not args.no_update_seen:
         require_private_output(candidates, Path(args.seen), Path(args.input))
     for paper in candidates["papers"]:
@@ -671,7 +675,10 @@ def main() -> int:
         paper.setdefault("id", canonical_key(paper))
     prepared = [p for p in candidates["papers"] if p.get("reading_track") != "backfill" or
                 not config.get("backfill", {}).get("require_fulltext", True) or p.get("fulltext_status") == "available"]
-    ranked, ranking_meta = rank_all(prepared, config, mock=args.mock)
+    if reuse_issue:
+        ranked, ranking_meta = existing["papers"], existing.get("ranking", {})
+    else:
+        ranked, ranking_meta = rank_all(prepared, config, mock=args.mock)
     current = now_utc()
     generated_at = iso_utc(current)
     issue_date = args.date or beijing_date(current)
@@ -679,7 +686,7 @@ def main() -> int:
     source_meta["unavailable_backfill_excluded"] = len(candidates["papers"]) - len(prepared)
     if ranking_meta.get("failed_count"):
         source_meta.setdefault("source_warnings", {})["ranking"] = f"{ranking_meta['failed_count']} candidate(s) failed validation and were excluded without marking seen"
-    issue = persist_issue(
+    issue = existing if reuse_issue else persist_issue(
         ranked,
         config,
         Path(args.data_dir),
@@ -690,6 +697,22 @@ def main() -> int:
         update_seen=not args.no_update_seen,
         source_meta=source_meta,
     )
+    if args.queue:
+        from scripts.fulltext_queue import write_queue
+        missing = [p for p in candidates["papers"] if p.get("reading_track") == "backfill"
+                   and p.get("fulltext_status") != "available" and p not in prepared]
+        # Rate publicly available abstracts once so newly acquired subscription PDFs can
+        # enter local selection without disclosing their contents to an external LLM.
+        deferred = []
+        if missing:
+            try:
+                deferred, _ = rank_all(missing, config, mock=args.mock)
+            except RuntimeError as exc:
+                LOGGER.warning("Private queue retained for later review: %s", safe_error(exc))
+        write_queue(args.queue, candidates["papers"], ranked + deferred, issue)
+    if reuse_issue:
+        write_json_atomic(Path(args.data_dir) / "latest.json", existing)
+        return 0
     for paper in issue["papers"]:
         for figure in paper.get("figures", [paper.get("figure", {})]):
             if figure.get("status") == "available":

@@ -10,6 +10,7 @@ venv/
 # Private full texts, institutional session settings and original receipts.
 # This library is retained locally; it must never enter public Git/Pages.
 private-library/
+.playwright-cli/
 
 # Local configuration and credentials
 .env

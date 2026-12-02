@@ -26,7 +26,7 @@ from scripts.common import write_json_atomic
 from scripts.recover_fulltexts import private_path
 
 
-def restore(log: Path, commit: str, run: str) -> dict:
+def read_cohort(log: Path, commit: str, run: str) -> dict:
     if not re.fullmatch(r"[0-9a-f]{40}", commit) or not run.isdigit():
         raise ValueError("Require a full Git commit hash and numeric GitHub run ID")
     text = log.read_text(encoding="utf-8-sig")
@@ -45,9 +45,13 @@ def restore(log: Path, commit: str, run: str) -> dict:
         p["original_log_lines"] = [i for i, line in enumerate(text.splitlines(), 1)
             if "doi:" + doi + ":" in line and ("PDF=unavailable" in line or "WARNING PDF unavailable" in line)]
         papers.append(p)
-    result = {"source_run": int(run), "source_commit": commit,
+    return {"source_run": int(run), "source_commit": commit,
               "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest(),
               "catalog_sha256": hashlib.sha256(catalog_bytes).hexdigest(), "papers": papers}
+
+
+def restore(log: Path, commit: str, run: str) -> dict:
+    result = read_cohort(log, commit, run)
     target = LIBRARY / "receipts/cohort.json"
     if target.exists() and json.loads(target.read_text(encoding="utf-8")) != result:
         raise ValueError("Existing cohort differs; preserve it and inspect the run selection before replacement")

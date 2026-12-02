@@ -10,26 +10,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import re
+import os
 import shutil
+import tempfile
 import sys
-import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
-
-import fitz
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "private-library"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.common import load_config, make_session, write_json_atomic
-from scripts.enrich_papers import download_pdf, extract_evidence, extract_figures
-
-
-def compact(text: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", unicodedata.normalize("NFKD", text).casefold())
+from scripts.pdf_identity import validate_pdf
+from scripts.paper_links import download_pdf
 
 
 def private_path(path: Path, library: Path = LIBRARY) -> Path:
@@ -39,39 +34,6 @@ def private_path(path: Path, library: Path = LIBRARY) -> Path:
     return path
 
 
-def validate_pdf(path: Path, paper: dict) -> dict:
-    raw = path.read_bytes()
-    if b"%PDF-" not in raw[:1024]:
-        raise ValueError("not_pdf: response is not a PDF (possibly a login page)")
-    with fitz.open(path) as doc:
-        if doc.needs_pass or not len(doc):
-            raise ValueError("unreadable_pdf: encrypted or empty")
-        # Parse every page, not just the front-page magic bytes.
-        texts = [page.get_text() for page in doc]
-        # Do not accept a target merely cited in a different paper's references.
-        # Require its title and authors in the first-page front matter.
-        heading = re.split(r"\bAbstract\b", texts[0], maxsplit=1, flags=re.I)[0][:3500]
-        front = compact(heading)
-        title = compact(paper["title"])
-        if not title or title not in front:
-            raise ValueError("identity_mismatch: target title not found in first-page front matter")
-        authors = paper.get("authors", [])
-        matched = [name for name in authors if compact(name.split()[-1]) in front]
-        if not authors or len(matched) < min(2, len(authors)) or len(matched) / len(authors) < .5:
-            raise ValueError("identity_mismatch: insufficient matching authors")
-        doi = paper["identifiers"]["doi"].lower()
-        printed_identifier = re.search(r"(?:Digital Object Identifier|\bdoi\s*:)\s*(10\.\d{4,9}/[^\s<>]+)", texts[0], re.I)
-        if printed_identifier and printed_identifier.group(1).rstrip(".,;").lower() != doi:
-            raise ValueError("identity_mismatch: a different article DOI is printed on the first page")
-        # A preprint may omit the later DOI; never pretend it was printed there.
-        doi_in_pdf = doi in "\n".join(texts[:2]).lower()
-        return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
-                "pages": len(doc), "title_verified": True, "authors_matched": matched,
-                "doi_printed_on_front_pages": doi_in_pdf,
-                "doi_relation": "printed_in_pdf" if doi_in_pdf else "same title/authors; DOI mapped from target catalog, not printed in PDF",
-                "pdf_metadata": doc.metadata, "all_pages_parsed": True}
-
-
 def save_verified(path: Path, paper: dict, source: dict, library: Path = LIBRARY) -> dict:
     checks = validate_pdf(path, paper)
     slug = paper["identifiers"]["doi"].replace("/", "_")
@@ -79,7 +41,15 @@ def save_verified(path: Path, paper: dict, source: dict, library: Path = LIBRARY
     dest.parent.mkdir(parents=True, exist_ok=True)
     if path.resolve() != dest:
         if not dest.exists():
-            shutil.copy2(path, dest)
+            with tempfile.NamedTemporaryFile(dir=dest.parent, delete=False) as f:
+                temporary = Path(f.name)
+            try:
+                shutil.copyfile(path, temporary)
+                if hashlib.sha256(temporary.read_bytes()).hexdigest() != checks["sha256"]:
+                    raise ValueError("PDF changed during import")
+                os.replace(temporary, dest)
+            finally:
+                temporary.unlink(missing_ok=True)
         elif hashlib.sha256(dest.read_bytes()).hexdigest() != checks["sha256"]:
             raise ValueError("existing library file hash mismatch")
     receipt = {"schema_version": 1, "paper": paper, "source": source,
@@ -102,18 +72,10 @@ def enrich_private(receipt: dict, library: Path = LIBRARY) -> dict:
     config = load_config(ROOT / "config.yaml")
     assets = private_path(library / "preview/assets/papers", library)
     assets.mkdir(parents=True, exist_ok=True)
-    with fitz.open(path) as doc:
-        enriched = dict(paper)
-        enriched["evidence"] = extract_evidence(doc, 20000)
-        enriched["figures"] = extract_figures(doc, assets / (checks["sha256"][:24] + ".jpg"), 3)
-        for fig in enriched["figures"]:
-            fig.update(source_url=receipt["source"].get("url", ""),
-                       source_version=receipt["source"]["version"], pdf_sha256=checks["sha256"])
-        enriched["figure"] = enriched["figures"][0]
-        from scripts.inspect_artifacts import inspect_artifacts
-        enriched["code_evidence"] = inspect_artifacts(doc, paper, config, library / "artifact-cache")
-    enriched.update(fulltext_status="available", pdf_pages=checks["pages"],
-                    pdf_sha256=checks["sha256"], fulltext_provenance=receipt["source"],
+    from scripts.enrich_papers import extract_document
+    source = {**receipt["source"], "sha256": checks["sha256"], "pages": checks["pages"]}
+    enriched = extract_document(paper, path, source, config, library / "artifact-cache", assets)
+    enriched.update(
                     visibility="private", ranking_status="pending_current_ranker",
                     notice="Images and evidence refer to this PDF version; not automatically published.")
     slug = paper["identifiers"]["doi"].replace("/", "_")

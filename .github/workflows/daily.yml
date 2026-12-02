@@ -20,6 +20,10 @@ on:
         required: false
         type: boolean
         default: false
+      replay_run:
+        description: '只验证指定历史运行的补读失败 DOI，生成测试卡片，不发布和推送'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -43,10 +47,6 @@ env:
   OPENALEX_MAILTO: ${{ secrets.OPENALEX_MAILTO || vars.OPENALEX_MAILTO }}
   OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
   SITE_URL: ${{ vars.SITE_URL }}
-  PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
-  WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
-  WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
-  SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
   NOTIFICATIONS_ENABLED: ${{ vars.NOTIFICATIONS_ENABLED }}
   GH_READ_TOKEN: ${{ github.token }}
 
@@ -70,13 +70,13 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: python -m pip install -r requirements.txt
+        run: python -m pip install -r requirements-fulltext.txt
 
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
       - name: Fetch recent papers and two-year hardware reading pool
-        if: ${{ !inputs.rebuild_only }}
+        if: ${{ !inputs.rebuild_only && !inputs.replay_run }}
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
         run: |
@@ -86,27 +86,63 @@ jobs:
             python scripts/fetch_papers.py --output work/candidates.json
           fi
 
-      - name: Extract paper figures and experimental evidence
+      - name: Restore the selected run's original failed candidates
+        if: ${{ inputs.replay_run && !inputs.rebuild_only }}
+        env:
+          REPLAY_RUN: ${{ inputs.replay_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/replay_fulltext.py "$REPLAY_RUN"
+
+      - name: Restore public source cooldowns and retry times
+        if: ${{ !inputs.rebuild_only }}
+        uses: actions/cache/restore@v4
+        with:
+          path: work/fulltext-state
+          key: oa-limits-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            oa-limits-v1-${{ github.ref_name }}-
+
+      - name: Resolve public full texts and extract figures and experimental evidence
         if: ${{ !inputs.rebuild_only }}
         run: python scripts/enrich_papers.py
+
+      - name: Save public rate limits
+        if: ${{ !cancelled() && !inputs.rebuild_only && hashFiles('work/fulltext-state/limits.sqlite') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: work/fulltext-state
+          key: oa-limits-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Rank and select Top 10
         if: ${{ !inputs.rebuild_only }}
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
+          REPLAY_RUN: ${{ inputs.replay_run }}
         run: |
-          SEEN_FLAG=''
-          if [ "$NOTIFICATIONS_ENABLED" != 'true' ]; then SEEN_FLAG='--no-update-seen'; fi
-          if [ "$REFRESH_TODAY" = 'true' ]; then
-            python scripts/rank_papers.py --input work/enriched.json --refresh-existing $SEEN_FLAG
-          else
-            python scripts/rank_papers.py --input work/enriched.json $SEEN_FLAG
+          flags=()
+          if [ -n "$REPLAY_RUN" ]; then
+            flags+=(--data-dir work/replay-data --no-update-seen)
+          elif [ "$NOTIFICATIONS_ENABLED" != 'true' ]; then
+            flags+=(--no-update-seen)
           fi
+          if [ "$REFRESH_TODAY" = 'true' ]; then flags+=(--refresh-existing); fi
+          python scripts/rank_papers.py --input work/enriched.json --queue work/fulltext-queue.json "${flags[@]}"
+
+      - name: Deliver public candidate manifest to the private local worker
+        if: ${{ !inputs.rebuild_only }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.replay_run && 'paper-signal-replay' || 'paper-signal-fulltext' }}
+          path: work/fulltext-queue.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Build static card feed
+        if: ${{ !inputs.replay_run }}
         run: python scripts/build_site.py
 
       - name: Commit generated data
+        if: ${{ !inputs.replay_run }}
         id: commit
         shell: bash
         run: |
@@ -123,17 +159,25 @@ jobs:
           fi
 
       - name: Configure GitHub Pages
+        if: ${{ !inputs.replay_run }}
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: ${{ !inputs.replay_run }}
         uses: actions/upload-pages-artifact@v4
         with:
           path: docs
 
       - name: Deploy GitHub Pages
+        if: ${{ !inputs.replay_run }}
         id: deployment
         uses: actions/deploy-pages@v4
 
       - name: Send WeChat briefing
-        if: ${{ !inputs.rebuild_only && vars.NOTIFICATIONS_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.skip_notify) }}
+        if: ${{ !inputs.rebuild_only && !inputs.replay_run && vars.NOTIFICATIONS_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.skip_notify) }}
+        env:
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+          WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
+          SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
         run: python scripts/notify_wechat.py

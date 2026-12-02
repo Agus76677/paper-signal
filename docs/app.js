@@ -125,7 +125,9 @@
     button.append(img, element("span", "figure-zoom", "展开原图 ↗"));
     button.addEventListener("click", () => openFigure(paper, figure));
     wrapper.append(button);
-    wrapper.append(element("figcaption", "", `${figure.label} · 图源：作者原文`));
+    const versionNames = {preprint:"预印本", accepted_manuscript:"作者接受稿", version_of_record:"出版商正式版", unknown:"版本待确认"};
+    const version = versionNames[figure.source_version || paper.fulltext_provenance?.version];
+    wrapper.append(element("figcaption", "", [figure.label, version, "作者原图"].filter(Boolean).join(" · ")));
     return wrapper;
   }
 
@@ -251,6 +253,9 @@
     const badge = element("span", "star-badge", starName(stars));
     badge.setAttribute("aria-label", `${stars} 星评级`);
     rating.append(badge, element("span", "focus-label", focusNames[paper.focus] || "研究速读"));
+    if (paper.visibility === "private" && paper.review_basis === "public_abstract") {
+      rating.append(element("span", "focus-label", "按公开摘要评级"));
+    }
     card.append(rating);
 
     const meta = element("div", "card-meta");
