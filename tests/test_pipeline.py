@@ -9,7 +9,7 @@ from unittest.mock import Mock, patch
 
 from scripts.build_site import build_site
 from scripts.common import canonical_key, load_config, reconstruct_abstract
-from scripts.fetch_papers import CitationDateParser, _within, filter_and_score, merge_papers
+from scripts.fetch_papers import CitationDateParser, _within, cache_is_fresh, filter_and_score, merge_papers
 from scripts.notify_wechat import compose_message
 from scripts.rank_papers import _parse_json_text, _validate_batch, persist_issue, rank_all
 from scripts.rank_papers import _mock_result, select_papers, validate_experiments
@@ -40,6 +40,8 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue(_within(cutoff, cutoff, current))
         self.assertFalse(_within(cutoff - timedelta(seconds=1), cutoff, current))
         self.assertFalse(_within(current + timedelta(seconds=1), cutoff, current))
+        self.assertTrue(cache_is_fresh({"source": "iacr", "published_at": cutoff.isoformat()}, self.config, current))
+        self.assertFalse(cache_is_fresh({"source": "iacr", "published_at": (cutoff - timedelta(seconds=1)).isoformat()}, self.config, current))
 
     def test_gold_requires_evidence(self) -> None:
         row = {"id": "test", "stars": 3, "title_zh": "测试", "tags": ["PQC", "FPGA"], "summary": "测试"}

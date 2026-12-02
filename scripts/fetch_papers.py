@@ -517,7 +517,17 @@ def merge_papers(papers: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [group["paper"] for group in groups]
 
 
-def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refresh_date: str = "") -> dict[str, Any]:
+def cache_is_fresh(paper: dict, config: dict, current: datetime) -> bool:
+    window = timedelta(hours=config["windows"]["preprint_hours"]) if paper.get("source") in {"iacr", "arxiv"} else timedelta(days=config["windows"]["venue_days"])
+    return _within(parse_datetime(paper.get("published_at")), current - window, current)
+
+
+def candidate_metadata(paper: dict) -> dict:
+    fields = {"title", "authors", "abstract", "published_at", "published_date", "date_precision", "source", "venue", "url", "pdf_url", "identifiers", "categories", "venue_priority", "security_focused_venue", "bibtex"}
+    return {key: value for key, value in paper.items() if key in fields}
+
+
+def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refresh_date: str = "", cache_path: Path | None = None) -> dict[str, Any]:
     session = make_session(config)
     source_functions = [
         ("IACR ePrint", fetch_iacr),
@@ -540,8 +550,15 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refres
     if len(errors) == len(source_functions):
         raise RuntimeError("All paper sources failed; refusing to publish a misleading empty issue")
 
-    merged = merge_papers(all_papers)
+    # RSS feeds rotate, so a same-day editorial refresh must not lose a paper
+    # fetched an hour earlier. Cache only source metadata, recheck the ORIGINAL
+    # publication timestamp on EVERY run, and still apply seen deduplication.
+    cached = read_json(cache_path, {"papers": []}).get("papers", []) if cache_path else []
+    cached = [candidate_metadata(p) for p in cached if cache_is_fresh(p, config, current)]
+    merged = merge_papers(all_papers + cached)
     relevant = [paper for paper in merged if filter_and_score(paper, config)]
+    if cache_path:
+        write_json_atomic(cache_path, {"schema_version": 1, "updated_at": iso_utc(current), "papers": [candidate_metadata(p) for p in relevant]})
     seen_payload = read_json(seen_path, {"papers": {}}) or {"papers": {}}
     if refresh_date:
         # Explicit same-day editorial refresh only. Earlier issues stay deduped.
@@ -557,6 +574,7 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refres
         "source_errors": errors,
         "source_warnings": getattr(session, "source_warnings", {}),
         "raw_count": len(all_papers),
+        "cached_count": len(cached),
         "deduplicated_count": len(merged),
         "relevant_count": len(relevant),
         "seen_filtered_count": len(relevant) - len(fresh),
@@ -570,6 +588,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--seen", default="data/seen_papers.json")
     parser.add_argument("--output", default="work/candidates.json")
+    parser.add_argument("--cache", default="data/candidate_cache.json", help="Recent source metadata only; original age limits and seen rules still apply")
     parser.add_argument("--now", help="Override current time with an ISO-8601 timestamp")
     parser.add_argument("--refresh-today", action="store_true", help="Reconsider today's records, preserving the strict age window and all earlier deduplication")
     parser.add_argument("--verbose", action="store_true")
@@ -587,7 +606,7 @@ def main() -> int:
     if current is None:
         raise SystemExit("--now must be a valid ISO-8601 timestamp")
     from scripts.common import beijing_date
-    payload = run_fetch(config, current, Path(args.seen), beijing_date(current) if args.refresh_today else "")
+    payload = run_fetch(config, current, Path(args.seen), beijing_date(current) if args.refresh_today else "", Path(args.cache))
     write_json_atomic(args.output, payload)
     LOGGER.info(
         "Candidate pool: %d fresh papers (%d relevant, %d already seen)",

@@ -18,6 +18,7 @@
 ├─ config.yaml                   # 关键词、来源、顶刊、模型与时间窗
 ├─ data/
 │  ├─ seen_papers.json           # 永久去重账本
+│  ├─ candidate_cache.json       # 窗口内已验证元数据，抵御 RSS 列表轮换
 │  ├─ latest.json                # 最新一期
 │  ├─ assets/papers/             # 最终入选论文的原图节选（带出处）
 │  └─ archive/YYYY-MM-DD.json    # 历史日报
@@ -204,7 +205,7 @@ python scripts/dry_run.py --serve --port 8000
 ```powershell
 $env:OPENALEX_MAILTO = 'you@example.com'
 $env:GEMINI_API_KEY = '你的Key'
-python scripts/fetch_papers.py --output work/live/candidates.json
+python scripts/fetch_papers.py --output work/live/candidates.json --cache work/live/candidate_cache.json
 python scripts/enrich_papers.py --input work/live/candidates.json --output work/live/enriched.json
 python scripts/rank_papers.py `
   --input work/live/enriched.json `
@@ -228,6 +229,7 @@ python -m http.server 8000 --directory work/live/docs
 - 同一次抓取内的跨源副本会先合并，尽量保留更完整的作者、摘要、标识符与 PDF 链接。
 - 只有最终 Top 10 与已判定为 0 星的噪音写入 seen；未入选但大于 0 星的论文在时间窗尚未结束时仍有下一次被重新比较的机会。
 - seen 不自动过期，因此不会几个月后把旧文重新推送。
+- `candidate_cache.json` 保留窗口内已抓到的来源元数据，以防 RSS 列表轮换时短暂丢失当天论文。每次仍按**最初发布时间**重新检查 72 小时 / 14 天，并执行 seen 去重；缓存写入时间不能延长论文寿命。过期记录自动移出缓存。
 
 如果四个来源全部失败，抓取脚本会报错并停止，拒绝把“网络故障”发布成“今日无新论文”。部分来源失败时，成功来源继续处理，同时把错误摘要写入日报 `source_meta` 便于排查。
 
