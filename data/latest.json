@@ -1,8 +1,507 @@
 {
   "schema_version": 1,
-  "date": null,
-  "generated_at": null,
-  "count": 0,
-  "distribution": {"0": 0, "1": 0, "2": 0, "3": 0},
-  "papers": []
+  "date": "2026-12-02",
+  "generated_at": "2026-12-02T14:19:31.274096Z",
+  "count": 10,
+  "distribution": {
+    "0": 4,
+    "1": 3,
+    "2": 3,
+    "3": 0
+  },
+  "ranking": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite"
+  },
+  "source_meta": {
+    "schema_version": 1,
+    "fetched_at": "2026-12-02T14:18:31.331146Z",
+    "source_counts": {
+      "IACR ePrint": 8,
+      "arXiv": 10,
+      "TCHES": 0,
+      "OpenAlex": 0
+    },
+    "source_errors": {},
+    "source_warnings": {},
+    "raw_count": 18,
+    "deduplicated_count": 18,
+    "relevant_count": 13,
+    "seen_filtered_count": 0,
+    "count": 13
+  },
+  "papers": [
+    {
+      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
+      "authors": [
+        "Radhika Garg"
+      ],
+      "abstract": "ML-DSA and FALCON (FN-DSA), the two lattice signature schemes selected for NIST standardization, are proven secure assuming an exact signer, i.e., one whose signatures follow exactly the distribution the proof analyzes. FALCON is not exact, nor are the ML-DSA variants that use a hyperball or a discrete Gaussian nonce, and the gap is not finite precision alone: the algorithm the FALCON specification prescribes already approximates the one the proof analyzes, even under exact arithmetic. No prior analysis composes approximation at every stage into the security argument. We compose every approximation in a signer into a single R\\'enyi divergence claim, and to this end propose R\\'enyi analysis tools and a one-dimensional Gaussian oracle that are of independent interest. For FALCON-512 at $Q_s = 2^{64}$ signing queries, $\\mathsf{ffSampling}$ needs $93$ fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and $4.19$ bits of total security loss; at $53$ fractional bits the worst-case center error is $2^{-4.9}$, against the $2^{-42.5}$ the analysis requires. We further show that FALCON's specified one-dimensional Gaussian uses an acceptance bit that admits no relative error bound, and propose a fix. We also use the same composition framework and tools to obtain parameters for the hybrid sampler and for Dilithium-G, each at less than one bit of approximation loss.",
+      "published_at": "2026-11-29T16:35:37Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3113",
+      "pdf_url": "https://eprint.iacr.org/2026/3113.pdf",
+      "identifiers": {
+        "eprint": "2026/3113"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
+      "matched_keywords": [
+        "lattice",
+        "ML-DSA",
+        "Dilithium",
+        "Falcon"
+      ],
+      "relevance_score": 71,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3113",
+        "title:221d404b3170fd6e01a9e8f0"
+      ],
+      "id": "eprint:2026/3113",
+      "stars": 2,
+      "title_zh": "实践中可行，理论上行得通吗？格基签名的审计",
+      "tags": [
+        "Lattice-Based Signatures",
+        "ML-DSA",
+        "FALCON"
+      ],
+      "summary": "对 NIST 标准化选中的格基签名方案（ML-DSA 与 FALCON）的精确采样假设与实现近似进行了严密的 Rényi 散度安全性审计。",
+      "highlight": "证明 FALCON-512 在 64 位查询下，ffSampling 需要 93 个分数位才能将近似损失控制在 1 位以内（当前规范仅提供 53 位）。",
+      "pain_point": "NIST 标准选定的格基签名证明基于精确采样器，但实际算法和规范中采用有限精度和近似采样，理论与实现之间存在未严格量化的安全鸿沟。",
+      "innovation": "提出了将签名器中每阶段近似组合为单一 Rényi 散度声明的统一分析框架，并提出了修复方案。",
+      "metrics": "FALCON-512 在 Q_s = 2^64 查询下最坏情况中心误差为 2^-4.9（需求解 2^-42.5）。",
+      "gold_reason": "对顶级抗量子密码标准（ML-DSA/FALCON）底层实现安全假设的深刻漏洞剖析与修复，极具含金量。"
+    },
+    {
+      "title": "HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters",
+      "authors": [
+        "Rostin Shokri",
+        "Charles Gouert",
+        "Nektarios Georgios Tsoutsos"
+      ],
+      "abstract": "HElix is a framework for private genomic queries with homomorphic encryption, in which a client compares its DNA sample with a remote repository while neither party reveals its data. For sequence similarity, the client sends a 1-bit MinHash signature under additively homomorphic encryption, and each similarity score is one polynomial product with a database signature. For k-mer membership, HElix evaluates polynomial-aligned blocked Bloom filters with TFHE. Longer 1-bit signatures are proven more accurate than wider fingerprints at equal encrypted size. Both protocols protect their responses against semi-honest parties. On 400 held-out iDASH 2021 genomes, HElix matches the 100% classification accuracy of SIG-DB, with up to $1{,}400\\times$ faster server evaluation and $4{,}091\\times$ smaller uploads on the same hardware at matched similarity error. Compared with the batched CKKS protocol of Akavia et al., which reports 1.08 s of server time per batch of $2{,}048$ genomes, HElix answers one query in 3.06 ms and uploads 8.6 to 27.3 times less data per genome. For membership with $2^{24}$ and $2^{28}$ stored items, HElix uploads about 510 times less data than Cong et al.'s released unbalanced private set intersection code and answers 1.5 to 1.6 times faster.",
+      "published_at": "2026-11-29T18:27:31Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3114",
+      "pdf_url": "https://eprint.iacr.org/2026/3114.pdf",
+      "identifiers": {
+        "eprint": "2026/3114"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Shokri20260c2a3d,\n  title = {HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters},\n  author = {Rostin Shokri and Charles Gouert and Nektarios Georgios Tsoutsos},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3114}\n}",
+      "matched_keywords": [
+        "homomorphic encryption",
+        "CKKS",
+        "TFHE"
+      ],
+      "relevance_score": 55,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3114",
+        "title:0c2a3d58d113a22edccbe4c5"
+      ],
+      "id": "eprint:2026/3114",
+      "stars": 2,
+      "title_zh": "HElix：基于 MinHash 与布隆过滤器的低开销同态基因组搜索",
+      "tags": [
+        "Homomorphic Encryption",
+        "Genomic Search",
+        "TFHE"
+      ],
+      "summary": "提出了 HElix 框架，利用同态加密下的 1 位 MinHash 签名和 TFHE 编码的布隆过滤器实现隐私保护的基因组序列相似度与成员资格查询。",
+      "highlight": "匹配 SIG-DB 的 100% 分类准确率，服务端评估速度提升高达 1,400 倍，上传流量减小 4,091 倍。",
+      "pain_point": "传统同态基因组隐私查询面临巨大的计算开销、多项式乘积复杂度和超大的密文数据传输负担。",
+      "innovation": "结合了 1 位 MinHash 签名与多项式对齐的布隆过滤器，用 TFHE 进行高效位级和向量化加速。",
+      "metrics": "单次查询耗时 3.06 ms，服务器评估速度提升 1,400 倍，上传数据缩小 4,091 倍。",
+      "gold_reason": "同态加密在特定生物信息场景下的跨数量级性能压榨，给出了极强的实用性能基准。"
+    },
+    {
+      "title": "COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation",
+      "authors": [
+        "Rui Li, Wenyuan Wu, Weijie Miao"
+      ],
+      "abstract": "Softmax is expensive under homomorphic encryption because accurate approximation of its exponential and reciprocal operations over wide dynamic ranges requires high multiplicative depth and costly bootstrapping. We propose COAST, an accurate and efficient homomorphic softmax method that reconstructs probabilities from the original logits using a low-cost, coarse log-partition anchor. Cancellation of the shared anchor error during normalization relaxes intermediate precision requirements and reduces bootstrapping overhead. We establish an output-error bound over specified approximation domains. Furthermore, for fixed polynomial degrees, COAST has $O(n)$ time complexity and $O(\\log n)$ multiplicative depth for $n$ logits. Zero-shot plaintext evaluation on five benchmarks with Llama-3.1-8B, Qwen3.8-27B, and Gemma-4-31B shows that COAST largely preserves model accuracy. In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to $3.0\\times 10^{4}$ and $7.3\\times 10^{4}$ and achieves speedups of up to $2.36\\times$ and $4.80\\times$, respectively.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.725010Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00710",
+      "pdf_url": "https://arxiv.org/pdf/2612.00710",
+      "identifiers": {
+        "arxiv": "2612.00710",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR"
+      ],
+      "matched_keywords": [
+        "homomorphic encryption",
+        "bootstrapping"
+      ],
+      "relevance_score": 40,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.00710",
+        "title:7adde6fea5db7a635cbd98ee"
+      ],
+      "id": "arxiv:2612.00710",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Miao20267adde6,\n  title = {COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation},\n  author = {Rui Li, Wenyuan Wu, Weijie Miao},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00710}\n}",
+      "stars": 2,
+      "title_zh": "COAST：通过锚点误差抵消实现精确高效的同态 Softmax",
+      "tags": [
+        "Homomorphic Encryption",
+        "Softmax",
+        "Error Cancellation"
+      ],
+      "summary": "提出了 COAST，一种用于全同态加密的高效准确的 Softmax 计算方法，通过低成本的粗对数分区锚点重构概率，抵消中间误差并减少自举开销。",
+      "highlight": "在 128 密钥加密实验中，最大绝对误差较 THOR 降低高达 3.0×10^4 倍，加速比最高达 2.36 倍。",
+      "pain_point": "同态加密中 Softmax 的指数和倒数运算跨度大，需要高乘法深度和昂贵的自举，导致极高的计算开销。",
+      "innovation": "通过共享锚点误差的抵消放松了中间精度要求，并实现了多项式度固定下的 O(n) 时间复杂度和 O(log n) 乘法深度。",
+      "metrics": "最大绝对误差降幅高达 3.0×10^4 到 7.3×10^4 倍，加速比最高 4.80 倍。",
+      "gold_reason": "针对全同态加密计算瓶颈的算法与近似精度突破，提供了强有力的 SOTA 基准对比。"
+    },
+    {
+      "title": "BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning",
+      "authors": [
+        "Amine Barrak"
+      ],
+      "abstract": "Federated learning (FL) clients share model updates that can leak their training data. Homomorphic encryption (HE) lets the server sum the updates while they stay encrypted. Serverless functions can run this aggregation in parallel and avoid paying for a server that idles most of each round. HE ciphertexts, however, are many times larger than the weights, so a fully encrypted model exceeds a function's memory. Selective HE, such as MaskCrypt, encrypts only the most sensitive weights, but these are scattered across the model, which MaskCrypt aggregates on one server. We present BlockGuard. It divides the model into blocks (groups of layers): blocks with many sensitive weights are encrypted whole, the other blocks encrypt only their sensitive weights, and every block is cut into shards small enough for one function. Functions then aggregate all shards in parallel. On AWS Lambda with 3 GB functions, encrypted ResNet-18 and ResNet-34 updates do not fit one function, while BlockGuard's shards stay below 1.4 GB. BlockGuard aggregates 1.9-2.1x faster than MaskCrypt in one function, costs 7x less than full HE, and matches plaintext accuracy. Although encrypting about 10% of the weights stops an attacker that guesses the encrypted weights, an attacker that uses only the unencrypted weights still reconstructs training images, a limit of partial encryption in general.",
+      "published_at": "2026-11-30T00:00:00Z",
+      "published_date": "2026-11-30",
+      "updated_at": "2026-12-02T14:15:50.724693Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00377",
+      "pdf_url": "https://arxiv.org/pdf/2612.00377",
+      "identifiers": {
+        "arxiv": "2612.00377",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR",
+        "cs.DC"
+      ],
+      "matched_keywords": [
+        "homomorphic encryption"
+      ],
+      "relevance_score": 46,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.00377",
+        "title:78fcb6314475fd8322304fc8"
+      ],
+      "id": "arxiv:2612.00377",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Barrak202678fcb6,\n  title = {BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning},\n  author = {Amine Barrak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00377}\n}",
+      "stars": 1,
+      "title_zh": "BlockGuard：用于联邦学习的无服务器选择性同态加密",
+      "tags": [
+        "Homomorphic Encryption",
+        "Federated Learning",
+        "Serverless Functions"
+      ],
+      "summary": "针对联邦学习提出 BlockGuard，将模型切分为块并通过无服务器函数并行聚合选择性同态加密的权重。",
+      "highlight": "聚合速度比 MaskCrypt 快 1.9-2.1 倍，成本比完全同态加密低 7 倍。",
+      "pain_point": "全同态加密的密文体积远大于模型权重，导致完全加密的更新无法塞入无服务器函数的内存限制中。",
+      "innovation": "通过按层分组分块并对敏感权重进行选择性加密与分片，适配无服务器函数的资源约束。",
+      "metrics": "分片大小保持在 1.4 GB 以下，聚合速度快 1.9-2.1 倍。",
+      "gold_reason": "同态加密在分布式系统中的工程优化增量，属于实用性改进但无底层范式突破。"
+    },
+    {
+      "title": "WorldClave: Extending Enclave Boundaries to Devices for Trusted Robotic Workloads",
+      "authors": [
+        "Hayoung Kang, Sujin Park, Seonghwan Park, Taesoo Kim, Donghyun Kwon, Shinyoung Ahn, Sungin Jung"
+      ],
+      "abstract": "A robot's data passes between DMA-capable devices and the software nodes that process it, and sits in DRAM in plaintext throughout, exposed to a compromised kernel or a rogue DMA device. Existing TEEs either shut devices out of protected memory or admit them only into a whole VM or one of two worlds, never into the domain of the individual node that consumes their data. We present WorldClave, a TEE on RISC-V WorldGuard in which one checker rule admits a node's code and its devices to the node's memory, under World IDs (WIDs) of one namespace. Giving each node a WID requires virtualizing the hardware's 32 WIDs, and we show that reclaiming a bus-level identity is a system-wide revocation: the identity's lines must be removed from every core's caches before its permission is withdrawn, and the permissions of the host and devices sharing a region must be left intact, since they cannot fault to recover them. Tracing these requirements through the hardware, we found three defects in an open WorldGuard implementation whose caches propagated WIDs incorrectly, identified an eviction channel such caches open to the host and to rogue devices and closed it in hardware, and argue that the specification must state the cache behavior a TEE relies on. We validate WorldClave on an FPGA and QEMU with ROS 2, supplying DDS inside the enclave and sharing memory among nodes and devices without the host. It blocks a compromised host, unauthorized enclaves, and unregistered devices, and wakes a waiting node 5x faster than Keystone. A SLAM and planning pipeline fed by a DMA device runs with the ROS 2 client stack unchanged, within a single-threaded subset of ROS 2.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.725148Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00754",
+      "pdf_url": "https://arxiv.org/pdf/2612.00754",
+      "identifiers": {
+        "arxiv": "2612.00754",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR",
+        "cs.AR",
+        "cs.RO"
+      ],
+      "matched_keywords": [
+        "FPGA",
+        "RISC-V",
+        "TEE"
+      ],
+      "relevance_score": 43,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.00754",
+        "title:9019fcf197acf0ace0169167"
+      ],
+      "id": "arxiv:2612.00754",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Jung20269019fc,\n  title = {WorldClave: Extending Enclave Boundaries to Devices for Trusted Robotic Workloads},\n  author = {Hayoung Kang, Sujin Park, Seonghwan Park, Taesoo Kim, Donghyun Kwon, Shinyoung Ahn, Sungin Jung},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00754}\n}",
+      "stars": 1,
+      "title_zh": "WorldClave：将可信执行环境边界扩展到设备",
+      "tags": [
+        "RISC-V",
+        "TEE",
+        "WorldGuard"
+      ],
+      "summary": "提出了一种基于 RISC-V WorldGuard 的 TEE 架构，将节点代码及其 DMA 设备纳入统一命名空间的 World ID 中，解决了缓存一致性和权限撤销问题。",
+      "highlight": "将节点和关联设备统一在单个命名空间的 WID 下，唤醒等待节点速度比 Keystone 快 5 倍。",
+      "pain_point": "传统 TEE 将设备排斥在受保护内存之外，或无法精确授权给消费数据的单个软件节点，面临内核或恶意 DMA 设备的威胁。",
+      "innovation": "虚拟化硬件 32 个 WIDs，并通过硬件修复了缓存错误传播及逐出通道隐患。",
+      "metrics": "唤醒等待节点比 Keystone 快 5 倍，运行在 FPGA 和 QEMU 上。",
+      "gold_reason": "扎实的系统级 TEE 扩展实现与硬件漏洞修复，属于常规但扎实的工程增量。"
+    },
+    {
+      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
+      "authors": [
+        "Attia Ahmed"
+      ],
+      "abstract": "Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992) replace the last basis vector of the Lagarias–Odlyzko lattice by $(\\frac12,\\dots,\\frac12,Ns)$. The resulting lattice $L'(a,N,s)$ contains the planted vector $(e-\\frac12\\mathbf{1},0)$, of squared norm $n/4$ for every $e\\in\\{0,1\\}^n$, and their Theorem 3.1 shows that a lattice oracle \"almost always\" solves subset sum of density below $1/c_0'=0.9408\\ldots$, where $c_0'=\\inf_{s>0}\\bigl(\\log_2\\theta(s)+s/(4\\ln 2)\\bigr)=1.0628\\ldots$ and $\\theta(s)=\\sum_{k\\in\\mathbb{Z}}e^{-sk^2}$. We prove the converse for their lattice, in the \"almost no\" form: for every density $d>1/c_0'$ and every $\\eta>0$, for all large $n$, all but at most $\\eta B^n$ of the weight vectors $a\\in[1,B]^n$, $B=\\lfloor 2^{n/d}\\rfloor$, have the property that no $0/1$ vector $e$, of any weight, and no scaling constant $N\\in\\frac12\\mathbb{Z}$ make $(e-\\frac12\\mathbf{1},0)$ a shortest nonzero vector of $L'(a,N,\\sum_i e_ia_i)$, even when ties are counted as shortest; via the shift-family theorem below, the same holds for every real $N$. The exceptional set of weights does not depend on $e$ or $N$. We also prove a version for the family of lattices spanned by $(u_i,Na_i)$ and $(u,Nt)$ with an arbitrary shift $u\\in\\mathbb{R}^n$ and $N\\in\\mathbb{R}$, which contains both the Lagarias–Odlyzko and the improved lattice: above density $1/c(\\omega)$, with $c(\\omega)=\\inf_{s>0}(\\log_2\\theta(s)+s\\omega/\\ln 2)$, for almost all weights, every planted vector $(e-u,0)$ with $\\|e-u\\|^2\\ge(\\omega-\\delta)n$ has exponentially many strictly shorter nonzero vectors. The proof is the second-moment count of short integer relations of the companion paper on the Lagarias–Odlyzko lattice (Cryptology ePrint Archive 2026/3090), run at radius $\\omega n$ instead of $n/2$. The main theorem, the shift-family theorem and a corollary for all shifts at once are formalized in Lean 4 with Mathlib, the formal proofs depend only on the standard axioms of Lean, and the shift-family theorem is registered in the Palomar registry. The formal proofs are at https://github.com/Attia-Ahmed/cjloss (commit b6f1afc), and the registry entry is https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000042. We claim no consequence for the complexity of subset sum.",
+      "published_at": "2026-11-29T20:25:09Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3117",
+      "pdf_url": "https://eprint.iacr.org/2026/3117.pdf",
+      "identifiers": {
+        "eprint": "2026/3117"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Ahmed20263c3d9d,\n  title = {The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem},\n  author = {Attia Ahmed},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3117}\n}",
+      "matched_keywords": [
+        "lattice"
+      ],
+      "relevance_score": 38,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3117",
+        "title:3c3d9d7402ecfeb0aae3a466"
+      ],
+      "id": "eprint:2026/3117",
+      "stars": 1,
+      "title_zh": "改进的低密度格中嵌入向量几乎从不在密度 1/c_0' 以上成为最短向量",
+      "tags": [
+        "Lattice Cryptanalysis",
+        "Subset Sum",
+        "Lean 4"
+      ],
+      "summary": "证明了 Coster 等人关于子集和问题的格嵌入定理的逆命题，并在 Lean 4 中进行了形式化证明。",
+      "highlight": "在密度阈值以上给出了植入向量不再是最短向量的严格逆命题证明并完成形式化验证。",
+      "pain_point": "对子集和及低密度格密码分析中经典定理边界的精确理解长期依赖经验和未完备形式化论证。",
+      "innovation": "利用二阶矩计数方法在更高的半径下证明了异常权重的不可能性，并借助 Lean 4 完成机器校验。",
+      "metrics": "密度阈值 c_0' = 1.0628...",
+      "gold_reason": "扎实的格密码分析理论逆命题证明及形式化验证，属领域内经典理论深化。"
+    },
+    {
+      "title": "Falcon: A Lifecycle-Aware Cross-Stack Ransomware Detector",
+      "authors": [
+        "Prateek Sahu, Alexander Cathis, Jessica Tseng, Andreas Gerstlauer, Mohit Tiwari"
+      ],
+      "abstract": "Ransomware encrypts victim files and demands payment for decryption, often accompanied by threats to leak exfiltrated data. Existing ransomware detectors frequently rely on static binary signatures, which may not generalize to future variants, motivating behavioral detection approaches. Dynamic detectors identify anomalies such as elevated encrypted network traffic and large-scale file operations. However, these behaviors also occur in benign, data-intensive enterprise workloads, including microservices and content delivery systems, leading to high false-positive rates. We address this limitation by training a detector on the characteristic ransomware attack lifecycle. Using traces from the OpenRansom testbed, we show that detectors based on individual signal sources -- network traces, OS system calls, or hardware performance counters -- cannot capture the complete attack lifecycle. We therefore propose Falcon, a cross-stack, lifecycle-aware framework that detects ransomware by monitoring signals throughout the computing stack. Falcon uses local multi-class classifiers to identify lifecycle stages from network, OS, and hardware behaviors. A global detector then aggregates these stage-level events using a Hidden Markov Model to determine whether their sequence matches known ransomware lifecycles. We evaluate Falcon against advanced evasive cross-stack ransomware attacks modeled on MITRE threat campaigns. Falcon achieves ROC-AUC values above 0.99 for both complete ransomware lifecycles and stalling evasive attacks. At a threat-score threshold of 0.7, Falcon attains 96\\% accuracy, a false-positive rate of 0.08, and a mean time-to-detection of 13.8s.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.725525Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.01011",
+      "pdf_url": "https://arxiv.org/pdf/2612.01011",
+      "identifiers": {
+        "arxiv": "2612.01011",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR"
+      ],
+      "matched_keywords": [
+        "Falcon"
+      ],
+      "relevance_score": 42,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.01011",
+        "title:b0c2046912ff1292764a97e5"
+      ],
+      "id": "arxiv:2612.01011",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Tiwari2026b0c204,\n  title = {Falcon: A Lifecycle-Aware Cross-Stack Ransomware Detector},\n  author = {Prateek Sahu, Alexander Cathis, Jessica Tseng, Andreas Gerstlauer, Mohit Tiwari},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.01011}\n}",
+      "stars": 0,
+      "title_zh": "Falcon：一种全栈生命周期勒索软件检测器",
+      "tags": [
+        "Ransomware",
+        "Cross-Stack",
+        "Hidden Markov Model"
+      ],
+      "summary": "一种跨栈生命周期感知的勒索软件检测方法。",
+      "highlight": "",
+      "pain_point": "",
+      "innovation": "",
+      "metrics": "",
+      "gold_reason": "纯软件安全与机器学习结合的应用层检测，与抗量子密码或全同态加密硬件无直接关联。"
+    },
+    {
+      "title": "A Model for Cryptography Artifacts",
+      "authors": [
+        "Ashish Kundu, Ramana Kompella"
+      ],
+      "abstract": "Cryptography artifacts are unlike other artifacts: they rest on mathematical hardness, carry security properties, and determine the security of the contexts in which they are used. Managing, inventorying, updating, composing, onboarding and offboarding them at the required security levels, as post-quantum migration, cryptographic agility and AI-based cryptanalysis demand, calls for a better model for their representation, storage and management. We present such a model. Twelve facets describe an artifact, from goals and hardness assumptions to provider, deployer and consumer configurations and the preconditions and postconditions of each operational state; nine further aspects record its origin, assurance and fitness (composable, agile, hybrid, quantum-safe, resistant to AI-based cryptanalysis). Eight graphs, with consistency checks, capture goals, assumptions, hardness, composition, interaction and deployment. Entropy sources, including verifiable entropy and randomness, are dependent artifacts. Each artifact is a package of files with queryable metadata, represented in cryptographic bills of materials. A lifecycle with operational and security states propagates security states along dependencies. Requirements for operation, auditability and observability include that no observation facility, at any privilege level, may reveal secrets or information that could lead to a side channel. Implementation best practices from NIST standards and cryptographic engineering are organized by facet and phase. The work is conceptual; a hybrid TLS ciphersuite is the running example.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.726050Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.01422",
+      "pdf_url": "https://arxiv.org/pdf/2612.01422",
+      "identifiers": {
+        "arxiv": "2612.01422",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR"
+      ],
+      "matched_keywords": [
+        "post-quantum"
+      ],
+      "relevance_score": 37,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.01422",
+        "title:1568bf73d0e9980f3623d8cc"
+      ],
+      "id": "arxiv:2612.01422",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Kompella20261568bf,\n  title = {A Model for Cryptography Artifacts},\n  author = {Ashish Kundu, Ramana Kompella},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.01422}\n}",
+      "stars": 0,
+      "title_zh": "密码学制品的建模方法",
+      "tags": [
+        "Crypto Artifacts",
+        "Lifecycle Management",
+        "Post-Quantum Migration"
+      ],
+      "summary": "提出了一种描述和管理密码学制品的十二方面模型。",
+      "highlight": "",
+      "pain_point": "",
+      "innovation": "",
+      "metrics": "",
+      "gold_reason": "纯概念性的元数据与生命周期管理模型，不涉及密码硬件或底层密码算法实现。"
+    },
+    {
+      "title": "Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?",
+      "authors": [
+        "Ali Mohammadi Ruzbahani, Abbas Yazdinejad, Hadis Karimipour"
+      ],
+      "abstract": "Advances in artificial intelligence affect both the cost of cryptanalytic attacks and the process of discovering them. In 2026, research with frontier language models led to the withdrawal of a lattice signature candidate from the NIST process, improved an attack on seven-round AES-128, and produced quasi-polynomial quantum algorithms for small-rank module lattices over power-of-two cyclotomic rings. None of them threatens a deployed standard, yet together they show that security parameters are calibrated against the best known attacks while the rate at which better attacks are found is no longer constant. We propose Post-AI Cryptography, a research paradigm for the design, evaluation, and lifecycle management of cryptographic systems under adversaries that use AI to discover, optimize, and operationalize cryptanalytic methods, built around three concepts. The cryptanalytic discovery gap, measured in bits, separates the best known attack from the best possible one; certifying a bound on it that implies superpolynomial key-recovery hardness would separate P from NP. The confidence premium, a difference of probabilities, is the protection owed only to attacks not yet found; any discovery mechanism that is complete in the limit erodes it, while residual risk stays capped by the defender's uncertainty about true hardness. The discovery-aware security level states in bits what holds over a protection horizon when AI may speed up discovery, enlarge individual improvements, or open new lines of attack, with tail bounds and a sensitivity analysis based on historical jumps. We also formalize an AI-augmented adversary, derive five design principles, and outline a research agenda.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.725182Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00760",
+      "pdf_url": "https://arxiv.org/pdf/2612.00760",
+      "identifiers": {
+        "arxiv": "2612.00760",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR",
+        "cs.AI"
+      ],
+      "matched_keywords": [
+        "lattice"
+      ],
+      "relevance_score": 37,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.00760",
+        "title:6f6502c97e0f2d3c3cb1d013"
+      ],
+      "id": "arxiv:2612.00760",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Karimipour20266f6502,\n  title = {Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?},\n  author = {Ali Mohammadi Ruzbahani, Abbas Yazdinejad, Hadis Karimipour},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00760}\n}",
+      "stars": 0,
+      "title_zh": "后AI密码学：密码安全性准备好迎接AI驱动的密码分析了吗？",
+      "tags": [
+        "AI Cryptanalysis",
+        "Post-Quantum",
+        "Security Paradigm"
+      ],
+      "summary": "探讨 AI 对密码分析影响的理论构想。",
+      "highlight": "",
+      "pain_point": "",
+      "innovation": "",
+      "metrics": "",
+      "gold_reason": "纯概念与安全愿景讨论，缺乏实证或硬件/密码算法设计落地。"
+    },
+    {
+      "title": "Asymptotically Round- and Communication-Optimal Byzantine Broadcast under a Dishonest Majority from a New Extension Protocol",
+      "authors": [
+        "Pierre Civit, Grigorii Emdin, Rachid Guerraoui"
+      ],
+      "abstract": "Byzantine Broadcast (BB) enables $n$ mutually distrustful processes to agree on the same $L$-bit input of a designated source, despite up to $t>0$ Byzantine failures. It is one of the most fundamental primitives in secure distributed computing. Its parallel composition can solve any one-shot distributed task without additional overhead, while its multi-shot variants underpin atomic broadcast and state-machine replication. With privacy requirements, BB also serves as a core building block for secure multi-party computation (MPC). BB inherently requires $\\Omega(nL)$ bits of communication, as each process must receive the source's input. Yet, all existing protocols matching this lower bound (for sufficiently large $L$) incur a linear $\\Omega(t)$ round complexity. We present an extension protocol for Byzantine broadcast under a dishonest majority, transforming short-input broadcast into long-input broadcast while preserving both asymptotic round and asymptotic communication complexity. For broadcasting an $L$-bit message, our construction tolerates $t<(1-\\epsilon)n$ Byzantine processes, for any constant $\\epsilon>0$, incurs only $O(nL+n^2\\kappa)$ additional communication, and increases the round complexity of the underlying protocols by at most a constant factor, where $\\kappa$ is the security parameter. Applied to state-of-the-art Las Vegas and Monte Carlo protocols, our extension yields the first BB algorithms that simultaneously achieve asymptotically optimal communication complexity (for sufficiently large $L$) and round complexity: constant expected rounds in the Las Vegas setting and $\\Theta(\\kappa)$ worst-case rounds in the Monte Carlo setting.",
+      "published_at": "2026-12-01T00:00:00Z",
+      "published_date": "2026-12-01",
+      "updated_at": "2026-12-02T14:15:50.726367Z",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.01626",
+      "pdf_url": "https://arxiv.org/pdf/2612.01626",
+      "identifiers": {
+        "arxiv": "2612.01626",
+        "doi": ""
+      },
+      "categories": [
+        "cs.DC"
+      ],
+      "matched_keywords": [
+        "MPC"
+      ],
+      "relevance_score": 33,
+      "venue_priority": 0,
+      "keys": [
+        "arxiv:2612.01626",
+        "title:66b5f4009112d98d4c34e7d5"
+      ],
+      "id": "arxiv:2612.01626",
+      "date_precision": "day",
+      "metadata_endpoint": "official-atom-and-abstract",
+      "bibtex": "@misc{Guerraoui202666b5f4,\n  title = {Asymptotically Round- and Communication-Optimal Byzantine Broadcast under a Dishonest Majority from a New Extension Protocol},\n  author = {Pierre Civit, Grigorii Emdin, Rachid Guerraoui},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.01626}\n}",
+      "stars": 0,
+      "title_zh": "基于新扩展协议的渐进圆和通信最优拜占庭广播",
+      "tags": [
+        "Byzantine Broadcast",
+        "Distributed Computing",
+        "Dishonest Majority"
+      ],
+      "summary": "研究分布式计算中恶意多数下的拜占庭广播扩展协议。",
+      "highlight": "",
+      "pain_point": "",
+      "innovation": "",
+      "metrics": "",
+      "gold_reason": "纯分布式计算理论协议，与硬件或密码学核心加速无直接交集。"
+    }
+  ]
 }

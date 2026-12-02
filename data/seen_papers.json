@@ -1,5 +1,175 @@
 {
   "schema_version": 1,
-  "updated_at": null,
-  "papers": {}
+  "updated_at": "2026-12-02T14:19:31.274096Z",
+  "papers": {
+    "eprint:2026/3113": {
+      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
+      "keys": [
+        "eprint:2026/3113",
+        "title:221d404b3170fd6e01a9e8f0"
+      ],
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "stars": 2,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "eprint:2026/3114": {
+      "title": "HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters",
+      "keys": [
+        "eprint:2026/3114",
+        "title:0c2a3d58d113a22edccbe4c5"
+      ],
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "stars": 2,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.00710": {
+      "title": "COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation",
+      "keys": [
+        "arxiv:2612.00710",
+        "title:7adde6fea5db7a635cbd98ee"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 2,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.00377": {
+      "title": "BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning",
+      "keys": [
+        "arxiv:2612.00377",
+        "title:78fcb6314475fd8322304fc8"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 1,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.00754": {
+      "title": "WorldClave: Extending Enclave Boundaries to Devices for Trusted Robotic Workloads",
+      "keys": [
+        "arxiv:2612.00754",
+        "title:9019fcf197acf0ace0169167"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 1,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "eprint:2026/3117": {
+      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
+      "keys": [
+        "eprint:2026/3117",
+        "title:3c3d9d7402ecfeb0aae3a466"
+      ],
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "stars": 1,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.01011": {
+      "title": "Falcon: A Lifecycle-Aware Cross-Stack Ransomware Detector",
+      "keys": [
+        "arxiv:2612.01011",
+        "title:b0c2046912ff1292764a97e5"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.01422": {
+      "title": "A Model for Cryptography Artifacts",
+      "keys": [
+        "arxiv:2612.01422",
+        "title:1568bf73d0e9980f3623d8cc"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.00760": {
+      "title": "Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?",
+      "keys": [
+        "arxiv:2612.00760",
+        "title:6f6502c97e0f2d3c3cb1d013"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.01626": {
+      "title": "Asymptotically Round- and Communication-Optimal Byzantine Broadcast under a Dishonest Majority from a New Extension Protocol",
+      "keys": [
+        "arxiv:2612.01626",
+        "title:66b5f4009112d98d4c34e7d5"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
+    },
+    "arxiv:2612.01647": {
+      "title": "Verifiable Differential Privacy for Secure Aggregation in Malicious Settings",
+      "keys": [
+        "arxiv:2612.01647",
+        "title:ac7bd31c1c2af537631118e0"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": null,
+      "reviewed_date": "2026-12-02",
+      "selected": false
+    },
+    "arxiv:2612.00105": {
+      "title": "Chains of Unintelligible Thought: Cryptographic Foundations and Agentic Risks",
+      "keys": [
+        "arxiv:2612.00105",
+        "title:b7b29cb075eb14279745e0d0"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": null,
+      "reviewed_date": "2026-12-02",
+      "selected": false
+    },
+    "arxiv:2612.01541": {
+      "title": "SoK: Bridging Secure Multi-Party Computation Protocols and Open-Source Frameworks",
+      "keys": [
+        "arxiv:2612.01541",
+        "title:59216857269850efd194bf37"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 0,
+      "pushed_date": null,
+      "reviewed_date": "2026-12-02",
+      "selected": false
+    }
+  }
 }
