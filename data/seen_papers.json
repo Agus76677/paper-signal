@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T14:19:31.274096Z",
+  "updated_at": "2026-12-02T14:44:49.709340Z",
   "papers": {
     "eprint:2026/3113": {
       "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
@@ -102,9 +102,9 @@
       "source": "arxiv",
       "venue": "arXiv",
       "stars": 0,
-      "pushed_date": "2026-12-02",
+      "pushed_date": null,
       "reviewed_date": "2026-12-02",
-      "selected": true
+      "selected": false
     },
     "arxiv:2612.00760": {
       "title": "Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?",
@@ -114,7 +114,7 @@
       ],
       "source": "arxiv",
       "venue": "arXiv",
-      "stars": 0,
+      "stars": 1,
       "pushed_date": "2026-12-02",
       "reviewed_date": "2026-12-02",
       "selected": true
@@ -170,6 +170,19 @@
       "pushed_date": null,
       "reviewed_date": "2026-12-02",
       "selected": false
+    },
+    "arxiv:2611.41761": {
+      "title": "Optimal Signature-Free Consensus Made Simple",
+      "keys": [
+        "arxiv:2611.41761",
+        "title:fd59ddd1ec26cbe5d1513d6b"
+      ],
+      "source": "arxiv",
+      "venue": "arXiv",
+      "stars": 1,
+      "pushed_date": "2026-12-02",
+      "reviewed_date": "2026-12-02",
+      "selected": true
     }
   }
 }
