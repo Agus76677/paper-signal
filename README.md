@@ -182,6 +182,8 @@ GitHub 官方说明 schedule 在负载高峰可能延迟，因此“08:00 前”
 
 手动测试的 `skip_notify` 默认勾选。总开关 `NOTIFICATIONS_ENABLED=false` 时，定时与手动任务均不发送，并传递 `--no-update-seen`，不把调试预览算成已推送。界面顶部会显示“调试预览 · 微信推送已暂停”。恢复正常使用须主动设总开关为 `true`；单次手动发送还需取消 `skip_notify`。
 
+只调整样式时勾选 `rebuild_only`：复用已保存日报，跳过抓取与模型调用，并强制不发微信。
+
 需要用新规则升级**当天**已生成的日报时，另勾选 `refresh_today`。它只重新考虑当天已审读的记录，新作仍检查 72 小时 / 14 天窗口，补读仍检查两年边界；更早已推送的论文继续排除。正常模式的普通部署重试不勾选，直接复用已保存日报。
 
 ## 本地一键 dry-run
@@ -303,7 +305,7 @@ venues:
 - `selection.pqc_keywords / fhe_keywords / hardware_keywords`：主线分类与硬件偏好；仅有歧义词 Falcon 或泛背景提及不够，LLM 还会复核主要贡献。
 - `selection.require_pqc_title_or_hardware`：默认开启；无硬件内容的纯理论候选，标题本身也须命中 PQC 术语，减少仅在背景提到格密码的泛 AI 文章。可关闭以提高理论文章召回。
 - `selection.max_fhe_papers / max_fhe_fraction`：默认 `2 / 0.35`；`include_zero_stars` 默认 `false`。
-- `selection.max_theory_papers`：默认 `1`；`backfill.years / max_candidates / min_stars`：默认 `2 / 24 / 1`。`enrichment.max_figures` 默认 `3`。
+- `selection.max_theory_papers`：默认 `1`；`backfill.years / max_candidates / min_stars`：默认 `2 / 24 / 1`。`backfill.require_fulltext=true` 只补读拿到全文的论文，保证能够提供真实原图；`enrichment.max_figures` 默认 `3`。
 - `enrichment.max_evidence_chars`：每篇正文证据字符预算，默认 20000；`ranking.batch_size` 默认 3，平衡全文分析成本与 JSON 输出长度。
 
 修改后先跑：

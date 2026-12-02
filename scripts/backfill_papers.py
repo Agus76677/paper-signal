@@ -52,6 +52,9 @@ def get_backfill(session, config: dict, current: datetime, old_keys: set, fresh:
         except Exception as exc:
             from scripts.common import safe_error
             LOGGER.warning("Backfill search failed; using verified catalog: %s", safe_error(exc))
+            warnings = getattr(session, "source_warnings", {})
+            warnings["Backfill"] = "Two-year search unavailable; using cached eligible works"
+            session.source_warnings = warnings
         available = [p for p in cached if not set(paper_keys(p)) & occupied]
     # Concrete hardware titles outrank papers which only mention a hardware
     # platform in their software/attack baseline. The LLM confirms this later.

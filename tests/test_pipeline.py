@@ -177,10 +177,22 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(years_ago(datetime(2024,2,29,tzinfo=timezone.utc)).day,28)
 
     def test_hardware_backfill_displaces_recent_theory(self) -> None:
-        papers = [{"id":str(i), "title":str(i), "stars":1, "focus":"pqc_hardware", "reading_track":"backfill"} for i in range(10)]
+        papers = [{"id":str(i), "title":str(i), "stars":1, "focus":"pqc_hardware", "reading_track":"backfill", "fulltext_status":"available"} for i in range(10)]
         papers += [{"id":"theory", "title":"theory", "stars":2, "focus":"pqc_theory", "reading_track":"fresh"}]
         self.assertEqual(len(select_papers(papers,self.config)),10)
         self.assertNotIn("theory",[p["id"] for p in select_papers(papers,self.config)])
+        self.assertEqual(select_papers([{**papers[0], "fulltext_status":"unavailable"}],self.config),[])
+
+    def test_retry_keeps_already_validated_papers(self) -> None:
+        papers = [{"id": "one", "title": "one", "mock_stars": 0}, {"id": "two", "title": "two", "mock_stars": 0}]
+        good = [_mock_result(p) for p in papers]
+        bad = {**good[0], "hardware_note": ""}
+        with patch("scripts.rank_papers._provider_from_environment", return_value="gemini"), \
+             patch("scripts.rank_papers._gemini_call", side_effect=[({"papers": [bad,good[1]]}, "test"), ({"papers": [good[0]]}, "test")]) as call, \
+             patch("scripts.rank_papers.time.sleep"):
+            ranked, _ = rank_all(papers, self.config)
+            self.assertEqual(len(ranked), 2)
+            self.assertEqual([p["id"] for p in call.call_args_list[1].args[1]], ["one"])
 
     def test_falcon_ransomware_is_not_post_quantum(self) -> None:
         paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}

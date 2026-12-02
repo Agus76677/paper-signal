@@ -17,6 +17,7 @@ backfill:
   years: 2
   max_candidates: 24
   min_stars: 1
+  require_fulltext: true
 
 sources:
   iacr_rss: https://eprint.iacr.org/rss/rss.xml
@@ -157,7 +158,7 @@ venues:
 
 ranking:
   batch_size: 3
-  max_retries: 3
+  max_retries: 5
   gemini_models: [gemini-3.5-flash-lite, gemini-2.5-flash, gemini-2.0-flash]
   openai_model: deepseek-flash
 

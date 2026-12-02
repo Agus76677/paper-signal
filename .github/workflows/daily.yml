@@ -15,6 +15,11 @@ on:
         required: false
         type: boolean
         default: true
+      rebuild_only:
+        description: '只重新构建已保存的日报页面（不抓取、不调用模型）'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -71,6 +76,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Fetch recent papers and two-year hardware reading pool
+        if: ${{ !inputs.rebuild_only }}
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
         run: |
@@ -81,9 +87,11 @@ jobs:
           fi
 
       - name: Extract paper figures and experimental evidence
+        if: ${{ !inputs.rebuild_only }}
         run: python scripts/enrich_papers.py
 
       - name: Rank and select Top 10
+        if: ${{ !inputs.rebuild_only }}
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
         run: |
@@ -127,5 +135,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Send WeChat briefing
-        if: ${{ vars.NOTIFICATIONS_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.skip_notify) }}
+        if: ${{ !inputs.rebuild_only && vars.NOTIFICATIONS_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.skip_notify) }}
         run: python scripts/notify_wechat.py

@@ -357,9 +357,10 @@ def _validate_batch(
         cleaned["hardware_note"] = str(row.get("hardware_note") or "").strip()
         if not cleaned["hardware_note"]:
             raise ValueError("Missing hardware interpretation")
-        cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]])
+        diagnostics = []
+        cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]], diagnostics)
         if rejected and not cleaned["experiments"] and stars > 0 and focus != "pqc_theory":
-            raise ValueError(f"{row['id']}: experimental quotes did not match evidence. Copy a SHORT CONTIGUOUS 15-500 character quote EXACTLY from one input evidence text, including its exact number formatting. Use its exact evidence_id. Value and baseline numbers MUST appear verbatim in that quote. Prefer one easily verified measurement over multiple rows. If no evidence exists, return an empty array.")
+            raise ValueError(f"{row['id']}: experimental evidence validation failed: {json.dumps(diagnostics[:3], ensure_ascii=False)}. Copy one SHORT CONTIGUOUS 15-500 character quote EXACTLY from the input. Keep value and baseline numbers exactly as in that quote; put device/model/parameter names in conditions instead of baseline. Prefer one verifiable measurement. Do not invent evidence.")
         cleaned["experiment_status"] = "reported" if cleaned["experiments"] else "not_reported" if inputs[row["id"]].get("fulltext_status") == "available" else "unavailable"
         cleaned["evidence_rejected"] = rejected
         notes = row.get("figure_notes", [])
@@ -391,7 +392,7 @@ def _validate_batch(
     return output
 
 
-def validate_experiments(rows: Any, paper: dict) -> tuple[list[dict], int]:
+def validate_experiments(rows: Any, paper: dict, diagnostics: list | None = None) -> tuple[list[dict], int]:
     from scripts.enrich_papers import evidence_text, normalized_evidence
     if not isinstance(rows, list):
         raise ValueError("experiments must be an array")
@@ -411,6 +412,8 @@ def validate_experiments(rows: Any, paper: dict) -> tuple[list[dict], int]:
                 evidence_text(quote) not in evidence_text(source["text"]) or
                 any(not re.search(r"(?<![\d.])" + re.escape(number) + r"(?![\d.])", quote) for number in numbers)):
             rejected += 1
+            if diagnostics is not None:
+                diagnostics.append({"metric": row.get("metric"), "value": row.get("value"), "baseline": row.get("baseline"), "evidence_id": row.get("evidence_id"), "quote_exists": bool(source and evidence_text(quote) in evidence_text(source["text"])), "quote_length": len(quote), "numbers_missing_from_quote": [n for n in numbers if not re.search(r"(?<![\d.])" + re.escape(n) + r"(?![\d.])", quote)]})
             continue
         words = len(quote.split()) if quote not in unique_quotes else 0
         if quote_words + words > 180:
@@ -437,17 +440,35 @@ def rank_all(
     used_model = "mock-rubric"
     for number, batch in enumerate(chunks(papers, batch_size), start=1):
         call_config = dict(config)
+        pending = list(batch)
+        results = {}
         result_payload: dict[str, Any] | None = None
         last_error: Exception | None = None
         for attempt in range(1, retries + 1):
             try:
                 if mock:
-                    result_payload = {"papers": [_mock_result(paper) for paper in batch]}
+                    result_payload = {"papers": [_mock_result(paper) for paper in pending]}
                 elif provider == "gemini":
-                    result_payload, used_model = _gemini_call(session, batch, call_config)
+                    result_payload, used_model = _gemini_call(session, pending, call_config)
                 else:
-                    result_payload, used_model = _openai_call(session, batch, call_config)
-                results = _validate_batch(result_payload, batch)
+                    result_payload, used_model = _openai_call(session, pending, call_config)
+                rows = result_payload.get("papers")
+                if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+                    raise ValueError("papers must be an array of objects")
+                ids = [row.get("id") for row in rows]
+                if len(ids) != len(set(ids)) or set(ids) != {p["id"] for p in pending}:
+                    raise ValueError("Response contains duplicate, unknown, or missing paper IDs")
+                remaining, errors = [], []
+                for paper in pending:
+                    row = next(row for row in rows if row["id"] == paper["id"])
+                    try:
+                        results.update(_validate_batch({"papers": [row]}, [paper]))
+                    except (ValueError, KeyError) as exc:
+                        remaining.append(paper)
+                        errors.append(str(exc))
+                pending = remaining
+                if pending:
+                    raise ValueError("; ".join(errors))
                 break
             except (requests.RequestException, RuntimeError, ValueError, KeyError, IndexError) as exc:
                 last_error = exc
@@ -492,7 +513,8 @@ def select_papers(ranked: list[dict], config: dict) -> list[dict]:
     # Actual hardware implementations precede theory, including older top-venue
     # hardware works. Within each kind, new papers precede two-year backfill.
     eligible = [p for p in eligible if p.get("reading_track") != "backfill" or
-                (p.get("focus", "").endswith("hardware") and p["stars"] >= config.get("backfill", {}).get("min_stars", 1))]
+                (p.get("focus", "").endswith("hardware") and p["stars"] >= config.get("backfill", {}).get("min_stars", 1)
+                 and (not config.get("backfill", {}).get("require_fulltext", True) or p.get("fulltext_status") == "available"))]
     ordered = sorted(eligible, key=lambda p: (not p.get("focus", "").endswith("hardware"), p.get("reading_track") == "backfill", *_sort_key(p)))
     max_theory = int(rules.get("max_theory_papers", 1))
     theoretical = [p for p in ordered if not p.get("focus", "").endswith("hardware")]

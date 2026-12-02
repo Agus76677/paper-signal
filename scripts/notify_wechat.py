@@ -46,6 +46,9 @@ def compose_message(issue: dict[str, Any], site_url: str) -> tuple[str, str]:
         f"★★★ {int(distribution.get('3', 0))}篇 · ★★ {int(distribution.get('2', 0))}篇 · ★ {int(distribution.get('1', 0))}篇 · ○ {int(distribution.get('0', 0))}篇",
         "",
     ]
+    mix = issue.get("reading_mix") or {}
+    if mix:
+        lines.extend([f"近期新作 {mix.get('fresh', 0)} 篇 · 近两年硬件补读 {mix.get('backfill', 0)} 篇", ""])
     notable = [paper for paper in papers if int(paper.get("stars", 0)) >= 2]
     if notable:
         lines.append("**今日重点**")
@@ -60,10 +63,11 @@ def compose_message(issue: dict[str, Any], site_url: str) -> tuple[str, str]:
                 or paper.get("highlight")
                 or "建议查看卡片详情"
             )
-            lines.append(f"- {stars} **{headline}**：{insight}")
+            track = f"【补读 · {paper.get('published_date', '')}】" if paper.get("reading_track") == "backfill" else ""
+            lines.append(f"- {stars} {track}**{headline}**：{insight}")
         lines.append("")
     elif not papers:
-        lines.extend(["今天的严格时间窗内没有新论文，不用拿旧文凑数。", ""])
+        lines.extend(["新作与近两年顶刊顶会补读池暂没有未读的合格硬件论文，可先翻阅往期。", ""])
     lines.extend(["**直达卡片流**", "", site_url])
     source_meta = issue.get("source_meta") or {}
     if source_meta.get("source_errors") or source_meta.get("source_warnings"):

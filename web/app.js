@@ -572,7 +572,11 @@
       if (file.size > 4 * 1024 * 1024) throw new Error("收藏文件超过 4 MB");
       const parsed = JSON.parse(await file.text());
       if (!Array.isArray(parsed.papers)) throw new Error("不是有效的收藏备份");
-      const imported = parsed.papers.filter((p) => typeof p.id === "string" && !["__proto__","constructor","prototype"].includes(p.id) && typeof p.title === "string" && Number.isInteger(p.stars) && p.stars >= 0 && p.stars <= 3);
+      const imported = parsed.papers.filter((p) => p && typeof p.id === "string" && !["__proto__","constructor","prototype"].includes(p.id) && typeof p.title === "string" && Number.isInteger(p.stars) && p.stars >= 0 && p.stars <= 3
+        && ["authors","tags","figures","artifacts","experiments"].every((key) => p[key] === undefined || Array.isArray(p[key]))
+        && (p.artifacts || []).every((a) => a && typeof a.url === "string")
+        && (p.figures || []).every((f) => f && typeof f === "object")
+        && (p.experiments || []).every((e) => e && typeof e === "object"));
       imported.forEach((p) => { state.favorites[p.id] = p; });
       saveFavorites(); showToast(`已导入 ${imported.length} 篇收藏`);
     } catch (error) { showToast(error.message); }
