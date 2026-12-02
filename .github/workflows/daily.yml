@@ -30,7 +30,7 @@ env:
   OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
   OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
   DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-  OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
+  OPENALEX_MAILTO: ${{ secrets.OPENALEX_MAILTO || vars.OPENALEX_MAILTO }}
   OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
   SITE_URL: ${{ vars.SITE_URL }}
   PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
@@ -41,6 +41,7 @@ env:
 jobs:
   daily:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

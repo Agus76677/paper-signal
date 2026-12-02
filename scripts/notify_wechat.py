@@ -14,7 +14,7 @@ import requests
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from scripts.common import load_config, read_json  # noqa: E402
+from scripts.common import load_config, read_json, safe_error  # noqa: E402
 
 
 def resolve_site_url(config: dict[str, Any]) -> str:
@@ -65,6 +65,9 @@ def compose_message(issue: dict[str, Any], site_url: str) -> tuple[str, str]:
     elif not papers:
         lines.extend(["今天的严格时间窗内没有新论文，不用拿旧文凑数。", ""])
     lines.extend(["**直达卡片流**", "", site_url])
+    source_meta = issue.get("source_meta") or {}
+    if source_meta.get("source_errors") or source_meta.get("source_warnings"):
+        lines.extend(["", "本期部分数据源访问异常，已展示成功抓取的结果。"])
     return title, "\n".join(lines)
 
 
@@ -160,8 +163,8 @@ def main() -> int:
             sender(session, title, body)
             print(f"{name}: accepted")
         except (requests.RequestException, RuntimeError, ValueError) as exc:
-            failures.append(f"{name}: {exc}")
-            print(f"{name}: failed ({exc})", file=sys.stderr)
+            failures.append(f"{name}: {safe_error(exc)}")
+            print(f"{name}: failed ({safe_error(exc)})", file=sys.stderr)
     if failures:
         raise SystemExit("One or more notification channels failed: " + "; ".join(failures))
     return 0

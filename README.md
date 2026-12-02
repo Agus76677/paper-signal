@@ -2,6 +2,10 @@
 
 面向 **抗量子密码（PQC）硬件加速**、**FHE / 隐私计算**与**密态大模型推理**的零服务器自动化早报。每天北京时间 07:50 从真实学术源取回严格时间窗内的新论文，持久去重，经 LLM 克制地评为 0—3 星，只保留 Top 10，生成手机竖屏静态卡片流并通过已配置的微信渠道推送。
 
+在线入口：[每日论文卡片流](https://agus76677.github.io/paper-signal/) · [Actions 运行记录](https://github.com/Agus76677/paper-signal/actions)
+
+2026-12-02 上线适配：该账号对旧 `gemini-2.5-flash` / `gemini-2.0-flash` 调用返回 404，现使用已经实测返回 200 的 `gemini-3.5-flash-lite`（[官方价格与免费层](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite)）。旧模型仍保留为可配置兼容项。
+
 > 这里的“最多 10 篇”不是 KPI。周末只有 2 篇就只发 2 篇；没有新文就展示空期，绝不扩大时间窗用旧文补齐。
 
 ## 系统一览
@@ -54,7 +58,7 @@
    |---|---|
    | `GEMINI_API_KEY` | 刚复制的 Key |
 
-4. 可选：在同页面的 **Variables** 标签新建 `GEMINI_MODEL=gemini-2.5-flash`。不填时依次尝试 `config.yaml` 中的 `gemini-2.5-flash`、`gemini-2.0-flash`。
+4. 可选：在同页面的 **Variables** 标签新建 `GEMINI_MODEL=gemini-3.5-flash-lite`。不填时按 `config.yaml` 的 `ranking.gemini_models` 顺序尝试。支持旧 2.5/2.0 模型，但 Google 对新账号可能返回 404。
 
 #### 方案 B：DeepSeek 或其他 OpenAI-compatible API
 
@@ -210,6 +214,7 @@ python -m http.server 8000 --directory work/live/docs
 - IACR ePrint 与 arXiv：只接受运行时刻往前 72 小时内的论文。
 - TCHES 与 OpenAlex 目标 venue：只接受往前 14 天内的新上线记录。
 - arXiv 使用首发 `published`，不会因老论文更新版本而重新进入日更池。
+- arXiv 搜索 API 返回错误时使用官方 Atom 公告源，仅处理 `new`/`v1`，并逐篇读取原文页 `citation_date` 验证最初日期；无法验证则跳过，不拿 RSS 更新时间代替首发日期。日精度按 UTC 零点保守判断，可能漏掉窗口边缘文献。
 - OpenAlex 使用 `publication_date`，并同时设置起止日期；不会用数据库更新时间冒充新论文。
 - 每篇论文生成多把钥匙：`doi:`、`arxiv:`、`eprint:`、`openalex:`、标准化标题 SHA-256。任意一把已在账本中命中就过滤。
 - 同一次抓取内的跨源副本会先合并，尽量保留更完整的作者、摘要、标识符与 PDF 链接。
@@ -217,6 +222,8 @@ python -m http.server 8000 --directory work/live/docs
 - seen 不自动过期，因此不会几个月后把旧文重新推送。
 
 如果四个来源全部失败，抓取脚本会报错并停止，拒绝把“网络故障”发布成“今日无新论文”。部分来源失败时，成功来源继续处理，同时把错误摘要写入日报 `source_meta` 便于排查。
+
+OpenAlex 429/5xx 会有限重试，单个检索组失败不会丢掉其他组的成功结果。微信正文会提示来源不完整。同一天重新执行生产评级时复用已保存日报，避免部署重试因 seen 过滤而把当天归档覆盖成空期。
 
 ## 严格评级与排序
 

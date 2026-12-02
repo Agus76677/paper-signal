@@ -6,6 +6,7 @@ import json
 import os
 import re
 import tempfile
+import time
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -163,6 +164,8 @@ def reconstruct_abstract(inverted_index: dict[str, list[int]] | None) -> str:
 
 def make_session(config: dict[str, Any]) -> requests.Session:
     session = requests.Session()
+    if os.getenv("PAPER_SIGNAL_DIRECT_NETWORK") == "1":
+        session.trust_env = False
     session.headers.update(
         {
             "User-Agent": config["project"]["user_agent"],
@@ -170,6 +173,26 @@ def make_session(config: dict[str, Any]) -> requests.Session:
         }
     )
     return session
+
+
+def safe_error(error: Exception) -> str:
+    message = str(error)
+    for name, value in os.environ.items():
+        if value and any(marker in name for marker in ("KEY", "TOKEN", "MAILTO")):
+            message = message.replace(value, "[redacted]")
+    return re.sub(r"(api_key|mailto|token)=[^&\s]+", r"\1=[redacted]", message, flags=re.I)
+
+
+def get_with_retry(session: requests.Session, url: str, **kwargs: Any) -> requests.Response:
+    for attempt in range(3):
+        response = session.get(url, **kwargs)
+        if response.status_code not in (429, 500, 502, 503, 504) or attempt == 2:
+            response.raise_for_status()
+            return response
+        retry_after = response.headers.get("Retry-After", "")
+        delay = min(20, int(retry_after)) if retry_after.isdigit() else 3 * (attempt + 1)
+        time.sleep(delay)
+    raise RuntimeError("Request retry budget exhausted")
 
 
 def chunks(items: list[Any], size: int) -> Iterable[list[Any]]:

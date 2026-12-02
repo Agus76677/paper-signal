@@ -8,8 +8,10 @@ import logging
 import os
 import re
 import sys
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -22,6 +24,7 @@ if __package__ in {None, ""}:
 from scripts.common import (  # noqa: E402
     canonical_key,
     clean_text,
+    get_with_retry,
     compact_identifier,
     html_to_text,
     iso_utc,
@@ -35,6 +38,7 @@ from scripts.common import (  # noqa: E402
     read_json,
     reconstruct_abstract,
     seen_key_set,
+    safe_error,
     write_json_atomic,
 )
 
@@ -64,7 +68,18 @@ def _first_local_text(element: ET.Element, names: list[str]) -> str:
 
 
 def _within(value: datetime | None, cutoff: datetime, current: datetime) -> bool:
-    return bool(value and cutoff <= value <= current + timedelta(hours=12))
+    return bool(value and cutoff <= value <= current)
+
+
+class CitationDateParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__()
+        self.date = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = dict(attrs)
+        if tag == "meta" and values.get("name") == "citation_date":
+            self.date = values.get("content") or ""
 
 
 def _extract_eprint_id(link: str) -> str:
@@ -130,8 +145,15 @@ def fetch_arxiv(
         "sortOrder": "descending",
     }
     timeout = config["project"]["request_timeout_seconds"]
-    response = session.get(config["sources"]["arxiv_api"], params=params, timeout=timeout)
-    response.raise_for_status()
+    fallback = False
+    try:
+        response = get_with_retry(session, config["sources"]["arxiv_api"], params=params, timeout=timeout)
+    except requests.RequestException:
+        # The official announcement feed is an alternate public endpoint.
+        # Only v1/new entries qualify, and their original date is rechecked below.
+        fallback = True
+        LOGGER.warning("arXiv search API unavailable; trying official Atom feed with original-date verification")
+        response = get_with_retry(session, "https://rss.arxiv.org/atom/" + "+".join(categories), timeout=timeout)
     root = ET.fromstring(response.content)
     cutoff = current - timedelta(hours=config["windows"]["preprint_hours"])
     papers: list[dict[str, Any]] = []
@@ -140,7 +162,9 @@ def fetch_arxiv(
         if not _within(published, cutoff, current):
             continue
         identifier_url = _first_text(entry, [f"{ATOM}id"])
-        arxiv_id = compact_identifier(identifier_url).split("v", 1)[0]
+        arxiv_id = re.sub(r"v\d+$", "", identifier_url.replace("oai:arXiv.org:", "").split("/abs/")[-1])
+        if fallback and (_first_text(entry, [f"{ARXIV}announce_type"]) != "new" or not identifier_url.endswith("v1")):
+            continue
         links = {node.attrib.get("rel", ""): node.attrib.get("href", "") for node in entry.findall(f"{ATOM}link")}
         pdf_url = next(
             (
@@ -158,18 +182,36 @@ def fetch_arxiv(
                 _first_text(author, [f"{ATOM}name"])
                 for author in entry.findall(f"{ATOM}author")
                 if _first_text(author, [f"{ATOM}name"])
-            ],
-            "abstract": _first_text(entry, [f"{ATOM}summary"]),
+            ] or [clean_text(node.text) for node in entry.findall(f"{DC}creator") if clean_text(node.text)],
+            "abstract": re.sub(r"^arXiv:.*?Abstract:\s*", "", _first_text(entry, [f"{ATOM}summary"])),
             "published_at": iso_utc(published),
             "published_date": published.date().isoformat() if published else "",
             "updated_at": iso_utc(parse_datetime(_first_text(entry, [f"{ATOM}updated"]))),
             "source": "arxiv",
             "venue": "arXiv",
-            "url": links.get("alternate") or identifier_url,
-            "pdf_url": pdf_url,
+            "url": f"https://arxiv.org/abs/{arxiv_id}",
+            "pdf_url": pdf_url or f"https://arxiv.org/pdf/{arxiv_id}",
             "identifiers": {"arxiv": arxiv_id, "doi": normalize_doi(doi)},
             "categories": categories_found,
         }
+        if fallback:
+            if not filter_and_score(paper, config):
+                continue
+            time.sleep(3)
+            try:
+                original = get_with_retry(session, paper["url"], timeout=timeout)
+                parser = CitationDateParser()
+                parser.feed(original.text)
+                original_date = parse_datetime(parser.date.replace("/", "-"))
+            except requests.RequestException:
+                LOGGER.warning("arXiv original date unavailable for %s; skipping", arxiv_id)
+                continue
+            if not _within(original_date, cutoff, current):
+                continue
+            paper["published_at"] = iso_utc(original_date)
+            paper["published_date"] = original_date.date().isoformat()
+            paper["date_precision"] = "day"
+            paper["metadata_endpoint"] = "official-atom-and-abstract"
         paper["bibtex"] = make_bibtex(paper)
         if paper["title"]:
             papers.append(paper)
@@ -290,6 +332,7 @@ def fetch_openalex(
             "type",
         ]
     )
+    query_failures = 0
     for query in config["sources"]["openalex_queries"]:
         params: dict[str, Any] = {
             "search": query,
@@ -302,8 +345,13 @@ def fetch_openalex(
             params["mailto"] = mailto
         if api_key:
             params["api_key"] = api_key
-        response = session.get(config["sources"]["openalex_api"], params=params, timeout=timeout)
-        response.raise_for_status()
+        time.sleep(1)
+        try:
+            response = get_with_retry(session, config["sources"]["openalex_api"], params=params, timeout=timeout)
+        except requests.RequestException as exc:
+            query_failures += 1
+            LOGGER.warning("OpenAlex query unavailable: %s", safe_error(exc))
+            continue
         for work in response.json().get("results") or []:
             openalex_id = compact_identifier(work.get("id"))
             if not openalex_id or openalex_id in seen_openalex:
@@ -352,6 +400,12 @@ def fetch_openalex(
             paper["bibtex"] = make_bibtex(paper)
             if paper["title"]:
                 papers.append(paper)
+    if query_failures:
+        warnings = getattr(session, "source_warnings", {})
+        warnings["OpenAlex"] = f"{query_failures} query group(s) failed; successful results retained"
+        session.source_warnings = warnings
+    if query_failures == len(config["sources"]["openalex_queries"]):
+        raise RuntimeError("All OpenAlex query groups failed")
     return papers
 
 
@@ -459,8 +513,8 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path) -> dic
             source_counts[name] = len(fetched)
             all_papers.extend(fetched)
             LOGGER.info("%s: %d records inside its strict time window", name, len(fetched))
-        except (requests.RequestException, ET.ParseError, ValueError, KeyError) as exc:
-            errors[name] = f"{type(exc).__name__}: {exc}"
+        except (requests.RequestException, ET.ParseError, ValueError, KeyError, RuntimeError) as exc:
+            errors[name] = f"{type(exc).__name__}: {safe_error(exc)}"
             LOGGER.warning("%s failed: %s", name, errors[name])
     if len(errors) == len(source_functions):
         raise RuntimeError("All paper sources failed; refusing to publish a misleading empty issue")
@@ -476,6 +530,7 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path) -> dic
         "fetched_at": iso_utc(current),
         "source_counts": source_counts,
         "source_errors": errors,
+        "source_warnings": getattr(session, "source_warnings", {}),
         "raw_count": len(all_papers),
         "deduplicated_count": len(merged),
         "relevant_count": len(relevant),
