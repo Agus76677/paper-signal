@@ -149,6 +149,20 @@ class PipelineTests(unittest.TestCase):
                 self.assertEqual(figure["page"], 1)
                 self.assertGreater(target.stat().st_size, 1000)
 
+    def test_centered_caption_below_table_preserves_all_columns(self) -> None:
+        import fitz
+        with tempfile.TemporaryDirectory() as directory:
+            with fitz.open() as doc:
+                page = doc.new_page(width=612, height=792)
+                for y in (80, 105, 240):
+                    page.draw_line((80, y), (532, y), color=(0, 0, 0))
+                page.insert_text((85, 98), "Metric                       FPGA                   Baseline")
+                page.insert_text((85, 140), "Frequency                    200 MHz                100 MHz")
+                page.insert_text((200, 265), "Table 1: Test-only results.")
+                figure = extract_figure(doc, Path(directory) / "table.jpg")
+                self.assertGreater(figure["width"], 800)
+                self.assertLess(figure["height"], 500)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -122,13 +122,37 @@ def extract_figure(doc, destination: Path) -> dict:
             is_table = caption.lower().startswith("table")
             # Two-column papers: stay in the caption's column; broad captions
             # and single-column articles use the complete printable width.
-            if rect.width < page.rect.width * .48:
+            in_one_column = rect.x1 < page.rect.width * .53 or rect.x0 > page.rect.width * .47
+            if rect.width < page.rect.width * .48 and in_one_column:
                 left = 28 if rect.x0 < page.rect.width / 2 else page.rect.width / 2
                 right = page.rect.width / 2 if rect.x0 < page.rect.width / 2 else page.rect.width - 28
             else:
                 left, right = 28, page.rect.width - 28
             if is_table:  # Table captions usually precede the table.
                 top, bottom = max(24, rect.y0 - 6), min(page.rect.height - 25, rect.y1 + 235)
+                tables = page.find_tables().tables
+                nearby = [fitz.Rect(table.bbox) for table in tables if abs(fitz.Rect(table.bbox).y1 - rect.y0) < 100 or abs(fitz.Rect(table.bbox).y0 - rect.y1) < 100]
+                if nearby:
+                    nearest = min(nearby, key=lambda box: min(abs(box.y1 - rect.y0), abs(box.y0 - rect.y1)))
+                    area = nearest | rect
+                    left, top, right, bottom = max(15, area.x0 - 8), max(15, area.y0 - 8), min(page.rect.width - 15, area.x1 + 8), min(page.rect.height - 15, area.y1 + 8)
+                else:
+                    rules = [fitz.Rect(d["rect"]) for d in page.get_drawings()
+                             if d["rect"].height < 3 and d["rect"].width > page.rect.width * .3
+                             and rect.y0 - 300 < d["rect"].y0 < rect.y1 + 300]
+                    if rules:
+                        closest = min(rules, key=lambda box: min(abs(box.y0 - rect.y0), abs(box.y0 - rect.y1)))
+                        below = closest.y0 > rect.y1
+                        rules = [box for box in rules if (box.y0 > rect.y1) == below]
+                    if len(rules) >= 2:
+                        area = fitz.Rect(rect)
+                        for rule in rules:
+                            area |= fitz.Rect(rule.x0, rule.y0 - 1, rule.x1, rule.y1 + 1)
+                        left, top, right, bottom = area.x0 - 8, area.y0 - 8, area.x1 + 8, area.y1 + 8
+                    else:
+                        # Preserve both sides when caption placement is unknown.
+                        left, right = 28, page.rect.width - 28
+                        top, bottom = max(24, rect.y0 - 260), min(page.rect.height - 25, rect.y1 + 260)
             else:
                 top, bottom = max(24, rect.y0 - 280), min(page.rect.height - 25, rect.y1 + 8)
                 # A previous prose paragraph ending above the figure gives a
