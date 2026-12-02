@@ -12,7 +12,7 @@ from scripts.common import canonical_key, load_config, reconstruct_abstract
 from scripts.fetch_papers import CitationDateParser, _within, filter_and_score, merge_papers
 from scripts.notify_wechat import compose_message
 from scripts.rank_papers import _parse_json_text, _validate_batch, persist_issue, rank_all
-from scripts.rank_papers import select_papers, validate_experiments
+from scripts.rank_papers import _mock_result, select_papers, validate_experiments
 from scripts.enrich_papers import extract_evidence, extract_figure
 
 
@@ -123,6 +123,13 @@ class PipelineTests(unittest.TestCase):
     def test_falcon_ransomware_is_not_post_quantum(self) -> None:
         paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}
         self.assertFalse(filter_and_score(paper, self.config))
+
+    def test_zero_star_overlong_summary_does_not_block_issue(self) -> None:
+        paper = {"id": "noise", "mock_stars": 0}
+        row = _mock_result(paper)
+        row["summary"] = "仅是背景相关的噪音。" + "本工作不属于研究主线。" * 20
+        validated = _validate_batch({"papers": [row]}, [paper])
+        self.assertEqual(validated["noise"]["summary"], "仅是背景相关的噪音。")
 
     def test_experiment_requires_exact_quote_page_and_numbers(self) -> None:
         paper = {"evidence": [{"id": "p3-0", "page": 3, "text": "Our FPGA reaches 200 MHz and uses 1024 LUTs with ML-KEM-768."}]}

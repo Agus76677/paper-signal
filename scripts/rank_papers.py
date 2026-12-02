@@ -138,7 +138,7 @@ def _provider_from_environment() -> str:
     )
 
 
-def _paper_prompt(batch: list[dict[str, Any]]) -> str:
+def _paper_prompt(batch: list[dict[str, Any]], feedback: str = "") -> str:
     compact = [
         {
             "id": paper["id"],
@@ -156,6 +156,8 @@ def _paper_prompt(batch: list[dict[str, Any]]) -> str:
     return (
         "请逐篇独立判断，不能为了拉开差距强行给高分。发布日期只作背景，输出中无需改写日期。"
         "输出根对象必须是 {\"papers\": [...]}，数组每项必须包含 system prompt 列出的全部字段。"
+        + (f"上次输出未通过本地校验：{feedback}。请修正这一点并重新输出完整批次。" if feedback else "")
+        +
         "输入 JSON 如下：\n" + json.dumps({"papers": compact}, ensure_ascii=False)
     )
 
@@ -177,7 +179,7 @@ def _gemini_call(
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         payload = {
             "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": _paper_prompt(batch)}]}],
+            "contents": [{"role": "user", "parts": [{"text": _paper_prompt(batch, config.get('_validation_feedback', ''))}]}],
             "generationConfig": {
                 "temperature": 0.05,
                 "maxOutputTokens": 8192,
@@ -225,7 +227,7 @@ def _openai_call(
         "model": model,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": _paper_prompt(batch)},
+            {"role": "user", "content": _paper_prompt(batch, config.get('_validation_feedback', ''))},
         ],
         "temperature": 0.05,
         "response_format": {"type": "json_object"},
@@ -312,7 +314,8 @@ def _validate_batch(
         if not cleaned["summary"]:
             raise ValueError(f"Missing summary for {row.get('id')}")
         if stars == 0 and len(cleaned["summary"]) > 40:
-            raise ValueError("0-star summary must not exceed 40 characters")
+            first_sentence = re.split(r"[。！？]", cleaned["summary"])[0]
+            cleaned["summary"] = first_sentence + "。" if len(first_sentence) < 40 else first_sentence[:39] + "…"
         if stars > 0 and not inputs[row["id"]].get("mock_ranking") and len(cleaned["summary"]) < 70:
             raise ValueError("1-3 star summaries require a substantive explanation (at least 70 characters)")
         required = ("highlight",) if stars == 1 else ("pain_point", "innovation", "metrics") if stars >= 2 else ()
@@ -373,6 +376,7 @@ def rank_all(
     ranked: list[dict[str, Any]] = []
     used_model = "mock-rubric"
     for number, batch in enumerate(chunks(papers, batch_size), start=1):
+        call_config = dict(config)
         result_payload: dict[str, Any] | None = None
         last_error: Exception | None = None
         for attempt in range(1, retries + 1):
@@ -380,13 +384,14 @@ def rank_all(
                 if mock:
                     result_payload = {"papers": [_mock_result(paper) for paper in batch]}
                 elif provider == "gemini":
-                    result_payload, used_model = _gemini_call(session, batch, config)
+                    result_payload, used_model = _gemini_call(session, batch, call_config)
                 else:
-                    result_payload, used_model = _openai_call(session, batch, config)
+                    result_payload, used_model = _openai_call(session, batch, call_config)
                 results = _validate_batch(result_payload, batch)
                 break
             except (requests.RequestException, RuntimeError, ValueError, KeyError, IndexError) as exc:
                 last_error = exc
+                call_config["_validation_feedback"] = safe_error(exc)
                 if attempt == retries:
                     raise RuntimeError(f"Ranking batch {number} failed after {retries} attempts: {exc}") from exc
                 delay = min(2 ** (attempt - 1), 8)
