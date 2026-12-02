@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "date": "2026-12-02",
-  "generated_at": "2026-12-02T14:44:49.709340Z",
-  "count": 6,
+  "generated_at": "2026-12-02T14:50:37.447758Z",
+  "count": 0,
   "distribution": {
     "0": 0,
-    "1": 3,
-    "2": 3,
+    "1": 0,
+    "2": 0,
     "3": 0
   },
   "ranking": {
@@ -15,27 +15,28 @@
   },
   "source_meta": {
     "schema_version": 1,
-    "fetched_at": "2026-12-02T14:44:06.651106Z",
+    "fetched_at": "2026-12-02T14:50:17.874671Z",
     "source_counts": {
-      "IACR ePrint": 8,
+      "IACR ePrint": 0,
       "arXiv": 120,
       "TCHES": 0,
       "OpenAlex": 0
     },
     "source_errors": {},
     "source_warnings": {},
-    "raw_count": 128,
-    "deduplicated_count": 128,
-    "relevant_count": 8,
+    "raw_count": 120,
+    "deduplicated_count": 120,
+    "relevant_count": 2,
     "seen_filtered_count": 0,
-    "count": 8,
+    "count": 2,
     "enrichment_version": 2
   },
   "selection": {
-    "pqc": 4,
-    "fhe": 2,
+    "pqc": 0,
+    "fhe": 0,
     "hardware": 0,
     "policy": {
+      "require_pqc_title_or_hardware": true,
       "max_fhe_papers": 2,
       "max_fhe_fraction": 0.35,
       "include_zero_stars": false,
@@ -103,418 +104,5 @@
       ]
     }
   },
-  "papers": [
-    {
-      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
-      "authors": [
-        "Radhika Garg"
-      ],
-      "abstract": "ML-DSA and FALCON (FN-DSA), the two lattice signature schemes selected for NIST standardization, are proven secure assuming an exact signer, i.e., one whose signatures follow exactly the distribution the proof analyzes. FALCON is not exact, nor are the ML-DSA variants that use a hyperball or a discrete Gaussian nonce, and the gap is not finite precision alone: the algorithm the FALCON specification prescribes already approximates the one the proof analyzes, even under exact arithmetic. No prior analysis composes approximation at every stage into the security argument. We compose every approximation in a signer into a single R\\'enyi divergence claim, and to this end propose R\\'enyi analysis tools and a one-dimensional Gaussian oracle that are of independent interest. For FALCON-512 at $Q_s = 2^{64}$ signing queries, $\\mathsf{ffSampling}$ needs $93$ fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and $4.19$ bits of total security loss; at $53$ fractional bits the worst-case center error is $2^{-4.9}$, against the $2^{-42.5}$ the analysis requires. We further show that FALCON's specified one-dimensional Gaussian uses an acceptance bit that admits no relative error bound, and propose a fix. We also use the same composition framework and tools to obtain parameters for the hybrid sampler and for Dilithium-G, each at less than one bit of approximation loss.",
-      "published_at": "2026-11-29T16:35:37Z",
-      "published_date": "2026-11-29",
-      "source": "iacr",
-      "venue": "IACR ePrint",
-      "url": "https://eprint.iacr.org/2026/3113",
-      "pdf_url": "https://opencryptology.org/2026/3113.pdf",
-      "identifiers": {
-        "eprint": "2026/3113"
-      },
-      "categories": [
-        "cryptography"
-      ],
-      "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
-      "topic": "pqc",
-      "hardware_focus": false,
-      "matched_keywords": [
-        "lattice",
-        "ML-DSA",
-        "Dilithium",
-        "Falcon"
-      ],
-      "relevance_score": 71,
-      "venue_priority": 0,
-      "keys": [
-        "eprint:2026/3113",
-        "title:221d404b3170fd6e01a9e8f0"
-      ],
-      "id": "eprint:2026/3113",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://eprint.iacr.org/2026/3113.pdf",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/126db9090c4e11c22b16c3cd.jpg",
-        "page": 3,
-        "kind": "figure_excerpt",
-        "label": "原文图像节选 · PDF 第 3 页",
-        "caption": "Fig. 1: Overall composition. The unforgeability theorem for both families (GPV [15] and Lyubashevsky [20]) needs a divergence between the implemented signer and an ideal object; prior analyses [13,9] bound the R´enyi divergence for the ideal signer, and we bound the approximation factor and compose the two at a single R´enyi order.",
-        "width": 728,
-        "height": 263,
-        "source_url": "https://opencryptology.org/2026/3113.pdf"
-      },
-      "pdf_pages": 46,
-      "pdf_sha256": "e8f32a05b08c8ffe4b577c3ddef3ff5e1a1fa12e3a77f321b9242221ce7e4480",
-      "stars": 2,
-      "title_zh": "理论与实践的鸿沟：基于格的签名方案审计",
-      "tags": [
-        "Lattice Signatures",
-        "Renyi Divergence",
-        "Security Audit"
-      ],
-      "summary": "该论文对NIST标准化选定的ML-DSA和FALCON等格基签名方案进行了严格的安全性审计。研究发现，这些方案在实际实现中普遍依赖近似算法与有限精度算术，导致实际生成的签名分布与理想证明存在差距，且该差距不能仅归咎于有限精度。作者提出利用Rényi散度框架将签名器中的各项近似误差组合进单一安全损失声明中，并设计了一维高斯预言机。研究表明，在特定查询次数下，FALCON等方案需要极高的存储精度才能将近似损失控制在1比特以内。该工作指出了当前主流格签名实现在理论安全证明上的潜在漏洞，并给出了严密的修正参数。",
-      "highlight": "首次将签名生成全流程中的各项近似误差通过Rényi散度统一组合进单一安全性分析框架中，揭示了FALCON等方案的精度隐患并给出精确参数。",
-      "pain_point": "NIST标准化的格基签名方案（如FALCON）的安全性证明依赖“精确签名者”假设，而实际规范中的浮点和近似采样算法与理论证明存在未被完备量化的差距。",
-      "innovation": "提出了一套通用的Rényi散度组合分析工具与一维高斯离散预言机相对误差界，完备评估并修正了FALCON、混合采样器及Dilithium-G的精度需求。",
-      "metrics": "针对FALCON-512在2^64次查询下，ffSampling在存储的旋转因子上需要93个分数比特才能将近似损失维持在1比特以内。",
-      "gold_reason": "填补了格基数字签名实现中理论证明与工程近似之间的严密安全分析空白，具备很高的密码学理论价值。",
-      "focus": "pqc_theory",
-      "hardware_note": "纯密码学理论与安全性分析工作，不包含FPGA/ASIC硬件实现。其导出的高精度浮点/定点要求（如93位分数精度）为后续硬件架构中的采样器数据通路设计、位宽配置及尾数截断提供了不可或缺的理论底线。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 0
-    },
-    {
-      "title": "HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters",
-      "authors": [
-        "Rostin Shokri",
-        "Charles Gouert",
-        "Nektarios Georgios Tsoutsos"
-      ],
-      "abstract": "HElix is a framework for private genomic queries with homomorphic encryption, in which a client compares its DNA sample with a remote repository while neither party reveals its data. For sequence similarity, the client sends a 1-bit MinHash signature under additively homomorphic encryption, and each similarity score is one polynomial product with a database signature. For k-mer membership, HElix evaluates polynomial-aligned blocked Bloom filters with TFHE. Longer 1-bit signatures are proven more accurate than wider fingerprints at equal encrypted size. Both protocols protect their responses against semi-honest parties. On 400 held-out iDASH 2021 genomes, HElix matches the 100% classification accuracy of SIG-DB, with up to $1{,}400\\times$ faster server evaluation and $4{,}091\\times$ smaller uploads on the same hardware at matched similarity error. Compared with the batched CKKS protocol of Akavia et al., which reports 1.08 s of server time per batch of $2{,}048$ genomes, HElix answers one query in 3.06 ms and uploads 8.6 to 27.3 times less data per genome. For membership with $2^{24}$ and $2^{28}$ stored items, HElix uploads about 510 times less data than Cong et al.'s released unbalanced private set intersection code and answers 1.5 to 1.6 times faster.",
-      "published_at": "2026-11-29T18:27:31Z",
-      "published_date": "2026-11-29",
-      "source": "iacr",
-      "venue": "IACR ePrint",
-      "url": "https://eprint.iacr.org/2026/3114",
-      "pdf_url": "https://opencryptology.org/2026/3114.pdf",
-      "identifiers": {
-        "eprint": "2026/3114"
-      },
-      "categories": [
-        "cryptography"
-      ],
-      "bibtex": "@misc{Shokri20260c2a3d,\n  title = {HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters},\n  author = {Rostin Shokri and Charles Gouert and Nektarios Georgios Tsoutsos},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3114}\n}",
-      "topic": "fhe",
-      "hardware_focus": true,
-      "matched_keywords": [
-        "homomorphic encryption",
-        "CKKS",
-        "TFHE"
-      ],
-      "relevance_score": 55,
-      "venue_priority": 0,
-      "keys": [
-        "eprint:2026/3114",
-        "title:0c2a3d58d113a22edccbe4c5"
-      ],
-      "id": "eprint:2026/3114",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://eprint.iacr.org/2026/3114.pdf",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/437d27df72663d28fe333b4a.jpg",
-        "page": 2,
-        "kind": "figure_excerpt",
-        "label": "原文图像节选 · PDF 第 2 页",
-        "caption": "Fig. 1. The two HElix query types. A similarity query compares the MinHash signature of the whole sequence with the database signatures using additive HE. A membership query tests one k-mer against a Bloom filter using TFHE. Only the client decrypts the answers. Similarity sizes are for L = 2,048 and R = 4, excluding the reusable public key; membership sizes are for the 512-block, two-hash iDASH filter of Section 6.7.",
-        "width": 972,
-        "height": 507,
-        "source_url": "https://opencryptology.org/2026/3114.pdf"
-      },
-      "pdf_pages": 31,
-      "pdf_sha256": "132dfa1c4ea66b14ce642b78ad975fd36b5de8ea504c02e767ab1a360d63d2f2",
-      "stars": 2,
-      "title_zh": "HElix: 基于MinHash与布隆过滤器的低开销同态基因组检索",
-      "tags": [
-        "Homomorphic Encryption",
-        "Genomic Search",
-        "TFHE"
-      ],
-      "summary": "HElix提出了一种基于同态加密的私有基因组查询框架，用于在客户端和远程库均不泄露隐私的前提下进行基因组相似性与k-mer成员关系检索。针对相似性查询，客户端发送加法同态加密的1位MinHash签名，服务端通过单项多项式乘积计算分数；针对成员关系查询，则利用TFHE评估多项式对齐的受限布隆过滤器。实验表明，该方案在iDPASH数据集上实现了与明文匹配的分类准确率，同时显著提升了服务端计算效率并大幅缩减了通信开销。其限制主要在于MinHash在面对极高突变率时准确率下降较快。",
-      "highlight": "通过1位MinHash签名与加法同态加密结合，以及基于TFHE的布隆过滤器成员关系查询，实现了数量级上的通信与计算开销优化。",
-      "pain_point": "现有的私有基因组查询方案面临沉重的同态加密计算开销、巨大的网络上传/下载数据量以及较差的扩展性。",
-      "innovation": "提出了一种1-bit MinHash同态相似性计算架构和多项式对齐的阻塞布隆过滤器TFHE评估方法，避免了复杂的多项式自举和密钥转换。",
-      "metrics": "在400个测试基因组上，HElix服务器延迟为3.06 ms，上传开销为24.6 KB，下载开销为65.6 KB。",
-      "gold_reason": "在同态加密基因组检索领域展现了优秀的端到端性能和SOTA对比优势，巧妙规避了高昂的自举开销。",
-      "focus": "fhe_system",
-      "hardware_note": "该方案重度依赖TFHE-rs及多项式乘积与半电路自举，若映射到FPGA/ASIC硬件加速器，需重点优化多项式乘法器（NTT/FFT阵列）以及灵活的布隆过滤器并行查找访存架构。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 3
-    },
-    {
-      "title": "COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation",
-      "authors": [
-        "Rui Li",
-        "Wenyuan Wu",
-        "Weijie Miao"
-      ],
-      "abstract": "Softmax is expensive under homomorphic encryption because accurate approximation of its exponential and reciprocal operations over wide dynamic ranges requires high multiplicative depth and costly bootstrapping. We propose COAST, an accurate and efficient homomorphic softmax method that reconstructs probabilities from the original logits using a low-cost, coarse log-partition anchor. Cancellation of the shared anchor error during normalization relaxes intermediate precision requirements and reduces bootstrapping overhead. We establish an output-error bound over specified approximation domains. Furthermore, for fixed polynomial degrees, COAST has $O(n)$ time complexity and $O(\\log n)$ multiplicative depth for $n$ logits. Zero-shot plaintext evaluation on five benchmarks with Llama-3.1-8B, Qwen3.8-27B, and Gemma-4-31B shows that COAST largely preserves model accuracy. In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to $3.0\\times 10^{4}$ and $7.3\\times 10^{4}$ and achieves speedups of up to $2.36\\times$ and $4.80\\times$, respectively.",
-      "published_at": "2026-12-01T01:51:04Z",
-      "published_date": "2026-12-01",
-      "updated_at": "2026-12-01T01:51:04Z",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.00710",
-      "pdf_url": "https://arxiv.org/pdf/2612.00710v1",
-      "identifiers": {
-        "arxiv": "2612.00710",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Li20267adde6,\n  title = {COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation},\n  author = {Rui Li and Wenyuan Wu and Weijie Miao},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00710}\n}",
-      "topic": "fhe",
-      "hardware_focus": false,
-      "matched_keywords": [
-        "homomorphic encryption",
-        "bootstrapping"
-      ],
-      "relevance_score": 40,
-      "venue_priority": 0,
-      "keys": [
-        "arxiv:2612.00710",
-        "title:7adde6fea5db7a635cbd98ee"
-      ],
-      "id": "arxiv:2612.00710",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://arxiv.org/pdf/2612.00710v1",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/4dd9489c1ecfe8cb2b672205.jpg",
-        "page": 11,
-        "kind": "figure_excerpt",
-        "label": "原文图像节选 · PDF 第 11 页",
-        "caption": "Fig. 2. Mean encrypted latency versus worst maximum absolute error for the eligible full-request configurations in Table V; lower and left are preferable. BTS labels give bootstrap counts, and horizontal lines mark E∞= 10−3 and 3 × 10−4. The dotted step envelope identifies nondominated plotted points; blue arrows compare COAST with THOR using ratios from unrounded records. Cachemir’s 256-row microbenchmark is excluded.",
-        "width": 972,
-        "height": 645,
-        "source_url": "https://arxiv.org/pdf/2612.00710v1"
-      },
-      "pdf_pages": 13,
-      "pdf_sha256": "4ae5f412d334fefe150b3d18c32367f1eb2bf335c4d73595db923a2b947ab6a3",
-      "stars": 2,
-      "title_zh": "COAST：基于锚点误差抵消的高效准确同态Softmax",
-      "tags": [
-        "fhe_system",
-        "homomorphic_softmax",
-        "ckks_bootstrapping"
-      ],
-      "summary": "针对全同态加密下Softmax计算面临的高乘法深度和频繁自举瓶颈，本文提出COAST方法。该方法通过重构低成本粗对数分区锚点，并在归一化时抵消共享锚点误差，放宽了中间精度要求。在CKKS评估中，它实现了线性时间复杂度，并在128密钥加密实验中显著降低了绝对误差并提升了速度。",
-      "highlight": "巧妙利用行级可加偏移和粗锚点误差抵消，显著放宽中间精度并减少自举次数。",
-      "pain_point": "全同态加密中Softmax的指数与倒数运算在宽动态范围内需要极高的乘法深度和昂贵的自举。",
-      "innovation": "提出锚点误差抵消机制与度数感知的同态Softmax构造，将多项式逼近误差与归一化解耦。",
-      "metrics": "在128密钥加密实验中，相比THOR和Cho等方法，最大绝对误差降低高达7.3×10^4倍，加速比达2.36×至4.80×。",
-      "gold_reason": "",
-      "focus": "fhe_system",
-      "hardware_note": "对于FHE硬件加速器设计，其对同态Softmax多项式逼近、树状累加、旋转(MRot)及自举(BBTS)算子的流水线安排和低深度运算划分具有直接借鉴意义。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 2
-    },
-    {
-      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
-      "authors": [
-        "Attia Ahmed"
-      ],
-      "abstract": "Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992) replace the last basis vector of the Lagarias–Odlyzko lattice by $(\\frac12,\\dots,\\frac12,Ns)$. The resulting lattice $L'(a,N,s)$ contains the planted vector $(e-\\frac12\\mathbf{1},0)$, of squared norm $n/4$ for every $e\\in\\{0,1\\}^n$, and their Theorem 3.1 shows that a lattice oracle \"almost always\" solves subset sum of density below $1/c_0'=0.9408\\ldots$, where $c_0'=\\inf_{s>0}\\bigl(\\log_2\\theta(s)+s/(4\\ln 2)\\bigr)=1.0628\\ldots$ and $\\theta(s)=\\sum_{k\\in\\mathbb{Z}}e^{-sk^2}$. We prove the converse for their lattice, in the \"almost no\" form: for every density $d>1/c_0'$ and every $\\eta>0$, for all large $n$, all but at most $\\eta B^n$ of the weight vectors $a\\in[1,B]^n$, $B=\\lfloor 2^{n/d}\\rfloor$, have the property that no $0/1$ vector $e$, of any weight, and no scaling constant $N\\in\\frac12\\mathbb{Z}$ make $(e-\\frac12\\mathbf{1},0)$ a shortest nonzero vector of $L'(a,N,\\sum_i e_ia_i)$, even when ties are counted as shortest; via the shift-family theorem below, the same holds for every real $N$. The exceptional set of weights does not depend on $e$ or $N$. We also prove a version for the family of lattices spanned by $(u_i,Na_i)$ and $(u,Nt)$ with an arbitrary shift $u\\in\\mathbb{R}^n$ and $N\\in\\mathbb{R}$, which contains both the Lagarias–Odlyzko and the improved lattice: above density $1/c(\\omega)$, with $c(\\omega)=\\inf_{s>0}(\\log_2\\theta(s)+s\\omega/\\ln 2)$, for almost all weights, every planted vector $(e-u,0)$ with $\\|e-u\\|^2\\ge(\\omega-\\delta)n$ has exponentially many strictly shorter nonzero vectors. The proof is the second-moment count of short integer relations of the companion paper on the Lagarias–Odlyzko lattice (Cryptology ePrint Archive 2026/3090), run at radius $\\omega n$ instead of $n/2$. The main theorem, the shift-family theorem and a corollary for all shifts at once are formalized in Lean 4 with Mathlib, the formal proofs depend only on the standard axioms of Lean, and the shift-family theorem is registered in the Palomar registry. The formal proofs are at https://github.com/Attia-Ahmed/cjloss (commit b6f1afc), and the registry entry is https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000042. We claim no consequence for the complexity of subset sum.",
-      "published_at": "2026-11-29T20:25:09Z",
-      "published_date": "2026-11-29",
-      "source": "iacr",
-      "venue": "IACR ePrint",
-      "url": "https://eprint.iacr.org/2026/3117",
-      "pdf_url": "https://opencryptology.org/2026/3117.pdf",
-      "identifiers": {
-        "eprint": "2026/3117"
-      },
-      "categories": [
-        "cryptography"
-      ],
-      "bibtex": "@misc{Ahmed20263c3d9d,\n  title = {The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem},\n  author = {Attia Ahmed},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3117}\n}",
-      "topic": "pqc",
-      "hardware_focus": false,
-      "matched_keywords": [
-        "lattice"
-      ],
-      "relevance_score": 38,
-      "venue_priority": 0,
-      "keys": [
-        "eprint:2026/3117",
-        "title:3c3d9d7402ecfeb0aae3a466"
-      ],
-      "id": "eprint:2026/3117",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://eprint.iacr.org/2026/3117.pdf",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/0f5084d97a315d8272b2a532.jpg",
-        "page": 13,
-        "kind": "table_excerpt",
-        "label": "原文表格节选 · PDF 第 13 页",
-        "caption": "Table 1: Results of the paper and their formal counterparts.",
-        "width": 884,
-        "height": 452,
-        "source_url": "https://opencryptology.org/2026/3117.pdf"
-      },
-      "pdf_pages": 16,
-      "pdf_sha256": "145132427a6fb4273e68979668ea116963995f84b73450caf04e6077ffe29ff9",
-      "stars": 1,
-      "title_zh": "改进型低密度格中植入向量几乎绝不在临界密度之上成为最短向量：CJLOSS定理的逆命题",
-      "tags": [
-        "Lattice Cryptography",
-        "Post-Quantum Theory",
-        "Formal Verification"
-      ],
-      "summary": "本文研究了Coster-Joux-LaMacchia-Odlyzko-Schnorr-Stern (CJLOSS) 格中植入向量的最短向量性质，证明了其逆命题。作者通过第二矩方法证明了对于密度大于临界阈值1/c_0'的几乎所有权重向量，植入向量不再是格的最短非零向量，且该结论已在Lean 4定理证明器中形式化验证。该工作深化了对格密码中子集和问题及格几何性质的理论理解。然而，它对子集和计算复杂度无直接影响，属于纯密码学理论与形式化数学范畴。",
-      "highlight": "完全在Lean 4中形式化证明了CJLOSS格在超临界密度下植入向量几乎绝不是最短向量的逆命题。",
-      "pain_point": "传统关于子集和问题的格基约简算法在超临界密度下的理论几何行为缺乏严格的机器校验逆向证明。",
-      "innovation": "将半径推广至ωn，利用第二矩计数方法并结合Lean 4与Mathlib完成了高难度格密码基础几何定理的形式化验证。",
-      "metrics": "临界密度阈值 1/c_0' = 0.9408..., 形式化代码包含五个Lean文件并通过Mathlib验证。",
-      "gold_reason": "格密码理论与形式化证明的扎实工作，但对硬件系统设计无直接应用价值。",
-      "focus": "pqc_theory",
-      "hardware_note": "纯数学理论与Lean 4交互式定理证明，不涉及任何硬件实现、电路综合或性能基准。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 1
-    },
-    {
-      "title": "Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?",
-      "authors": [
-        "Ali Mohammadi Ruzbahani",
-        "Abbas Yazdinejad",
-        "Hadis Karimipour"
-      ],
-      "abstract": "Advances in artificial intelligence affect both the cost of cryptanalytic attacks and the process of discovering them. In 2026, research with frontier language models led to the withdrawal of a lattice signature candidate from the NIST process, improved an attack on seven-round AES-128, and produced quasi-polynomial quantum algorithms for small-rank module lattices over power-of-two cyclotomic rings. None of them threatens a deployed standard, yet together they show that security parameters are calibrated against the best known attacks while the rate at which better attacks are found is no longer constant. We propose Post-AI Cryptography, a research paradigm for the design, evaluation, and lifecycle management of cryptographic systems under adversaries that use AI to discover, optimize, and operationalize cryptanalytic methods, built around three concepts. The cryptanalytic discovery gap, measured in bits, separates the best known attack from the best possible one; certifying a bound on it that implies superpolynomial key-recovery hardness would separate P from NP. The confidence premium, a difference of probabilities, is the protection owed only to attacks not yet found; any discovery mechanism that is complete in the limit erodes it, while residual risk stays capped by the defender's uncertainty about true hardness. The discovery-aware security level states in bits what holds over a protection horizon when AI may speed up discovery, enlarge individual improvements, or open new lines of attack, with tail bounds and a sensitivity analysis based on historical jumps. We also formalize an AI-augmented adversary, derive five design principles, and outline a research agenda.",
-      "published_at": "2026-12-01T02:29:36Z",
-      "published_date": "2026-12-01",
-      "updated_at": "2026-12-01T02:29:36Z",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.00760",
-      "pdf_url": "https://arxiv.org/pdf/2612.00760v1",
-      "identifiers": {
-        "arxiv": "2612.00760",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR",
-        "cs.AI"
-      ],
-      "bibtex": "@misc{Ruzbahani20266f6502,\n  title = {Post-AI Cryptography: Is Cryptographic Security Ready for AI-Driven Cryptanalysis?},\n  author = {Ali Mohammadi Ruzbahani and Abbas Yazdinejad and Hadis Karimipour},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00760}\n}",
-      "topic": "pqc",
-      "hardware_focus": false,
-      "matched_keywords": [
-        "lattice"
-      ],
-      "relevance_score": 37,
-      "venue_priority": 0,
-      "keys": [
-        "arxiv:2612.00760",
-        "title:6f6502c97e0f2d3c3cb1d013"
-      ],
-      "id": "arxiv:2612.00760",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://arxiv.org/pdf/2612.00760v1",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/fcb9e5a3df58b9b7fdff1bbb.jpg",
-        "page": 5,
-        "kind": "figure_excerpt",
-        "label": "原文图像节选 · PDF 第 5 页",
-        "caption": "Fig. 1. The cryptanalytic discovery gap (conceptual, not to scale).",
-        "width": 532,
-        "height": 340,
-        "source_url": "https://arxiv.org/pdf/2612.00760v1"
-      },
-      "pdf_pages": 12,
-      "pdf_sha256": "47d28f56e56f68f123bef3419a6de6865f1006f9ce30a7be28c75f57c3586fc7",
-      "stars": 1,
-      "title_zh": "后AI密码学：密码安全性是否准备好迎接AI驱动的密码分析？",
-      "tags": [
-        "ai_cryptanalysis",
-        "pqc_evaluation",
-        "discovery_gap"
-      ],
-      "summary": "本文探讨了人工智能对密码分析发现成本及速率的影响，提出了后AI密码学研究范式。文章定义了密码分析发现gap、置信溢价与感知安全级别，分析了AI加速下的攻击实例与标准化挑战。由于偏向理论框架与威胁建模，缺乏硬件加速及具体算子实现，其分析难以直接转化为FPGA/ASIC微架构指标。",
-      "highlight": "系统性地将AI自动化发现数学与密码结构的能力纳入安全评估框架。",
-      "pain_point": "传统密码安全证明未计入AI加速数学发现带来的攻破速率跃升。",
-      "innovation": "提出发现感知安全级别、密码分析发现gap及置信溢价概念模型。",
-      "metrics": "无实测硬件指标，仅综述了2026年AI辅助攻击及理论复杂度数据。",
-      "gold_reason": "",
-      "focus": "pqc_theory",
-      "hardware_note": "纯威胁建模与理论分析，未涉及密码算法的硬件流水线、访存优化或攻击防护阻尼。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 0
-    },
-    {
-      "title": "Optimal Signature-Free Consensus Made Simple",
-      "authors": [
-        "Antonio J. Fernández-Pinto",
-        "Manuel Bravo",
-        "Gregory Chockler",
-        "Alexey Gotsman"
-      ],
-      "abstract": "A recent wave of Byzantine fault-tolerant consensus protocols has aimed to minimize reliance on expensive cryptographic primitives, such as digital signatures. Such protocols are attractive in practice, as they operate under minimal trust assumptions and remain secure in future post-quantum settings. We consider the problem of designing a signature-free Byzantine consensus protocol in the partial synchrony model that is efficient along three key metrics: good-case latency, message complexity, and memory consumption. The ongoing quest to address this problem has so far produced a series of increasingly complex solutions, such as Information Theoretic HotStuff, TetraBFT, and Forget-IT. We show that this complexity is unwarranted. To this end, we present a new modular construction of signature-free, optimally resilient Byzantine consensus that is both simple and efficient. At the heart of our solution is a novel abstraction of Uniform Adopt-Commit (UAC), which augments the classical Adopt-Commit with a fast path that minimizes good-case latency and a uniformity property that ensures consistent propagation of potential decisions. Our UAC-based consensus protocol ensures the optimal good-case latency of $3δ$, communication complexity of $O(n^2)$ per-view, and bounded memory consumption.",
-      "published_at": "2026-11-30T18:00:58Z",
-      "published_date": "2026-11-30",
-      "updated_at": "2026-11-30T18:00:58Z",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2611.41761",
-      "pdf_url": "https://arxiv.org/pdf/2611.41761v1",
-      "identifiers": {
-        "arxiv": "2611.41761",
-        "doi": ""
-      },
-      "categories": [
-        "cs.DC"
-      ],
-      "bibtex": "@misc{FernándezPinto2026fd59dd,\n  title = {Optimal Signature-Free Consensus Made Simple},\n  author = {Antonio J. Fernández-Pinto and Manuel Bravo and Gregory Chockler and Alexey Gotsman},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2611.41761}\n}",
-      "topic": "pqc",
-      "hardware_focus": false,
-      "matched_keywords": [
-        "post-quantum"
-      ],
-      "relevance_score": 33,
-      "venue_priority": 0,
-      "keys": [
-        "arxiv:2611.41761",
-        "title:fd59ddd1ec26cbe5d1513d6b"
-      ],
-      "id": "arxiv:2611.41761",
-      "fulltext_status": "available",
-      "original_pdf_url": "https://arxiv.org/pdf/2611.41761v1",
-      "figure": {
-        "status": "available",
-        "path": "assets/papers/8fc555ff12002255578df1a6.jpg",
-        "page": 1,
-        "kind": "page_excerpt",
-        "label": "原文首页 · 未识别到图表",
-        "caption": "这是论文原始页面，不是实验图或生成配图。",
-        "width": 733,
-        "height": 1099,
-        "source_url": "https://arxiv.org/pdf/2611.41761v1"
-      },
-      "pdf_pages": 34,
-      "pdf_sha256": "a12923eb695bef0806c7168a84d4d89270bfda7452f96eeac6d396ad7434b51a",
-      "stars": 1,
-      "title_zh": "简单且最优的无签名共识协议",
-      "tags": [
-        "Post-Quantum Consensus",
-        "Byzantine Fault Tolerance",
-        "Distributed Systems"
-      ],
-      "summary": "针对后量子时代对免数字签名拜占庭容错协议的需求，本文提出了一个模块化的无签名共识构造。核心在于引入了“均匀采纳-提交”（UAC）新抽象，结合快速路径以最小化好情况下的延迟，并具备一致传播属性。该协议在满足容错上限的同时，实现了3δ的好情况延迟、每视图O(n^2)的通信复杂度和有界内存消耗。相比以往的复杂方案，其设计更加简洁明了。然而，其属于分布式理论领域的算法优化，未涉及密码学底层的硬件加速。",
-      "highlight": "提出新型Uniform Adopt-Commit (UAC) 抽象，构建了结构更简明且具备最优好情况延迟的无签名拜占庭共识。",
-      "pain_point": "现有抗量子无签名BFT共识协议往往设计极其复杂，或者在通信复杂度与好情况延迟之间无法取得最优平衡。",
-      "innovation": "通过UAC原语弱化单向一致性要求，在不牺牲安全性的前提下实现了3δ的最优好情况延迟与O(n^2)通信复杂度。",
-      "metrics": "好情况延迟为 3δ，每视图通信复杂度为 O(n^2)，存储空间消耗为每进程 O(n) 个字。",
-      "gold_reason": "分布式协议理论的扎实改进，但在抗量子硬件或系统实现领域属于常规增量。",
-      "focus": "pqc_theory",
-      "hardware_note": "纯分布式算法与协议理论工作，未涉及FPGA、ASIC或硬件开销评估。",
-      "experiments": [],
-      "experiment_status": "not_reported",
-      "evidence_rejected": 2
-    }
-  ]
+  "papers": []
 }

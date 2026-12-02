@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T14:44:49.709340Z",
+  "updated_at": "2026-12-02T14:50:37.447758Z",
   "papers": {
     "eprint:2026/3113": {
       "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
