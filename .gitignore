@@ -24,4 +24,3 @@ outputs/
 # Runtime scratch files
 data/.candidates-*.json
 data/.ranked-*.json
-

@@ -1,0 +1,9 @@
+{
+  "name": "Paper Signal",
+  "short_name": "Paper Signal",
+  "description": "PQC 硬件与 FHE / 隐私计算每日论文卡片流",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F6F4EE",
+  "theme_color": "#F6F4EE"
+}

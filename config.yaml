@@ -1,0 +1,155 @@
+project:
+  name: Paper Signal
+  timezone: Asia/Shanghai
+  max_papers: 10
+  request_timeout_seconds: 35
+  user_agent: "PaperSignal/1.0 (+https://github.com/your-name/paper-signal)"
+
+windows:
+  preprint_hours: 72
+  venue_days: 14
+
+sources:
+  iacr_rss: https://eprint.iacr.org/rss/rss.xml
+  arxiv_api: https://export.arxiv.org/api/query
+  arxiv_categories: [cs.CR, cs.AR, cs.DC]
+  arxiv_max_results: 120
+  tches_atom: https://tches.iacr.org/index.php/TCHES/gateway/plugin/WebFeedGatewayPlugin/atom
+  openalex_api: https://api.openalex.org/works
+  openalex_mailto: ""
+  openalex_per_page: 100
+  openalex_queries:
+    - '("post-quantum" OR lattice OR Kyber OR Dilithium OR Falcon OR FrodoKEM OR HQC OR NTRU OR HAWK OR MAYO OR SQIsign)'
+    - '("homomorphic encryption" OR FHE OR CKKS OR BFV OR BGV OR TFHE OR bootstrapping OR "encrypted LLM" OR "private inference")'
+    - '((cryptography OR privacy) AND (FPGA OR ASIC OR accelerator OR "side-channel" OR masking OR RISC-V OR HBM))'
+
+# All candidates must match at least one domain keyword. Edit freely.
+keywords:
+  domain:
+    - post-quantum
+    - PQC
+    - lattice
+    - ML-KEM
+    - Kyber
+    - ML-DSA
+    - Dilithium
+    - Falcon
+    - FrodoKEM
+    - plain-LWE
+    - unstructured lattice
+    - HQC
+    - Classic McEliece
+    - SLH-DSA
+    - SPHINCS+
+    - NGCC
+    - SCloud+
+    - NTRU
+    - HAWK
+    - MAYO
+    - SQIsign
+    - isogeny
+    - code-based cryptography
+    - FPGA
+    - ASIC
+    - hardware accelerator
+    - NTT
+    - number theoretic transform
+    - permutation network
+    - conflict-free memory
+    - reconfigurable
+    - crypto-agility
+    - side-channel
+    - masking
+    - shuffling
+    - fault injection
+    - RISC-V
+    - systolic array
+    - HBM
+    - cryptoprocessor
+    - homomorphic encryption
+    - FHE
+    - CKKS
+    - BFV
+    - BGV
+    - TFHE
+    - bootstrapping
+    - key-switching
+    - automorphism
+    - RNS
+    - encrypted LLM
+    - private inference
+    - scheme switching
+    - MPC
+    - confidential computing
+    - TEE
+
+  # Wide sources (notably cs.AR/cs.DC and general hardware venues) must also
+  # hit one of these anchors, preventing generic AI/CPU accelerator papers.
+  privacy_anchors:
+    - cryptography
+    - cryptographic
+    - post-quantum
+    - PQC
+    - lattice
+    - ML-KEM
+    - Kyber
+    - ML-DSA
+    - Dilithium
+    - Falcon
+    - FrodoKEM
+    - HQC
+    - NTRU
+    - HAWK
+    - MAYO
+    - SQIsign
+    - homomorphic encryption
+    - FHE
+    - CKKS
+    - BFV
+    - BGV
+    - TFHE
+    - encrypted
+    - ciphertext
+    - privacy
+    - private inference
+    - MPC
+    - confidential computing
+    - TEE
+    - side-channel
+    - masking
+
+venues:
+  # Larger priority wins ties inside one star level.
+  - {name: TCHES, priority: 100, security_focused: true, aliases: [TCHES, Transactions on Cryptographic Hardware and Embedded Systems]}
+  - {name: JSSC, priority: 96, aliases: [IEEE Journal of Solid-State Circuits, JSSC]}
+  - {name: ISSCC, priority: 96, aliases: [International Solid-State Circuits Conference, ISSCC]}
+  - {name: ISCA, priority: 94, aliases: [International Symposium on Computer Architecture, ISCA]}
+  - {name: MICRO, priority: 93, aliases: [International Symposium on Microarchitecture, MICRO]}
+  - {name: HPCA, priority: 92, aliases: [High-Performance Computer Architecture, HPCA]}
+  - {name: ASPLOS, priority: 92, aliases: [Architectural Support for Programming Languages and Operating Systems, ASPLOS]}
+  - {name: DAC, priority: 90, aliases: [Design Automation Conference, DAC]}
+  - {name: ICCAD, priority: 90, aliases: [International Conference on Computer-Aided Design, ICCAD]}
+  - {name: IEEE TC, priority: 88, aliases: [IEEE Transactions on Computers]}
+  - {name: TCAS-I, priority: 88, aliases: [IEEE Transactions on Circuits and Systems I, TCAS-I]}
+  - {name: TCAD, priority: 89, aliases: [IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, TCAD]}
+  - {name: CRYPTO, priority: 98, security_focused: true, aliases: [International Cryptology Conference, CRYPTO]}
+  - {name: EUROCRYPT, priority: 98, security_focused: true, aliases: [EUROCRYPT, European Cryptology Conference]}
+  - {name: ASIACRYPT, priority: 97, security_focused: true, aliases: [ASIACRYPT, International Conference on the Theory and Application of Cryptology and Information Security]}
+  - {name: IEEE S&P, priority: 97, security_focused: true, aliases: [IEEE Symposium on Security and Privacy, Oakland]}
+  - {name: CCS, priority: 96, security_focused: true, aliases: [ACM Conference on Computer and Communications Security, CCS]}
+  - {name: USENIX Security, priority: 96, security_focused: true, aliases: [USENIX Security Symposium]}
+  - {name: NDSS, priority: 95, security_focused: true, aliases: [Network and Distributed System Security Symposium, NDSS]}
+  - {name: TIFS, priority: 90, security_focused: true, aliases: [IEEE Transactions on Information Forensics and Security, TIFS]}
+  - {name: TDSC, priority: 89, security_focused: true, aliases: [IEEE Transactions on Dependable and Secure Computing, TDSC]}
+  - {name: FPGA, priority: 91, aliases: [ACM/SIGDA International Symposium on Field-Programmable Gate Arrays, International Symposium on Field-Programmable Gate Arrays]}
+  - {name: FCCM, priority: 89, aliases: [Field-Programmable Custom Computing Machines, FCCM]}
+  - {name: FPL, priority: 88, aliases: [Field-Programmable Logic and Applications, FPL]}
+
+ranking:
+  batch_size: 16
+  max_retries: 3
+  gemini_models: [gemini-2.5-flash, gemini-2.0-flash]
+  openai_model: deepseek-flash
+
+site:
+  default_url: ""

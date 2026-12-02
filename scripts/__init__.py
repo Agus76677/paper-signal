@@ -1,0 +1,1 @@
+"""Paper Signal automation package."""

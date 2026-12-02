@@ -1,0 +1,303 @@
+# Paper Signal：每日顶刊与预印本论文卡片流
+
+面向 **抗量子密码（PQC）硬件加速**、**FHE / 隐私计算**与**密态大模型推理**的零服务器自动化早报。每天北京时间 07:50 从真实学术源取回严格时间窗内的新论文，持久去重，经 LLM 克制地评为 0—3 星，只保留 Top 10，生成手机竖屏静态卡片流并通过已配置的微信渠道推送。
+
+> 这里的“最多 10 篇”不是 KPI。周末只有 2 篇就只发 2 篇；没有新文就展示空期，绝不扩大时间窗用旧文补齐。
+
+## 系统一览
+
+```text
+.
+├─ .github/workflows/daily.yml   # 07:50 抓取、评级、部署、推送
+├─ config.yaml                   # 关键词、来源、顶刊、模型与时间窗
+├─ data/
+│  ├─ seen_papers.json           # 永久去重账本
+│  ├─ latest.json                # 最新一期
+│  └─ archive/YYYY-MM-DD.json    # 历史日报
+├─ scripts/
+│  ├─ fetch_papers.py            # IACR/arXiv/TCHES/OpenAlex 抓取与初筛
+│  ├─ rank_papers.py             # Gemini / OpenAI-compatible 严格评级
+│  ├─ build_site.py              # web/ + data/ → docs/
+│  ├─ notify_wechat.py           # PushPlus/WxPusher/Server酱
+│  └─ dry_run.py                 # 不联网、不花钱、不写 seen 的完整预览
+├─ web/                          # 原生 HTML/CSS/JS 站点源文件
+├─ docs/                         # GitHub Pages / Cloudflare Pages 发布目录
+└─ tests/fixtures/               # 离线测试论文
+```
+
+数据链路：
+
+```text
+真实学术源 → 严格时间窗 → 关键词双层过滤 → 标识符/标题去重
+          → LLM 0—3 星评级 → Top 10 → JSON 归档 → 静态卡片页 → 微信
+```
+
+## 五分钟部署
+
+### 1. 建仓库
+
+把本项目推到一个 GitHub 仓库，默认分支建议为 `main`。本项目不会自动创建远程仓库，也不会在没有授权时上传源码。
+
+如果 GitHub Actions 无法推送自动生成的数据，到仓库 **Settings → Actions → General → Workflow permissions**，确认工作流允许写入仓库内容。工作流自身已经声明 `contents: write`。
+
+### 2. 配置大模型
+
+只需选择一种后端。
+
+#### 方案 A：Gemini 免费层（推荐）
+
+1. 打开 [Google AI Studio API keys](https://aistudio.google.com/apikey)，登录后创建或复制 API Key。Google 的[官方快速开始](https://ai.google.dev/gemini-api/docs/get-started)说明，新用户会自动获得项目与 Key；实际免费额度以[官方价格页](https://ai.google.dev/gemini-api/docs/pricing)为准。
+2. 进入 GitHub 仓库 **Settings → Secrets and variables → Actions → Secrets → New repository secret**。
+3. 新建 Secret：
+
+   | Name | Value |
+   |---|---|
+   | `GEMINI_API_KEY` | 刚复制的 Key |
+
+4. 可选：在同页面的 **Variables** 标签新建 `GEMINI_MODEL=gemini-2.5-flash`。不填时依次尝试 `config.yaml` 中的 `gemini-2.5-flash`、`gemini-2.0-flash`。
+
+#### 方案 B：DeepSeek 或其他 OpenAI-compatible API
+
+DeepSeek 当前官方 OpenAI 格式入口与模型名见其[快速开始](https://api-docs.deepseek.com/quick_start/pricing%EF%BF%BCDeepSeek)。配置：
+
+**Secrets**
+
+| Name | Value |
+|---|---|
+| `DEEPSEEK_API_KEY` | DeepSeek API Key |
+
+**Variables**
+
+| Name | Value |
+|---|---|
+| `LLM_PROVIDER` | `openai` |
+| `OPENAI_BASE_URL` | `https://api.deepseek.com` |
+| `OPENAI_MODEL` | `deepseek-flash` |
+
+对其他兼容服务，Secret 使用 `OPENAI_API_KEY`，Variables 填对应的 `OPENAI_BASE_URL` 与 `OPENAI_MODEL`。`OPENAI_BASE_URL` 可以是 API 根地址，也可以直接是完整的 `/chat/completions` 地址。若兼容端不支持 `response_format`，脚本会在 HTTP 400 时移除该参数重试，并仍对返回 JSON 做严格本地校验。
+
+> API Key 只进入 GitHub Secrets 与服务端 Actions 环境，不会写入 `docs/`、浏览器 JavaScript、日志或 Git 历史。
+
+### 3. 配置 OpenAlex 礼貌池
+
+在 **Actions → Variables** 新建：
+
+| Name | Value |
+|---|---|
+| `OPENALEX_MAILTO` | 你的真实联系邮箱 |
+
+脚本会把它作为 `mailto` 参数发送。若你的 OpenAlex 账户需要 API Key，再添加可选 Secret `OPENALEX_API_KEY`。OpenAlex 的日期过滤、OR 语法和字段选择来自其官方的[过滤](https://help.openalex.org/api/filtering/)、[搜索](https://help.openalex.org/api/searching/)与[字段选择](https://help.openalex.org/api/selecting-fields/)文档。
+
+### 4. 绑定微信推送
+
+可只配一个，也可三种同时配置；脚本会向每个已完整配置的渠道发送一份。没有任何推送 Secret 时，日报照常构建和部署，只跳过通知。
+
+#### PushPlus（最省事）
+
+1. 打开 [PushPlus](https://www.pushplus.plus/)，微信扫码登录。
+2. 在个人中心复制 Token。
+3. 新建 GitHub Secret：`PUSHPLUS_TOKEN=你的Token`。
+
+接口使用官方文档所列的 `POST https://www.pushplus.plus/send` 和 Markdown 模板，详见 [PushPlus 消息接口](https://www.pushplus.plus/doc/guide/api.html)。
+
+#### WxPusher
+
+1. 打开 [WxPusher 管理后台](https://wxpusher.zjiecode.com/admin/)，创建应用并复制 `appToken`。
+2. 关注应用后，在 WxPusher 的“我的 UID”处取得 `UID_xxx`。
+3. 新建两个 GitHub Secrets：
+
+   | Name | Value |
+   |---|---|
+   | `WXPUSHER_APP_TOKEN` | `AT_xxx` |
+   | `WXPUSHER_UID` | `UID_xxx`；多个 UID 用英文逗号分隔 |
+
+请求体遵循 [WxPusher 官方发送文档](https://wxpusher.zjiecode.com/docs/api-reference.html)：`contentType=3`（Markdown）、`uids` 数组和直达 URL。
+
+#### Server酱·Turbo
+
+1. 打开 [Server酱·Turbo](https://sct.ftqq.com/)，微信扫码登录。
+2. 复制以 `SCT` 开头的 SendKey。
+3. 新建 Secret：`SERVERCHAN_KEY=你的SendKey`。
+
+脚本调用 `POST https://sctapi.ftqq.com/{key}.send`。免费额度与 SendKey 获取方式见[官方说明](https://sct.ftqq.com/docs/getting-started/sendkey/)。
+
+### 5. 开启 GitHub Pages
+
+1. 进入仓库 **Settings → Pages**。
+2. 在 **Build and deployment → Source** 选择 **GitHub Actions**。
+3. 到 **Actions → Daily Paper Signal → Run workflow** 手动跑一次。
+4. 成功后 Pages 地址通常为 `https://你的用户名.github.io/仓库名/`。
+5. 在 **Actions → Variables** 新建 `SITE_URL`，填上完整地址。若不填，Actions 会根据 `GITHUB_REPOSITORY` 自动推导该标准地址。
+
+工作流会部署 `docs/`，同时把 `data/` 与 `docs/` 提交回当前默认分支。GitHub Pages 的自定义 Actions 发布流程可参考[官方文档](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)。
+
+### 6. 可选：接入 Cloudflare Pages
+
+Cloudflare 在国内微信内置浏览器中的实际连通性取决于网络环境和域名，不作可用性保证；自定义域名通常比 `pages.dev` 更容易维护稳定入口。
+
+1. Cloudflare Dashboard → **Workers & Pages** → 创建 Pages 项目 → 连接 GitHub 仓库。
+2. Production branch 选 `main`。
+3. Framework preset 选 **None**。
+4. Build command 留空。
+5. Build output directory 填 `docs`。
+6. 部署成功后，把 `SITE_URL` 改为 Cloudflare Pages 或自定义域名地址。
+
+纯静态项目无需构建命令；这与 Cloudflare 的[构建配置](https://developers.cloudflare.com/pages/configuration/build-configuration/)和 [Git 集成](https://developers.cloudflare.com/pages/configuration/git-integration/)说明一致。每次 Actions 推送新日报后，Cloudflare 会自动发布 `docs/` 的新版本。
+
+## 定时任务行为
+
+`.github/workflows/daily.yml` 使用：
+
+```yaml
+schedule:
+  - cron: '50 23 * * *'
+```
+
+GitHub cron 默认按 UTC 运行，因此对应北京时间次日 07:50。流程顺序为：
+
+1. 单元测试；
+2. 抓取与本地过滤；
+3. LLM 评级、Top 10、更新去重账本；
+4. 生成 `docs/`；
+5. commit + pull --rebase + push；
+6. 发布 GitHub Pages；
+7. 微信推送。
+
+GitHub 官方说明 schedule 在负载高峰可能延迟，因此“08:00 前”是正常情况下的目标而不是平台 SLA。如果 08:00 是硬约束，可把 cron 提前到 `45 23 * * *`，或使用有执行 SLA 的外部调度器触发 `workflow_dispatch`。
+
+手动测试时可勾选 `skip_notify`，真实抓取与页面部署照常执行，但不会发微信。
+
+## 本地一键 dry-run
+
+这个命令完全离线：使用 12 篇合成样例、模拟 LLM 严格评级、截断 Top 10、构建页面并打印微信文案。它不会修改仓库内的 `data/seen_papers.json`，也不会调用任何通知接口。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:PYTHONUTF8 = '1'
+python scripts/dry_run.py
+python -m http.server 8000 --directory work/preview/docs
+```
+
+浏览器打开 `http://127.0.0.1:8000/`。也可以直接：
+
+```powershell
+python scripts/dry_run.py --serve --port 8000
+```
+
+不要直接双击 `index.html`；浏览器在 `file://` 下通常会拦截前端读取 JSON。
+
+### 不污染 seen 的真实抓取预演
+
+```powershell
+$env:OPENALEX_MAILTO = 'you@example.com'
+$env:GEMINI_API_KEY = '你的Key'
+python scripts/fetch_papers.py --output work/live/candidates.json
+python scripts/rank_papers.py `
+  --input work/live/candidates.json `
+  --data-dir work/live/data `
+  --seen data/seen_papers.json `
+  --no-update-seen
+python scripts/build_site.py `
+  --data-dir work/live/data `
+  --output-dir work/live/docs
+python -m http.server 8000 --directory work/live/docs
+```
+
+## 去重与“绝对防旧”如何工作
+
+- IACR ePrint 与 arXiv：只接受运行时刻往前 72 小时内的论文。
+- TCHES 与 OpenAlex 目标 venue：只接受往前 14 天内的新上线记录。
+- arXiv 使用首发 `published`，不会因老论文更新版本而重新进入日更池。
+- OpenAlex 使用 `publication_date`，并同时设置起止日期；不会用数据库更新时间冒充新论文。
+- 每篇论文生成多把钥匙：`doi:`、`arxiv:`、`eprint:`、`openalex:`、标准化标题 SHA-256。任意一把已在账本中命中就过滤。
+- 同一次抓取内的跨源副本会先合并，尽量保留更完整的作者、摘要、标识符与 PDF 链接。
+- 只有最终 Top 10 与已判定为 0 星的噪音写入 seen；未入选但大于 0 星的论文在时间窗尚未结束时仍有下一次被重新比较的机会。
+- seen 不自动过期，因此不会几个月后把旧文重新推送。
+
+如果四个来源全部失败，抓取脚本会报错并停止，拒绝把“网络故障”发布成“今日无新论文”。部分来源失败时，成功来源继续处理，同时把错误摘要写入日报 `source_meta` 便于排查。
+
+## 严格评级与排序
+
+完整 0—3 星标准写在 `scripts/rank_papers.py` 的 `SYSTEM_PROMPT` 中，并要求模型按 JSON Schema 返回。每批输出还会在本地检查：
+
+- ID 必须来自输入，不能新增或漏掉；
+- `stars` 必须是 0—3 的整数；
+- 标签必须有 2—3 个；
+- 中文标题必填；
+- 任一批多次失败会中止整期，不会写半成品归档。
+
+排序键依次为：星级降序 → venue 优先级降序 → 本地相关性降序 → 日期/标题稳定排序。最终严格 `[:10]`。
+
+## 修改关键词与顶刊
+
+所有日常定制都在 `config.yaml`：
+
+```yaml
+keywords:
+  domain:
+    - post-quantum
+    - ML-KEM
+    - homomorphic encryption
+  privacy_anchors:
+    - cryptography
+    - FHE
+    - private inference
+
+venues:
+  - name: TCHES
+    priority: 100
+    security_focused: true
+    aliases:
+      - TCHES
+      - Transactions on Cryptographic Hardware and Embedded Systems
+```
+
+- `domain`：所有来源至少命中一个，高召回入口。
+- `privacy_anchors`：`cs.AR`、`cs.DC` 和一般硬件 venue 还必须命中一个，防止普通 AI/CPU 加速器混入。
+- `security_focused: true`：密码与安全专属 venue 可跳过第二层锚点，但仍需命中 `domain`。
+- `priority`：同星级时的 venue 排序权重，数值越大越靠前。
+- `aliases`：OpenAlex 实际 source 名称的匹配别名。短缩写使用完整单词边界，不会把 `DAC` 错配到普通单词内部。
+- `sources.openalex_queries`：OpenAlex 的三组高召回布尔检索式。
+
+修改后先跑：
+
+```powershell
+python -m unittest discover -s tests -v
+python scripts/dry_run.py
+```
+
+## 页面交互
+
+- 每卡一屏，使用 `scroll-snap-type: y mandatory`；高度同时提供 `100vh` 与 `100dvh`，并计入 iOS/微信安全区。
+- 0 星为浅灰纸面；1 星为暖白；2 星有暗朱红书脊；3 星是全站唯一炭黑/香槟金卡。
+- 每一期第一次真正滚到 3 星卡时只播放一次 0.8 秒金线扫光；状态保存在浏览器 `localStorage`。
+- 顶栏可切换归档、显示进度、仅看 2—3 星。
+- 每张卡可打开 PDF/原文、复制标题、复制 BibTeX、本地收藏。
+- 收藏只保存在当前浏览器，不上传任何服务端。
+- 无新论文时显示空期，可从日期选择器翻往期。
+
+## 常见问题
+
+**为什么今天少于 10 篇？**
+这是预期行为。系统不会突破 72 小时 / 14 天窗口补数。
+
+**为什么 Actions 没在 07:50 整启动？**
+GitHub schedule 可能排队。也要确认 workflow 文件在默认分支，且仓库最近仍有活动。
+
+**为什么微信有消息但页面还是上一期？**
+GitHub Pages 在推送前已经完成部署；Cloudflare Git 集成则可能仍在构建。检查 Cloudflare Deployments，并确保输出目录是 `docs`。长期使用建议 `SITE_URL` 指向你实际验证过的主入口。
+
+**为什么没有微信消息？**
+查看 Actions 的 `Send WeChat briefing` 步骤。PushPlus 成功码应为 200，WxPusher 受理码为 1000，Server酱成功码为 0。配置多个渠道时会全部尝试，任何已配置渠道失败都会让该步骤失败并留下日志，但日志不会打印密钥。
+
+**可以只用 DeepSeek 吗？**
+可以。不要同时放无意使用的 `GEMINI_API_KEY`，或者明确设置 Variable `LLM_PROVIDER=openai`。
+
+**Gemini 模型下线怎么办？**
+只改 Variable `GEMINI_MODEL` 或 `config.yaml → ranking.gemini_models`，无需改代码。
+
+## 许可
+
+[MIT](LICENSE)

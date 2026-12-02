@@ -1,0 +1,104 @@
+name: Daily Paper Signal
+
+on:
+  schedule:
+    - cron: '50 23 * * *'
+  workflow_dispatch:
+    inputs:
+      skip_notify:
+        description: '只构建并部署，不发送微信（用于手动测试）'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paper-signal-daily
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: '1'
+  TZ: Asia/Shanghai
+  GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+  LLM_PROVIDER: ${{ vars.LLM_PROVIDER }}
+  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL }}
+  OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+  DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+  OPENALEX_MAILTO: ${{ vars.OPENALEX_MAILTO }}
+  OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+  SITE_URL: ${{ vars.SITE_URL }}
+  PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+  WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
+  WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
+  SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Fetch fresh candidates
+        run: python scripts/fetch_papers.py --output work/candidates.json
+
+      - name: Rank and select Top 10
+        run: python scripts/rank_papers.py --input work/candidates.json
+
+      - name: Build static card feed
+        run: python scripts/build_site.py
+
+      - name: Commit generated data
+        id: commit
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data docs
+          if git diff --cached --quiet; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "chore: publish daily paper issue $(date +%F)"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Send WeChat briefing
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_notify }}
+        run: python scripts/notify_wechat.py

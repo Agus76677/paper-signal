@@ -1,0 +1,520 @@
+#!/usr/bin/env python3
+"""Fetch, normalize, filter, and de-duplicate fresh paper metadata."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+import requests
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.common import (  # noqa: E402
+    canonical_key,
+    clean_text,
+    compact_identifier,
+    html_to_text,
+    iso_utc,
+    load_config,
+    make_bibtex,
+    make_session,
+    normalize_doi,
+    now_utc,
+    paper_keys,
+    parse_datetime,
+    read_json,
+    reconstruct_abstract,
+    seen_key_set,
+    write_json_atomic,
+)
+
+
+LOGGER = logging.getLogger("paper-signal.fetch")
+ATOM = "{http://www.w3.org/2005/Atom}"
+ARXIV = "{http://arxiv.org/schemas/atom}"
+DC = "{http://purl.org/dc/elements/1.1/}"
+CONTENT = "{http://purl.org/rss/1.0/modules/content/}"
+
+
+def _first_text(element: ET.Element, paths: list[str]) -> str:
+    for path in paths:
+        found = element.find(path)
+        if found is not None and clean_text(found.text):
+            return clean_text(found.text)
+    return ""
+
+
+def _first_local_text(element: ET.Element, names: list[str]) -> str:
+    wanted = set(names)
+    for child in list(element):
+        local_name = child.tag.rsplit("}", 1)[-1]
+        if local_name in wanted and clean_text(child.text):
+            return clean_text(child.text)
+    return ""
+
+
+def _within(value: datetime | None, cutoff: datetime, current: datetime) -> bool:
+    return bool(value and cutoff <= value <= current + timedelta(hours=12))
+
+
+def _extract_eprint_id(link: str) -> str:
+    match = re.search(r"eprint\.iacr\.org/(\d{4}/\d+)", link)
+    return match.group(1) if match else ""
+
+
+def fetch_iacr(
+    session: requests.Session, config: dict[str, Any], current: datetime
+) -> list[dict[str, Any]]:
+    timeout = config["project"]["request_timeout_seconds"]
+    response = session.get(config["sources"]["iacr_rss"], timeout=timeout)
+    response.raise_for_status()
+    root = ET.fromstring(response.content)
+    cutoff = current - timedelta(hours=config["windows"]["preprint_hours"])
+    papers: list[dict[str, Any]] = []
+    items = [node for node in root.iter() if node.tag.rsplit("}", 1)[-1] == "item"]
+    for item in items:
+        title = _first_local_text(item, ["title"])
+        link = _first_local_text(item, ["link", "guid"])
+        published = parse_datetime(_first_text(item, ["pubDate", f"{DC}date"]))
+        if published is None:
+            published = parse_datetime(_first_local_text(item, ["pubDate", "date"]))
+        if not title or not _within(published, cutoff, current):
+            continue
+        eprint_id = _extract_eprint_id(link)
+        authors = [
+            clean_text(node.text)
+            for node in item.findall(f"{DC}creator") + item.findall("author")
+            if clean_text(node.text)
+        ]
+        raw_description = _first_text(item, ["description", f"{CONTENT}encoded", f"{DC}description"])
+        if not raw_description:
+            raw_description = _first_local_text(item, ["description", "encoded"])
+        abstract = html_to_text(raw_description)
+        paper = {
+            "title": title,
+            "authors": authors,
+            "abstract": abstract,
+            "published_at": iso_utc(published),
+            "published_date": published.date().isoformat() if published else "",
+            "source": "iacr",
+            "venue": "IACR ePrint",
+            "url": link,
+            "pdf_url": f"https://eprint.iacr.org/{eprint_id}.pdf" if eprint_id else "",
+            "identifiers": {"eprint": eprint_id},
+            "categories": ["cryptography"],
+        }
+        paper["bibtex"] = make_bibtex(paper)
+        papers.append(paper)
+    return papers
+
+
+def fetch_arxiv(
+    session: requests.Session, config: dict[str, Any], current: datetime
+) -> list[dict[str, Any]]:
+    categories = config["sources"]["arxiv_categories"]
+    params = {
+        "search_query": "(" + " OR ".join(f"cat:{category}" for category in categories) + ")",
+        "start": 0,
+        "max_results": config["sources"]["arxiv_max_results"],
+        "sortBy": "submittedDate",
+        "sortOrder": "descending",
+    }
+    timeout = config["project"]["request_timeout_seconds"]
+    response = session.get(config["sources"]["arxiv_api"], params=params, timeout=timeout)
+    response.raise_for_status()
+    root = ET.fromstring(response.content)
+    cutoff = current - timedelta(hours=config["windows"]["preprint_hours"])
+    papers: list[dict[str, Any]] = []
+    for entry in root.findall(f"{ATOM}entry"):
+        published = parse_datetime(_first_text(entry, [f"{ATOM}published"]))
+        if not _within(published, cutoff, current):
+            continue
+        identifier_url = _first_text(entry, [f"{ATOM}id"])
+        arxiv_id = compact_identifier(identifier_url).split("v", 1)[0]
+        links = {node.attrib.get("rel", ""): node.attrib.get("href", "") for node in entry.findall(f"{ATOM}link")}
+        pdf_url = next(
+            (
+                node.attrib.get("href", "")
+                for node in entry.findall(f"{ATOM}link")
+                if node.attrib.get("type") == "application/pdf" or node.attrib.get("title") == "pdf"
+            ),
+            "",
+        )
+        categories_found = [node.attrib.get("term", "") for node in entry.findall(f"{ATOM}category")]
+        doi = _first_text(entry, [f"{ARXIV}doi"])
+        paper = {
+            "title": _first_text(entry, [f"{ATOM}title"]),
+            "authors": [
+                _first_text(author, [f"{ATOM}name"])
+                for author in entry.findall(f"{ATOM}author")
+                if _first_text(author, [f"{ATOM}name"])
+            ],
+            "abstract": _first_text(entry, [f"{ATOM}summary"]),
+            "published_at": iso_utc(published),
+            "published_date": published.date().isoformat() if published else "",
+            "updated_at": iso_utc(parse_datetime(_first_text(entry, [f"{ATOM}updated"]))),
+            "source": "arxiv",
+            "venue": "arXiv",
+            "url": links.get("alternate") or identifier_url,
+            "pdf_url": pdf_url,
+            "identifiers": {"arxiv": arxiv_id, "doi": normalize_doi(doi)},
+            "categories": categories_found,
+        }
+        paper["bibtex"] = make_bibtex(paper)
+        if paper["title"]:
+            papers.append(paper)
+    return papers
+
+
+def fetch_tches(
+    session: requests.Session, config: dict[str, Any], current: datetime
+) -> list[dict[str, Any]]:
+    timeout = config["project"]["request_timeout_seconds"]
+    response = session.get(config["sources"]["tches_atom"], timeout=timeout)
+    response.raise_for_status()
+    root = ET.fromstring(response.content)
+    cutoff = current - timedelta(days=config["windows"]["venue_days"])
+    papers: list[dict[str, Any]] = []
+    for entry in root.findall(f"{ATOM}entry"):
+        published = parse_datetime(
+            _first_text(entry, [f"{ATOM}published", f"{ATOM}updated"])
+        )
+        if not _within(published, cutoff, current):
+            continue
+        links = entry.findall(f"{ATOM}link")
+        alternate = next(
+            (node.attrib.get("href", "") for node in links if node.attrib.get("rel", "alternate") == "alternate"),
+            "",
+        )
+        pdf_url = next(
+            (
+                node.attrib.get("href", "")
+                for node in links
+                if node.attrib.get("type") == "application/pdf"
+            ),
+            "",
+        )
+        entry_id = _first_text(entry, [f"{ATOM}id"])
+        doi_match = re.search(r"10\.46586/tches\.[^\s/]+(?:\.[^\s/]+)*", f"{entry_id} {alternate}", re.I)
+        paper = {
+            "title": _first_text(entry, [f"{ATOM}title"]),
+            "authors": [
+                _first_text(author, [f"{ATOM}name"])
+                for author in entry.findall(f"{ATOM}author")
+                if _first_text(author, [f"{ATOM}name"])
+            ],
+            "abstract": html_to_text(
+                _first_text(entry, [f"{ATOM}summary", f"{ATOM}content"])
+            ),
+            "published_at": iso_utc(published),
+            "published_date": published.date().isoformat() if published else "",
+            "source": "tches",
+            "venue": "TCHES",
+            "url": alternate or entry_id,
+            "pdf_url": pdf_url,
+            "identifiers": {"doi": normalize_doi(doi_match.group(0) if doi_match else "")},
+            "categories": ["cryptographic hardware"],
+        }
+        paper["bibtex"] = make_bibtex(paper)
+        if paper["title"]:
+            papers.append(paper)
+    return papers
+
+
+def _normalize_venue(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", clean_text(value).casefold()).strip()
+
+
+def _alias_matches(candidate: str, alias: str) -> bool:
+    haystack = _normalize_venue(candidate)
+    needle = _normalize_venue(alias)
+    if not needle:
+        return False
+    if len(needle) <= 5 and " " not in needle:
+        return bool(re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack))
+    return needle in haystack
+
+
+def match_venue(work: dict[str, Any], config: dict[str, Any]) -> dict[str, Any] | None:
+    source_names: list[str] = []
+    primary = (work.get("primary_location") or {}).get("source") or {}
+    if primary.get("display_name"):
+        source_names.append(primary["display_name"])
+    for location in work.get("locations") or []:
+        source = (location or {}).get("source") or {}
+        if source.get("display_name"):
+            source_names.append(source["display_name"])
+    host_venue = (work.get("host_venue") or {}).get("display_name")
+    if host_venue:
+        source_names.append(host_venue)
+    for venue in config["venues"]:
+        aliases = [venue["name"], *(venue.get("aliases") or [])]
+        if any(_alias_matches(source_name, alias) for source_name in source_names for alias in aliases):
+            return venue
+    return None
+
+
+def fetch_openalex(
+    session: requests.Session, config: dict[str, Any], current: datetime
+) -> list[dict[str, Any]]:
+    timeout = config["project"]["request_timeout_seconds"]
+    cutoff_date = (current - timedelta(days=config["windows"]["venue_days"])).date().isoformat()
+    today = current.date().isoformat()
+    mailto = os.getenv("OPENALEX_MAILTO") or config["sources"].get("openalex_mailto", "")
+    api_key = os.getenv("OPENALEX_API_KEY", "")
+    papers: list[dict[str, Any]] = []
+    seen_openalex: set[str] = set()
+    select = ",".join(
+        [
+            "id",
+            "doi",
+            "display_name",
+            "authorships",
+            "abstract_inverted_index",
+            "publication_date",
+            "publication_date_precision",
+            "primary_location",
+            "best_oa_location",
+            "locations",
+            "ids",
+            "type",
+        ]
+    )
+    for query in config["sources"]["openalex_queries"]:
+        params: dict[str, Any] = {
+            "search": query,
+            "filter": f"from_publication_date:{cutoff_date},to_publication_date:{today}",
+            "sort": "publication_date:desc",
+            "per-page": config["sources"]["openalex_per_page"],
+            "select": select,
+        }
+        if mailto:
+            params["mailto"] = mailto
+        if api_key:
+            params["api_key"] = api_key
+        response = session.get(config["sources"]["openalex_api"], params=params, timeout=timeout)
+        response.raise_for_status()
+        for work in response.json().get("results") or []:
+            openalex_id = compact_identifier(work.get("id"))
+            if not openalex_id or openalex_id in seen_openalex:
+                continue
+            seen_openalex.add(openalex_id)
+            venue = match_venue(work, config)
+            if not venue:
+                continue
+            published = parse_datetime(work.get("publication_date"))
+            cutoff = current - timedelta(days=config["windows"]["venue_days"])
+            if not _within(published, cutoff, current):
+                continue
+            primary = work.get("primary_location") or {}
+            best_oa = work.get("best_oa_location") or {}
+            identifiers = work.get("ids") or {}
+            doi = normalize_doi(work.get("doi") or identifiers.get("doi"))
+            url = (
+                best_oa.get("landing_page_url")
+                or primary.get("landing_page_url")
+                or (f"https://doi.org/{quote(doi, safe='/')}" if doi else work.get("id", ""))
+            )
+            paper = {
+                "title": clean_text(work.get("display_name")),
+                "authors": [
+                    clean_text((authorship.get("author") or {}).get("display_name"))
+                    for authorship in work.get("authorships") or []
+                    if clean_text((authorship.get("author") or {}).get("display_name"))
+                ],
+                "abstract": reconstruct_abstract(work.get("abstract_inverted_index")),
+                "published_at": iso_utc(published),
+                "published_date": published.date().isoformat() if published else "",
+                "date_precision": work.get("publication_date_precision") or "",
+                "source": "openalex",
+                "venue": venue["name"],
+                "url": url,
+                "pdf_url": best_oa.get("pdf_url") or primary.get("pdf_url") or "",
+                "identifiers": {
+                    "openalex": openalex_id,
+                    "doi": doi,
+                    "arxiv": compact_identifier(identifiers.get("arxiv")) if identifiers.get("arxiv") else "",
+                },
+                "categories": [clean_text(work.get("type"))],
+                "venue_priority": int(venue.get("priority", 0)),
+                "security_focused_venue": bool(venue.get("security_focused")),
+            }
+            paper["bibtex"] = make_bibtex(paper)
+            if paper["title"]:
+                papers.append(paper)
+    return papers
+
+
+def _keyword_hit(text: str, keyword: str) -> bool:
+    folded_text = text.casefold()
+    folded_keyword = clean_text(keyword).casefold()
+    if not folded_keyword:
+        return False
+    if re.fullmatch(r"[a-z0-9]+", folded_keyword) and len(folded_keyword) <= 5:
+        return bool(
+            re.search(
+                rf"(?<![a-z0-9]){re.escape(folded_keyword)}(?![a-z0-9])",
+                folded_text,
+            )
+        )
+    return folded_keyword in folded_text
+
+
+def _hits(text: str, keywords: list[str]) -> list[str]:
+    return [keyword for keyword in keywords if _keyword_hit(text, keyword)]
+
+
+def venue_metadata(name: str, config: dict[str, Any]) -> dict[str, Any]:
+    return next((venue for venue in config["venues"] if venue["name"] == name), {})
+
+
+def filter_and_score(paper: dict[str, Any], config: dict[str, Any]) -> bool:
+    title = paper.get("title", "")
+    combined = " ".join([title, paper.get("abstract", ""), paper.get("venue", "")])
+    domain_hits = _hits(combined, config["keywords"]["domain"])
+    if not domain_hits:
+        return False
+    anchor_hits = _hits(combined, config["keywords"]["privacy_anchors"])
+    categories = set(paper.get("categories") or [])
+    wide_arxiv = paper.get("source") == "arxiv" and "cs.CR" not in categories
+    venue = venue_metadata(paper.get("venue", ""), config)
+    wide_openalex = paper.get("source") == "openalex" and not venue.get("security_focused", False)
+    if (wide_arxiv or wide_openalex) and not anchor_hits:
+        return False
+    title_hits = _hits(title, config["keywords"]["domain"])
+    venue_priority = int(paper.get("venue_priority") or venue.get("priority", 0))
+    paper["matched_keywords"] = domain_hits
+    paper["relevance_score"] = min(
+        100,
+        18 + len(domain_hits) * 7 + len(anchor_hits) * 4 + len(title_hits) * 9 + venue_priority // 10,
+    )
+    paper["venue_priority"] = venue_priority
+    paper["keys"] = paper_keys(paper)
+    paper["id"] = canonical_key(paper)
+    return True
+
+
+def _richness(paper: dict[str, Any]) -> tuple[int, int, int]:
+    source_rank = {"tches": 5, "openalex": 4, "iacr": 3, "arxiv": 2}.get(paper.get("source"), 0)
+    return (source_rank, len(paper.get("abstract", "")), len(paper.get("authors") or []))
+
+
+def _merge_two(first: dict[str, Any], second: dict[str, Any]) -> dict[str, Any]:
+    primary, secondary = (first, second) if _richness(first) >= _richness(second) else (second, first)
+    combined = dict(primary)
+    for field in ("abstract", "authors", "url", "pdf_url", "bibtex", "published_at", "published_date"):
+        if not combined.get(field) and secondary.get(field):
+            combined[field] = secondary[field]
+    identifiers = {}
+    for source in (secondary.get("identifiers") or {}, primary.get("identifiers") or {}):
+        identifiers.update({key: value for key, value in source.items() if value})
+    combined["identifiers"] = identifiers
+    combined["categories"] = sorted(set((primary.get("categories") or []) + (secondary.get("categories") or [])))
+    return combined
+
+
+def merge_papers(papers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    groups: list[dict[str, Any]] = []
+    for paper in papers:
+        keys = set(paper_keys(paper))
+        matches = [index for index, group in enumerate(groups) if keys & group["keys"]]
+        if not matches:
+            groups.append({"paper": paper, "keys": keys})
+            continue
+        target = matches[0]
+        combined = _merge_two(groups[target]["paper"], paper)
+        combined_keys = groups[target]["keys"] | keys | set(paper_keys(combined))
+        for index in reversed(matches[1:]):
+            combined = _merge_two(combined, groups[index]["paper"])
+            combined_keys |= groups[index]["keys"] | set(paper_keys(combined))
+            del groups[index]
+        groups[target] = {"paper": combined, "keys": combined_keys}
+    return [group["paper"] for group in groups]
+
+
+def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path) -> dict[str, Any]:
+    session = make_session(config)
+    source_functions = [
+        ("IACR ePrint", fetch_iacr),
+        ("arXiv", fetch_arxiv),
+        ("TCHES", fetch_tches),
+        ("OpenAlex", fetch_openalex),
+    ]
+    all_papers: list[dict[str, Any]] = []
+    source_counts: dict[str, int] = {}
+    errors: dict[str, str] = {}
+    for name, function in source_functions:
+        try:
+            fetched = function(session, config, current)
+            source_counts[name] = len(fetched)
+            all_papers.extend(fetched)
+            LOGGER.info("%s: %d records inside its strict time window", name, len(fetched))
+        except (requests.RequestException, ET.ParseError, ValueError, KeyError) as exc:
+            errors[name] = f"{type(exc).__name__}: {exc}"
+            LOGGER.warning("%s failed: %s", name, errors[name])
+    if len(errors) == len(source_functions):
+        raise RuntimeError("All paper sources failed; refusing to publish a misleading empty issue")
+
+    merged = merge_papers(all_papers)
+    relevant = [paper for paper in merged if filter_and_score(paper, config)]
+    seen_payload = read_json(seen_path, {"papers": {}}) or {"papers": {}}
+    old_keys = seen_key_set(seen_payload)
+    fresh = [paper for paper in relevant if not (set(paper["keys"]) & old_keys)]
+    fresh.sort(key=lambda paper: (paper.get("published_at", ""), paper.get("relevance_score", 0)), reverse=True)
+    return {
+        "schema_version": 1,
+        "fetched_at": iso_utc(current),
+        "source_counts": source_counts,
+        "source_errors": errors,
+        "raw_count": len(all_papers),
+        "deduplicated_count": len(merged),
+        "relevant_count": len(relevant),
+        "seen_filtered_count": len(relevant) - len(fresh),
+        "count": len(fresh),
+        "papers": fresh,
+    }
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="config.yaml")
+    parser.add_argument("--seen", default="data/seen_papers.json")
+    parser.add_argument("--output", default="work/candidates.json")
+    parser.add_argument("--now", help="Override current time with an ISO-8601 timestamp")
+    parser.add_argument("--verbose", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    logging.basicConfig(
+        level=logging.DEBUG if args.verbose else logging.INFO,
+        format="%(levelname)s %(message)s",
+    )
+    config = load_config(args.config)
+    current = parse_datetime(args.now) if args.now else now_utc()
+    if current is None:
+        raise SystemExit("--now must be a valid ISO-8601 timestamp")
+    payload = run_fetch(config, current, Path(args.seen))
+    write_json_atomic(args.output, payload)
+    LOGGER.info(
+        "Candidate pool: %d fresh papers (%d relevant, %d already seen)",
+        payload["count"],
+        payload["relevant_count"],
+        payload["seen_filtered_count"],
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

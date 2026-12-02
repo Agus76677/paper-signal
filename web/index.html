@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#F6F4EE" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="PQC 硬件与 FHE / 隐私计算每日论文卡片流" />
+    <title>Paper Signal · 每日论文信号</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
+
+    <header class="topbar">
+      <a class="wordmark" href="#" aria-label="返回本期第一篇">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>PAPER SIGNAL</span>
+      </a>
+      <div class="topbar-tools">
+        <label class="date-picker" aria-label="切换历史期数">
+          <select id="issue-select"></select>
+        </label>
+        <span id="progress-text" class="progress-text" aria-live="polite">00 / 00</span>
+        <label class="signal-toggle" title="只保留二星与三星论文">
+          <input id="signal-only" type="checkbox" />
+          <span class="toggle-rail" aria-hidden="true"><span></span></span>
+          <span class="toggle-label">强信号</span>
+        </label>
+        <button id="favorites-open" class="icon-button" type="button" aria-label="打开收藏抽屉">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v16L12 17l-5.5 3.5z" /></svg>
+          <span id="favorites-count" class="favorite-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="feed" class="feed" aria-label="每日论文卡片流">
+      <section class="loading-state" aria-live="polite">
+        <span class="loading-rule"></span>
+        <p>正在整理今日信号</p>
+      </section>
+    </main>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <aside id="favorites-drawer" class="favorites-drawer" aria-hidden="true" aria-label="本地收藏">
+      <div class="drawer-header">
+        <div>
+          <p class="eyebrow">LOCAL INDEX</p>
+          <h2>收藏夹</h2>
+        </div>
+        <button id="favorites-close" class="close-button" type="button" aria-label="关闭收藏抽屉">关闭</button>
+      </div>
+      <div id="favorites-list" class="favorites-list"></div>
+    </aside>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <noscript>此卡片流需要启用 JavaScript 才能读取日报 JSON。</noscript>
+    <script src="app.js" defer></script>
+  </body>
+</html>
