@@ -357,7 +357,7 @@ def _validate_batch(
         cleaned["hardware_note"] = str(row.get("hardware_note") or "").strip()
         if not cleaned["hardware_note"]:
             raise ValueError("Missing hardware interpretation")
-        if focus.endswith("hardware") and re.search(r"(?:未|没有|不)(?:直接)?(?:涉及|提供|进行|包含).{0,18}(?:FPGA|ASIC|RTL|硬件加速|硬件实现)", cleaned["hardware_note"], re.I):
+        if focus.endswith("hardware") and re.search(r"(?:未|没有|不)(?:直接)?(?:涉及|提供|进行|包含).{0,5}(?:FPGA[/／]ASIC(?:硬件)?(?:加速器)?(?:设计|实现)|定制硬件(?:设计|实现)|硬件加速器设计)", cleaned["hardware_note"], re.I):
             raise ValueError("focus says hardware but hardware_note explicitly says no FPGA/ASIC implementation. Classify software attacks/theory as pqc_theory and software FHE as fhe_system; do not claim a hardware accelerator.")
         diagnostics = []
         cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]], diagnostics)
@@ -366,6 +366,8 @@ def _validate_batch(
         cleaned["experiment_status"] = "reported" if cleaned["experiments"] else "not_reported" if inputs[row["id"]].get("fulltext_status") == "available" else "unavailable"
         cleaned["evidence_rejected"] = rejected
         notes = row.get("figure_notes", [])
+        if not isinstance(notes, list) or any(not isinstance(n, dict) for n in notes):
+            raise ValueError("figure_notes must be an array of objects")
         expected_figures = {f["id"] for f in inputs[row["id"]].get("figures", []) if f.get("status") == "available"}
         note_map = {n.get("figure_id"): str(n.get("explanation", "")).strip() for n in notes if isinstance(n, dict)}
         if expected_figures - note_map.keys() or any(not note_map.get(key) for key in expected_figures):
@@ -373,7 +375,10 @@ def _validate_batch(
         cleaned["figure_notes"] = [{"figure_id": key, "explanation": note_map[key]} for key in expected_figures]
         sources = {e["url"]: e for e in inputs[row["id"]].get("code_evidence", [])}
         cleaned["artifacts"] = []
-        for artifact in row.get("artifacts", [])[:3]:
+        artifacts = row.get("artifacts", [])
+        if not isinstance(artifacts, list) or any(not isinstance(a, dict) for a in artifacts):
+            raise ValueError("artifacts must be an array of objects")
+        for artifact in artifacts[:3]:
             if artifact.get("url") not in sources:
                 raise ValueError("Artifact link was not found in the paper")
             evidence = sources[artifact["url"]]
@@ -383,7 +388,7 @@ def _validate_batch(
                     raise ValueError(f"Invalid artifact {field}")
             command = str(artifact.get("command", "")).strip()
             if command and command not in evidence.get("readme", ""):
-                cleaned_artifact.update({"command": "", "run_status": "unknown", "setup": "模型给出的命令无法在 README 中核对，需人工查看仓库说明。"})
+                cleaned_artifact.update({"command": "", "run_status": "unknown", "setup": "未核实可直接执行的启动命令。请按仓库 README 检查依赖、工具版本与手工步骤。"})
             cleaned_artifact.update({key: evidence.get(key) for key in ["checked_at", "accessible", "license", "readme_url", "found_on_page"]})
             cleaned_artifact["executed"] = False
             cleaned["artifacts"].append(cleaned_artifact)
@@ -409,7 +414,7 @@ def validate_experiments(rows: Any, paper: dict, diagnostics: list | None = None
             continue
         source = evidence.get(row.get("evidence_id"))
         quote = normalized_evidence(str(row.get("evidence_quote") or ""))
-        numbers = re.findall(r"\d+(?:[.,]\d+)*", str(row.get("value", "")) + " " + str(row.get("baseline", "")))
+        numbers = re.findall(r"\d+(?:[.,]\d+)*", str(row.get("value", "")))
         if (not source or not 15 <= len(quote) <= 500 or not numbers or
                 evidence_text(quote) not in evidence_text(source["text"]) or
                 any(not re.search(r"(?<![\d.])" + re.escape(number) + r"(?![\d.])", quote) for number in numbers)):
@@ -426,12 +431,19 @@ def validate_experiments(rows: Any, paper: dict, diagnostics: list | None = None
         valid.append({key: str(row.get(key) or "") for key in ["metric", "value", "baseline", "conditions", "evidence_quote"]})
         valid[-1]["page"] = int(source["page"])
         valid[-1]["evidence_quote"] = quote
+        baseline_numbers = re.findall(r"\d+(?:[.,]\d+)*", str(row.get("baseline", "")))
+        if any(not re.search(r"(?<![\d.])" + re.escape(number) + r"(?![\d.])", quote) for number in baseline_numbers):
+            # A table quote can prove the new measurement without also covering
+            # another row's baseline. Publish only the proven measurement; never
+            # preserve unsupported comparison numbers or discard valid evidence.
+            valid[-1]["baseline"] = ""
+            valid[-1]["comparison_note"] = "本条引文未覆盖对比基线，因此仅展示本文指标。"
     return valid, rejected
 
 
 def rank_all(
     papers: list[dict[str, Any]], config: dict[str, Any], mock: bool = False
-) -> tuple[list[dict[str, Any]], dict[str, str]]:
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     if not papers:
         return [], {"provider": "none", "model": "none"}
     session = make_session(config)
@@ -439,6 +451,7 @@ def rank_all(
     batch_size = int(config["ranking"]["batch_size"])
     retries = int(config["ranking"]["max_retries"])
     ranked: list[dict[str, Any]] = []
+    failed_ids = []
     used_model = "mock-rubric"
     for number, batch in enumerate(chunks(papers, batch_size), start=1):
         call_config = dict(config)
@@ -458,7 +471,7 @@ def rank_all(
                 if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
                     raise ValueError("papers must be an array of objects")
                 ids = [row.get("id") for row in rows]
-                if len(ids) != len(set(ids)) or set(ids) != {p["id"] for p in pending}:
+                if any(not isinstance(key, str) for key in ids) or len(ids) != len(set(ids)) or set(ids) != {p["id"] for p in pending}:
                     raise ValueError("Response contains duplicate, unknown, or missing paper IDs")
                 remaining, errors = [], []
                 for paper in pending:
@@ -476,13 +489,17 @@ def rank_all(
                 last_error = exc
                 call_config["_validation_feedback"] = safe_error(exc)
                 if attempt == retries:
-                    raise RuntimeError(f"Ranking batch {number} failed after {retries} attempts: {exc}") from exc
+                    failed_ids.extend(p["id"] for p in pending)
+                    LOGGER.error("Excluding %d unvalidated papers after %d attempts: %s", len(pending), retries, safe_error(exc))
+                    break
                 delay = min(2 ** (attempt - 1), 8)
                 LOGGER.warning("Batch %d attempt %d failed; retrying in %ds: %s", number, attempt, delay, exc)
                 time.sleep(delay)
         else:
             raise RuntimeError(f"Ranking batch {number} failed: {last_error}")
         for paper in batch:
+            if paper["id"] not in results:
+                continue # Do not assign stars or consume seen for failed reviews.
             combined = dict(paper)
             combined.update(results[paper["id"]])
             combined.pop("evidence", None)  # full text never enters public JSON
@@ -493,7 +510,9 @@ def rank_all(
                 combined["figure"] = combined["figures"][0]
             ranked.append(combined)
         LOGGER.info("Ranked batch %d (%d papers)", number, len(batch))
-    return ranked, {"provider": provider, "model": used_model}
+    if not ranked:
+        raise RuntimeError("No candidate passed LLM validation; preserving the previous issue")
+    return ranked, {"provider": provider, "model": used_model, "failed_count": len(failed_ids), "failed_ids": failed_ids}
 
 
 def _sort_key(paper: dict[str, Any]) -> tuple[Any, ...]:
@@ -572,7 +591,7 @@ def persist_issue(
     seen_path: Path,
     issue_date: str,
     generated_at: str,
-    ranking_meta: dict[str, str],
+    ranking_meta: dict[str, Any],
     update_seen: bool,
     source_meta: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -640,11 +659,16 @@ def main() -> int:
     for paper in candidates["papers"]:
         paper.setdefault("keys", paper_keys(paper))
         paper.setdefault("id", canonical_key(paper))
-    ranked, ranking_meta = rank_all(candidates["papers"], config, mock=args.mock)
+    prepared = [p for p in candidates["papers"] if p.get("reading_track") != "backfill" or
+                not config.get("backfill", {}).get("require_fulltext", True) or p.get("fulltext_status") == "available"]
+    ranked, ranking_meta = rank_all(prepared, config, mock=args.mock)
     current = now_utc()
     generated_at = iso_utc(current)
     issue_date = args.date or beijing_date(current)
     source_meta = {key: value for key, value in candidates.items() if key != "papers"}
+    source_meta["unavailable_backfill_excluded"] = len(candidates["papers"]) - len(prepared)
+    if ranking_meta.get("failed_count"):
+        source_meta.setdefault("source_warnings", {})["ranking"] = f"{ranking_meta['failed_count']} candidate(s) failed validation and were excluded without marking seen"
     issue = persist_issue(
         ranked,
         config,

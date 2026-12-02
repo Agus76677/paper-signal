@@ -180,7 +180,8 @@
       const runLabel = artifact.run_status === "documented_entry" ? "README 提供运行入口 · 尚未实跑" : artifact.run_status === "manual_setup" ? "需要手动配置 · 尚未实跑" : "一键运行能力尚未确认";
       item.append(element("p", "artifact-run", runLabel), element("p", "", artifact.setup));
       if (artifact.command) item.append(element("pre", "artifact-command", artifact.command));
-      item.append(element("p", "artifact-license", `许可证：${artifact.license || "未确认"} · 核查：${(artifact.checked_at || "").slice(0,10) || "待核查"}`));
+      const license = artifact.license && artifact.license !== "NOASSERTION" ? artifact.license : "未确认";
+      item.append(element("p", "artifact-license", `许可证：${license} · 核查：${(artifact.checked_at || "").slice(0,10) || "待核查"}`));
       section.append(item);
     });
     return section;
@@ -205,6 +206,7 @@
       head.append(element("span", "", row.metric), element("strong", "", row.value));
       item.append(head);
       if (row.baseline) item.append(element("p", "experiment-baseline", `对照：${row.baseline}`));
+      if (row.comparison_note) item.append(element("p", "evidence-limit", row.comparison_note));
       item.append(element("p", "experiment-conditions", `条件：${row.conditions || "原文片段未交代完整条件"}`));
       const evidence = element("details", "evidence-details");
       evidence.append(element("summary", "", row.page ? `核对证据 · PDF 第 ${row.page} 页` : "核对证据 · 原文摘要"));
@@ -533,7 +535,7 @@
       return;
     }
     issues.forEach((issue) => {
-      const option = element("option", "", `${issue.date} · ${issue.count}`);
+      const option = element("option", "", issue.date);
       option.value = issue.path;
       issueSelect.append(option);
     });

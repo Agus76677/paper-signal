@@ -169,13 +169,14 @@ class PipelineTests(unittest.TestCase):
 
     def test_backfill_is_two_year_top_venue_hardware_only(self) -> None:
         current = datetime(2026, 12, 2, tzinfo=timezone.utc)
-        paper = {"published_at":"2025-04-01T00:00:00Z", "venue":"TCHES", "hardware_focus":True}
+        paper = {"title":"An ML-KEM Hardware Accelerator", "published_at":"2025-04-01T00:00:00Z", "venue":"TCHES", "hardware_focus":True}
         self.assertTrue(backfill_eligible(paper, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "published_at":"2024-12-01T00:00:00Z"}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "venue":"Unknown Journal"}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "hardware_focus":False}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "title":"NTT-PEEL: Bit Shift Side-Channel in FALCON's Number Theoretic Transform"}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "title":"DPA-Style Attacks on HQC"}, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "title":"Optimized Software Implementation of Kyber on RV64"}, self.config, current))
         self.assertTrue(backfill_eligible({**paper, "title":"A Framework for designing High-Order Side-Channel Protected Hardware Implementations of ML-KEM"}, self.config, current))
         self.assertEqual(years_ago(datetime(2024,2,29,tzinfo=timezone.utc)).day,28)
 
@@ -196,6 +197,38 @@ class PipelineTests(unittest.TestCase):
             ranked, _ = rank_all(papers, self.config)
             self.assertEqual(len(ranked), 2)
             self.assertEqual([p["id"] for p in call.call_args_list[1].args[1]], ["one"])
+
+    def test_focus_contradiction_does_not_reject_honest_asic_limitations(self) -> None:
+        paper = {"id":"scope", "title":"scope", "mock_stars":0}
+        row = {**_mock_result(paper), "focus":"pqc_hardware", "hardware_note":"攻击评估运行于ARM，未直接涉及FPGA/ASIC硬件加速器设计。"}
+        with self.assertRaises(ValueError):
+            _validate_batch({"papers":[row]},[paper])
+        row["hardware_note"] = "实现了FPGA硬件架构，未提供ASIC流片实测，不能把综合估算视为芯片测量。"
+        self.assertEqual(_validate_batch({"papers":[row]},[paper])["scope"]["focus"],"pqc_hardware")
+
+    def test_malformed_new_json_fields_raise_validation_errors(self) -> None:
+        paper = {"id":"bad-arrays", "title":"test", "mock_stars":0}
+        for field, value in [("figure_notes", None), ("figure_notes", [None]), ("artifacts", None), ("artifacts", [None])]:
+            with self.assertRaises(ValueError):
+                _validate_batch({"papers":[{**_mock_result(paper), field:value}]},[paper])
+
+    def test_unverified_baseline_is_removed_without_losing_verified_measurement(self) -> None:
+        paper = {"evidence":[{"id":"p9-0", "page":9, "text":"This design uses 779 LUTs and 533 FFs."}]}
+        row = {"metric":"LUT", "value":"779", "baseline":"1549", "conditions":"FPGA", "evidence_id":"p9-0", "evidence_quote":"This design uses 779 LUTs and 533 FFs."}
+        valid, rejected = validate_experiments([row], paper)
+        self.assertEqual((valid[0]["value"], valid[0]["baseline"], rejected), ("779", "", 0))
+        self.assertIn("comparison_note", valid[0])
+
+    def test_failed_review_does_not_discard_valid_other_papers(self) -> None:
+        import copy
+        config = copy.deepcopy(self.config); config["ranking"]["max_retries"] = 1
+        papers = [{"id":"good", "title":"good", "mock_stars":0}, {"id":"bad", "title":"bad", "mock_stars":0}]
+        rows = [_mock_result(p) for p in papers]; rows[1]["hardware_note"] = ""
+        with patch("scripts.rank_papers._provider_from_environment", return_value="gemini"), \
+             patch("scripts.rank_papers._gemini_call", return_value=({"papers":rows}, "test")):
+            ranked, meta = rank_all(papers, config)
+            self.assertEqual([p["id"] for p in ranked], ["good"])
+            self.assertEqual(meta["failed_ids"], ["bad"])
 
     def test_falcon_ransomware_is_not_post_quantum(self) -> None:
         paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}

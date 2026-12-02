@@ -10,6 +10,7 @@ from pathlib import Path
 from scripts.common import iso_utc, parse_datetime, read_json, write_json_atomic
 
 LOGGER = logging.getLogger("paper-signal.backfill")
+HARDWARE_TITLE = re.compile(r"\bFPGA\b|\bASIC\b|\bhardware\b|\bRTL\b|\baccelerator\b|\barchitecture\b|OpenTitan", re.I)
 
 
 def years_ago(current: datetime, years: int = 2) -> datetime:
@@ -27,6 +28,7 @@ def backfill_eligible(paper: dict, config: dict, current: datetime) -> bool:
     architecture = re.search(r"\barchitecture\b|hardware implementation|hardware accelerator|FPGA accelerator|protected|resilient|countermeasure", title, re.I)
     return bool(date and years_ago(current, config.get("backfill", {}).get("years", 2)) <= date <= current
                 and paper.get("venue") in venues and paper.get("hardware_focus")
+                and HARDWARE_TITLE.search(title)
                 and not (attack and not architecture))
 
 
@@ -60,10 +62,9 @@ def get_backfill(session, config: dict, current: datetime, old_keys: set, fresh:
             warnings["Backfill"] = "Two-year search unavailable; using cached eligible works"
             session.source_warnings = warnings
         available = [p for p in cached if not set(paper_keys(p)) & occupied]
-    # Concrete hardware titles outrank papers which only mention a hardware
-    # platform in their software/attack baseline. The LLM confirms this later.
-    hardware_title = re.compile(r"FPGA|ASIC|\bhardware\b|\bRTL\b|\baccelerator\b|\barchitecture\b|OpenTitan", re.I)
-    available.sort(key=lambda p: (bool(hardware_title.search(p.get("title", ""))), bool(p.get("pdf_url")), p.get("venue_priority", 0), p.get("relevance_score", 0), p.get("published_at", "")), reverse=True)
+    # Titles already passed the explicit hardware gate. Prefer accessible
+    # full texts, then venue/relevance; the LLM confirms actual contributions.
+    available.sort(key=lambda p: (bool(p.get("pdf_url")), p.get("venue_priority", 0), p.get("relevance_score", 0), p.get("published_at", "")), reverse=True)
     maximum = int(options.get("max_candidates", 24))
     pqc = [p for p in available if p.get("topic") == "pqc"]
     fhe = [p for p in available if p.get("topic") == "fhe"]
