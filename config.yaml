@@ -9,6 +9,15 @@ windows:
   preprint_hours: 72
   venue_days: 14
 
+notifications:
+  enabled: false # 调试期间关闭；用户确认结束调试后再恢复。
+
+backfill:
+  enabled: true
+  years: 2
+  max_candidates: 24
+  min_stars: 1
+
 sources:
   iacr_rss: https://eprint.iacr.org/rss/rss.xml
   eprint_public_mirror: https://opencryptology.org
@@ -154,6 +163,7 @@ ranking:
 
 # PQC is the main research line. The cap is strict; never pad with old papers.
 selection:
+  max_theory_papers: 1
   require_pqc_title_or_hardware: true
   max_fhe_papers: 2
   max_fhe_fraction: 0.35

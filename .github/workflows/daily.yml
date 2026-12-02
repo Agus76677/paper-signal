@@ -14,7 +14,7 @@ on:
         description: '只构建并部署，不发送微信（用于手动测试）'
         required: false
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: write
@@ -42,6 +42,7 @@ env:
   WXPUSHER_APP_TOKEN: ${{ secrets.WXPUSHER_APP_TOKEN }}
   WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
   SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
+  NOTIFICATIONS_ENABLED: ${{ vars.NOTIFICATIONS_ENABLED }}
 
 jobs:
   daily:
@@ -123,5 +124,5 @@ jobs:
         uses: actions/deploy-pages@v4
 
       - name: Send WeChat briefing
-        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.skip_notify }}
+        if: ${{ vars.NOTIFICATIONS_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || !inputs.skip_notify) }}
         run: python scripts/notify_wechat.py

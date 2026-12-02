@@ -152,6 +152,10 @@ def main() -> int:
         print("-" * 48)
         print(body)
         return 0
+    enabled = os.getenv("NOTIFICATIONS_ENABLED", str(config.get("notifications", {}).get("enabled", False))).lower() == "true"
+    if not enabled:
+        print("Notifications disabled: debugging mode. No messages sent.")
+        return 0
     channels = configured_channels()
     if not channels:
         print("No notification secret configured; skipping WeChat notification.")
