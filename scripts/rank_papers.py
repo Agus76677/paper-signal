@@ -331,6 +331,9 @@ def _validate_batch(
         if not cleaned["hardware_note"]:
             raise ValueError("Missing hardware interpretation")
         cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]])
+        if rejected and not cleaned["experiments"] and stars > 0 and focus != "pqc_theory":
+            LOGGER.warning("Unverified experiment output for %s: %s", row["id"], json.dumps(row.get("experiments"), ensure_ascii=False)[:2200])
+            raise ValueError(f"{row['id']}: experimental quotes did not match evidence. Copy a SHORT CONTIGUOUS 15-180 character quote EXACTLY from one input evidence text, including its exact number formatting. Use its exact evidence_id. Value and baseline numbers MUST appear verbatim in that quote. Prefer one easily verified measurement over multiple rows. If no evidence exists, return an empty array.")
         cleaned["experiment_status"] = "reported" if cleaned["experiments"] else "not_reported" if inputs[row["id"]].get("fulltext_status") == "available" else "unavailable"
         cleaned["evidence_rejected"] = rejected
         output[row["id"]] = cleaned

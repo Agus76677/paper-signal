@@ -123,6 +123,10 @@ class PipelineTests(unittest.TestCase):
     def test_falcon_ransomware_is_not_post_quantum(self) -> None:
         paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}
         self.assertFalse(filter_and_score(paper, self.config))
+        background = {"title": "An AI Security Research Agenda", "abstract": "Lattice signatures in post-quantum cryptography motivate broad AI threat modeling.", "source": "arxiv", "categories": ["cs.CR"]}
+        self.assertFalse(filter_and_score(background, self.config))
+        consensus = {"title": "Signature-Free Consensus", "abstract": "A consensus protocol secure in post-quantum settings using no digital signatures.", "source": "arxiv", "categories": ["cs.CR"]}
+        self.assertFalse(filter_and_score(consensus, self.config))
 
     def test_zero_star_overlong_summary_does_not_block_issue(self) -> None:
         paper = {"id": "noise", "title": "噪音测试", "mock_stars": 0}

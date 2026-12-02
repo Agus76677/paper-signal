@@ -285,6 +285,7 @@ venues:
 - `aliases`：OpenAlex 实际 source 名称的匹配别名。短缩写使用完整单词边界，不会把 `DAC` 错配到普通单词内部。
 - `sources.openalex_queries`：OpenAlex 的三组高召回布尔检索式。
 - `selection.pqc_keywords / fhe_keywords / hardware_keywords`：主线分类与硬件偏好；仅有歧义词 Falcon 或泛背景提及不够，LLM 还会复核主要贡献。
+- `selection.require_pqc_title_or_hardware`：默认开启；无硬件内容的纯理论候选，标题本身也须命中 PQC 术语，减少仅在背景提到格密码的泛 AI 文章。可关闭以提高理论文章召回。
 - `selection.max_fhe_papers / max_fhe_fraction`：默认 `2 / 0.35`；`include_zero_stars` 默认 `false`。
 - `enrichment.max_evidence_chars`：每篇正文证据字符预算，默认 20000；`ranking.batch_size` 默认 3，平衡全文分析成本与 JSON 输出长度。
 

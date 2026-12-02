@@ -154,6 +154,7 @@ ranking:
 
 # PQC is the main research line. The cap is strict; never pad with old papers.
 selection:
+  require_pqc_title_or_hardware: true
   max_fhe_papers: 2
   max_fhe_fraction: 0.35
   include_zero_stars: false

@@ -454,10 +454,18 @@ def filter_and_score(paper: dict[str, Any], config: dict[str, Any]) -> bool:
     crypto_context = bool(re.search(r"cryptograph|cryptanal|digital signature|lattice.based signature|key.encapsulation|post.quantum|\bLWE\b|\bSIS\b|\bKEM\b|lattice.based|\bML.KEM\b|\bML.DSA\b", context, re.I))
     if paper.get("source") in {"iacr", "tches"} and pqc_hits:
         crypto_context = True
+    hardware_hits = _hits(context, focus.get("hardware_keywords", []))
+    specific_pqc = [hit for hit in pqc_hits if hit.casefold() not in {"post-quantum", "post quantum", "pqc"}]
+    # Merely calling signature-free consensus or a general AI essay
+    # 'post-quantum' does not make it a PQC algorithms/hardware contribution.
+    if pqc_hits and not specific_pqc and not hardware_hits:
+        pqc_hits = []
+    if pqc_hits and focus.get("require_pqc_title_or_hardware", True) and not hardware_hits and not _hits(title, focus.get("pqc_keywords", [])):
+        pqc_hits = []
     if focus and not (fhe_hits or (pqc_hits and crypto_context)):
         return False
     paper["topic"] = "pqc" if pqc_hits and crypto_context else "fhe" if fhe_hits else "other"
-    paper["hardware_focus"] = bool(_hits(context, focus.get("hardware_keywords", [])))
+    paper["hardware_focus"] = bool(hardware_hits)
     title_hits = _hits(title, config["keywords"]["domain"])
     venue_priority = int(paper.get("venue_priority") or venue.get("priority", 0))
     paper["matched_keywords"] = domain_hits
