@@ -45,6 +45,8 @@ def build_site(web_dir: Path, data_dir: Path, output_dir: Path) -> dict:
         )
 
     latest = read_json(data_dir / "latest.json", None)
+    if (data_dir / "assets").exists():
+        shutil.copytree(data_dir / "assets", output_dir / "assets", dirs_exist_ok=True)
     if not isinstance(latest, dict):
         raise ValueError(f"Invalid latest JSON: {data_dir / 'latest.json'}")
     write_json_atomic(output_dir / "data" / "latest.json", latest)

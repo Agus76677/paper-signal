@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Read public PDFs: real figure crops and page-grounded experiment evidence.
+
+PDFs and full-text excerpts stay in ignored work/. Only selected figure images
+and short, verified evidence quotes are published. No generated substitute art.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import logging
+import re
+import sys
+from difflib import SequenceMatcher
+from html.parser import HTMLParser
+from pathlib import Path
+
+import fitz
+import requests
+from PIL import Image, ImageChops
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.common import load_config, make_session, normalize_title, read_json, safe_error, write_json_atomic
+
+LOGGER = logging.getLogger("paper-signal.enrich")
+EXPERIMENT = re.compile(r"FPGA|ASIC|LUT|DSP|BRAM|MHz|GHz|latency|throughput|speedup|speed.up|performance|evaluation|experiment|benchmark|cycles|area|power|energy|Table\s+\d", re.I)
+CAPTION = re.compile(r"^(?:Fig(?:ure)?\.?\s*\d+[.:]|Table\s+[IVX\d]+[.:])", re.I)
+
+
+def save_excerpt(pix, destination: Path) -> tuple[int, int]:
+    image = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    difference = ImageChops.difference(image, Image.new("RGB", image.size, "white")).convert("L")
+    bbox = difference.point(lambda value: 255 if value > 18 else 0).getbbox()
+    if bbox:
+        image = image.crop((max(0, bbox[0] - 18), max(0, bbox[1] - 18), min(image.width, bbox[2] + 18), min(image.height, bbox[3] + 18)))
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    image.save(destination, "JPEG", quality=88, optimize=True)
+    return image.size
+
+
+class CitationPDFParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.metadata = {}
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag == "meta" and values.get("name") in {"citation_title", "citation_pdf_url"}:
+            self.metadata[values["name"]] = values.get("content", "")
+
+
+def download_pdf(session, url: str) -> bytes:
+    with session.get(url, timeout=(10, 35), stream=True) as response:
+        response.raise_for_status()
+        content = bytearray()
+        for chunk in response.iter_content(65536):
+            content.extend(chunk)
+            if len(content) > 35 * 1024 * 1024:
+                raise ValueError("PDF exceeds 35 MiB limit")
+    if not bytes(content).lstrip().startswith(b"%PDF"):
+        raise ValueError("Response is not a PDF")
+    return bytes(content)
+
+
+def public_mirror_pdf(session, paper: dict, config: dict) -> str:
+    """Discover a legitimate public copy; verify the paper id and title first."""
+    identifier = (paper.get("identifiers") or {}).get("eprint", "")
+    base = config.get("sources", {}).get("eprint_public_mirror", "").rstrip("/")
+    if not base or not re.fullmatch(r"\d{4}/\d+", identifier):
+        return ""
+    response = session.get(f"{base}/{identifier}", timeout=25)
+    response.raise_for_status()
+    parser = CitationPDFParser()
+    parser.feed(response.text)
+    meta = parser.metadata
+    similarity = SequenceMatcher(None, normalize_title(paper["title"]), normalize_title(meta.get("citation_title", ""))).ratio()
+    expected_url = f"{base}/{identifier}.pdf"
+    return expected_url if similarity >= .88 and meta.get("citation_pdf_url") == expected_url else ""
+
+
+def evidence_text(value: str) -> str:
+    return re.sub(r"\s+", " ", value.replace("\u00ad", "")).strip().casefold()
+
+
+def extract_evidence(doc, max_chars: int = 20000) -> list[dict]:
+    candidates = []
+    for number, page in enumerate(doc):
+        if number >= 60:
+            break
+        text = page.get_text("text", sort=True).replace("\u00ad", "")
+        for offset in range(0, len(text), 1400):
+            chunk = text[offset:offset + 1700]
+            score = len(EXPERIMENT.findall(chunk))
+            if score:
+                candidates.append((score, number + 1, offset, chunk))
+    chosen, used = [], 0
+    for score, page, offset, text in sorted(candidates, key=lambda x: (-x[0], x[1], x[2])):
+        if used + len(text) > max_chars:
+            continue
+        chosen.append({"id": f"p{page}-{offset}", "page": page, "text": text})
+        used += len(text)
+    return sorted(chosen, key=lambda x: (x["page"], int(x["id"].split("-")[1])))
+
+
+def extract_figure(doc, destination: Path) -> dict:
+    """Render the actual captioned figure band, including vector diagrams.
+
+    Crops are explicitly called excerpts; they may contain adjoining text. If a
+    PDF has no identifiable figure/table, do not dress up its title page as art.
+    """
+    choices = []
+    for number, page in enumerate(doc):
+        if number >= 40:
+            break
+        blocks = [b for b in page.get_text("blocks") if len(b) > 6 and b[6] == 0]
+        for block in blocks:
+            caption = re.sub(r"\s+", " ", block[4]).strip()
+            if not CAPTION.match(caption):
+                continue
+            rect = fitz.Rect(block[:4])
+            is_table = caption.lower().startswith("table")
+            # Two-column papers: stay in the caption's column; broad captions
+            # and single-column articles use the complete printable width.
+            if rect.width < page.rect.width * .48:
+                left = 28 if rect.x0 < page.rect.width / 2 else page.rect.width / 2
+                right = page.rect.width / 2 if rect.x0 < page.rect.width / 2 else page.rect.width - 28
+            else:
+                left, right = 28, page.rect.width - 28
+            if is_table:  # Table captions usually precede the table.
+                top, bottom = max(24, rect.y0 - 6), min(page.rect.height - 25, rect.y1 + 235)
+            else:
+                top, bottom = max(24, rect.y0 - 280), min(page.rect.height - 25, rect.y1 + 8)
+                # A previous prose paragraph ending above the figure gives a
+                # safer crop boundary than a fixed-height window.
+                prose = [b for b in blocks if b[3] < rect.y0 - 65 and b[3] > top and len(b[4]) > 180 and b[0] < right and b[2] > left]
+                if prose:
+                    top = max(b[3] for b in prose) + 5
+            clip = fitz.Rect(left, top, right, bottom)
+            if clip.height < 65:
+                continue
+            score = (0 if is_table else 100) + len(EXPERIMENT.findall(caption)) * 10 - number
+            choices.append((score, number, clip, caption, is_table))
+    if not choices:
+        if not len(doc):
+            return {"status": "no_figure", "reason": "原文没有可渲染页面"}
+        # Theory papers often contain no figures. Show the actual first page,
+        # explicitly labeled as a page excerpt, never as a fabricated diagram.
+        page = doc[0]
+        pix = page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
+        width, height = save_excerpt(pix, destination)
+        return {"status": "available", "path": f"assets/papers/{destination.name}", "page": 1,
+                "kind": "page_excerpt", "label": "原文首页 · 未识别到图表", "caption": "这是论文原始页面，不是实验图或生成配图。",
+                "width": width, "height": height}
+    _, number, clip, caption, is_table = max(choices, key=lambda x: x[0])
+    page = doc[number]
+    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip, alpha=False)
+    width, height = save_excerpt(pix, destination)
+    return {
+        "status": "available", "path": f"assets/papers/{destination.name}",
+        "page": number + 1, "kind": "table_excerpt" if is_table else "figure_excerpt",
+        "label": f"原文{'表格' if is_table else '图像'}节选 · PDF 第 {number + 1} 页",
+        "caption": caption[:500], "width": width, "height": height,
+    }
+
+
+def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
+    result = dict(paper)
+    result["evidence"] = [{"id": "abstract", "page": 0, "text": paper.get("abstract", "")}]
+    pdf_url = paper.get("pdf_url") or ""
+    result["fulltext_status"] = "unavailable"
+    if not pdf_url.startswith("https://"):
+        result["figure"] = {"status": "unavailable", "reason": "暂无可公开下载的 PDF"}
+        return result
+    digest = hashlib.sha256(pdf_url.encode()).hexdigest()[:24]
+    cached = cache / f"{digest}.pdf"
+    try:
+        if not cached.exists():
+            session = make_session(config)
+            try:
+                content = download_pdf(session, pdf_url)
+            except (requests.RequestException, ValueError):
+                alternative = public_mirror_pdf(session, paper, config)
+                if not alternative:
+                    raise
+                content = download_pdf(session, alternative)
+                pdf_url = alternative
+            cache.mkdir(parents=True, exist_ok=True)
+            cached.write_bytes(content)
+            write_json_atomic(cached.with_suffix(".json"), {"resolved_url": pdf_url})
+        pdf_url = read_json(cached.with_suffix(".json"), {}).get("resolved_url", pdf_url)
+        result["original_pdf_url"] = paper.get("pdf_url", "")
+        result["pdf_url"] = pdf_url
+        with fitz.open(str(cached)) as doc:
+            if doc.needs_pass:
+                raise ValueError("PDF requires a password")
+            result["evidence"].extend(extract_evidence(doc, config.get("enrichment", {}).get("max_evidence_chars", 20000)))
+            result["figure"] = extract_figure(doc, assets / f"{digest}.jpg")
+            result["figure"]["source_url"] = pdf_url
+            result["fulltext_status"] = "available"
+            result["pdf_pages"] = len(doc)
+            result["pdf_sha256"] = hashlib.sha256(cached.read_bytes()).hexdigest()
+    except (requests.RequestException, ValueError, RuntimeError, OSError) as exc:
+        LOGGER.warning("PDF unavailable for %s: %s", paper.get("id"), safe_error(exc))
+        result["figure"] = {"status": "unavailable", "reason": "原文 PDF 暂时无法下载，稍后可从原文入口查看"}
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", default="work/candidates.json")
+    parser.add_argument("--output", default="work/enriched.json")
+    parser.add_argument("--config", default="config.yaml")
+    parser.add_argument("--cache", default="work/pdf-cache")
+    parser.add_argument("--assets", default="work/paper-assets")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    payload = read_json(args.input, None)
+    config = load_config(args.config)
+    output = []
+    # Sequential requests avoid hammering arXiv/ePrint and PyMuPDF threading.
+    for paper in payload["papers"]:
+        enriched = enrich_one(paper, config, Path(args.cache), Path(args.assets))
+        output.append(enriched)
+        LOGGER.info("Enriched %s: PDF=%s figure=%s", paper["id"], enriched["fulltext_status"], enriched["figure"]["status"])
+    payload["papers"] = output
+    payload["enrichment_version"] = 2
+    write_json_atomic(args.output, payload)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

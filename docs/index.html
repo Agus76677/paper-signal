@@ -9,7 +9,7 @@
     <title>Paper Signal · 每日论文信号</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=2" />
   </head>
   <body>
     <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -29,6 +29,7 @@
           <span class="toggle-rail" aria-hidden="true"><span></span></span>
           <span class="toggle-label">强信号</span>
         </label>
+        <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" title="点击开启：一星轻敲、二星双音、三星金铃">音效 关</button>
         <button id="favorites-open" class="icon-button" type="button" aria-label="打开收藏抽屉">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v16L12 17l-5.5 3.5z" /></svg>
           <span id="favorites-count" class="favorite-count">0</span>
@@ -56,7 +57,14 @@
     </aside>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="figure-dialog" class="figure-dialog" aria-label="论文原图放大">
+      <div class="figure-dialog-bar"><span id="figure-dialog-label">原文图像</span><button id="figure-close" type="button">关闭</button></div>
+      <img id="figure-large" alt="论文原图放大" />
+      <p id="figure-caption"></p>
+      <a id="figure-source" target="_blank" rel="noopener noreferrer">在 PDF 中查看这一页</a>
+    </dialog>
     <noscript>此卡片流需要启用 JavaScript 才能读取日报 JSON。</noscript>
-    <script src="app.js" defer></script>
+    <script src="audio.js?v=2" defer></script>
+    <script src="app.js?v=2" defer></script>
   </body>
 </html>

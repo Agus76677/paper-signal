@@ -4,6 +4,8 @@
 
 在线入口：[每日论文卡片流](https://agus76677.github.io/paper-signal/) · [Actions 运行记录](https://github.com/Agus76677/paper-signal/actions)
 
+第二版：**真实论文图表、逐卡 ⭐ 评级、带页码的实验结果与可关闭的分级音效**。主线调整为 PQC；FHE 最多两篇且占比不超过 35%，零星噪音仅记入去重账本。理论论文与硬件实现分别标记。
+
 2026-12-02 上线适配：该账号对旧 `gemini-2.5-flash` / `gemini-2.0-flash` 调用返回 404，现使用已经实测返回 200 的 `gemini-3.5-flash-lite`（[官方价格与免费层](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite)）。旧模型仍保留为可配置兼容项。
 
 > 这里的“最多 10 篇”不是 KPI。周末只有 2 篇就只发 2 篇；没有新文就展示空期，绝不扩大时间窗用旧文补齐。
@@ -17,9 +19,11 @@
 ├─ data/
 │  ├─ seen_papers.json           # 永久去重账本
 │  ├─ latest.json                # 最新一期
+│  ├─ assets/papers/             # 最终入选论文的原图节选（带出处）
 │  └─ archive/YYYY-MM-DD.json    # 历史日报
 ├─ scripts/
 │  ├─ fetch_papers.py            # IACR/arXiv/TCHES/OpenAlex 抓取与初筛
+│  ├─ enrich_papers.py           # 公开 PDF → 原图节选 + 带页码的实验依据
 │  ├─ rank_papers.py             # Gemini / OpenAI-compatible 严格评级
 │  ├─ build_site.py              # web/ + data/ → docs/
 │  ├─ notify_wechat.py           # PushPlus/WxPusher/Server酱
@@ -33,7 +37,8 @@
 
 ```text
 真实学术源 → 严格时间窗 → 关键词双层过滤 → 标识符/标题去重
-          → LLM 0—3 星评级 → Top 10 → JSON 归档 → 静态卡片页 → 微信
+          → 原文图表与实验提取 → LLM 0—3 星评级 → PQC 配额 / Top 10
+          → JSON 与图片归档 → 静态卡片页 → 微信
 ```
 
 ## 五分钟部署
@@ -171,9 +176,11 @@ GitHub 官方说明 schedule 在负载高峰可能延迟，因此“08:00 前”
 
 手动测试时可勾选 `skip_notify`，真实抓取与页面部署照常执行，但不会发微信。
 
+需要用新规则升级**当天**已生成的日报时，另勾选 `refresh_today`。它只重新考虑当天已审读的记录，仍检查真实运行时刻的 72 小时 / 14 天窗口，仍排除更早已推送的论文。普通部署重试不勾选，直接复用已保存日报。
+
 ## 本地一键 dry-run
 
-这个命令完全离线：使用 12 篇合成样例、模拟 LLM 严格评级、截断 Top 10、构建页面并打印微信文案。它不会修改仓库内的 `data/seen_papers.json`，也不会调用任何通知接口。
+这个命令完全离线：使用 12 篇合成样例和明确标注的演示图、模拟评级、过滤噪音、最多保留 10 篇，构建页面并打印微信文案。它不会修改仓库内的 `data/seen_papers.json`，也不会调用任何通知接口。模拟图片与实验描述均不可当作真实论文结果。
 
 ```powershell
 python -m venv .venv
@@ -198,8 +205,9 @@ python scripts/dry_run.py --serve --port 8000
 $env:OPENALEX_MAILTO = 'you@example.com'
 $env:GEMINI_API_KEY = '你的Key'
 python scripts/fetch_papers.py --output work/live/candidates.json
+python scripts/enrich_papers.py --input work/live/candidates.json --output work/live/enriched.json
 python scripts/rank_papers.py `
-  --input work/live/candidates.json `
+  --input work/live/enriched.json `
   --data-dir work/live/data `
   --seen data/seen_papers.json `
   --no-update-seen
@@ -235,7 +243,16 @@ OpenAlex 429/5xx 会有限重试，单个检索组失败不会丢掉其他组的
 - 中文标题必填；
 - 任一批多次失败会中止整期，不会写半成品归档。
 
-排序键依次为：星级降序 → venue 优先级降序 → 本地相关性降序 → 日期/标题稳定排序。最终严格 `[:10]`。
+先排除非主线和 0 星噪音，再分 PQC/FHE 池；FHE 最多两篇且不超过最终篇数的 35%。同星优先硬件实现，再比较 venue、相关性、日期。最终最多 10 篇，展示仍按星级降序，所以合格的三星始终在前。只有 FHE 而没有足够 PQC 的一天允许空期，不为填满卡片破坏主次。
+
+### 原图与硬件实验如何保证可信
+
+- `enrich_papers.py` 下载公开 PDF（单篇上限 35 MiB），使用 PyMuPDF 渲染带图注的图表区域，因此向量图也能保留。不会用 AI 配图替代原图。自动裁切可能包含相邻文字；卡片标为“节选”，可放大并跳转 PDF 页码核对。
+- PDF 与全文摘录只在忽略的 `work/` 中暂存；公开目录只保存最终入选论文的图像、摘要解读和短证据引文，保留原文链接与 PDF 哈希。
+- 模型读取带页码的原文片段，优先提取器件/工艺、LUT/FF/DSP/BRAM、频率、延迟、吞吐、功耗和同条件基线。每个结果须带连续原文引句，程序校验引句确实出现在该页片段，且结果数字出现在引句里。未通过的结果丢弃，不以猜测补齐。
+- 页码、连续引句与数字校验能防止无来源数字；语义解释仍需阅读原文复核。CPU/GPU 结果、理论界和 FPGA/ASIC 实测必须区分。没有硬件实验时明确说明，不把“未报告”写成零开销或零资源。
+- 1—3 星解读目标为 90—160 字，另有痛点/创新、硬件价值与实验条件。零星仍是一句短评，默认不推送。正文可在卡片内滚动，星级和底部操作固定可见。
+- ePrint PDF 不可用时，尝试配置的 Open Cryptology 公开副本；先验证同一 ePrint ID 与标题，再跟随其 `citation_pdf_url`，标注实际图源。全文都不可用时显示明确提示；没有可辨识图表的理论论文展示真实首页并标明“未识别到图表”。这不改变首发日期或严格时间窗。
 
 ## 修改关键词与顶刊
 
@@ -267,6 +284,9 @@ venues:
 - `priority`：同星级时的 venue 排序权重，数值越大越靠前。
 - `aliases`：OpenAlex 实际 source 名称的匹配别名。短缩写使用完整单词边界，不会把 `DAC` 错配到普通单词内部。
 - `sources.openalex_queries`：OpenAlex 的三组高召回布尔检索式。
+- `selection.pqc_keywords / fhe_keywords / hardware_keywords`：主线分类与硬件偏好；仅有歧义词 Falcon 或泛背景提及不够，LLM 还会复核主要贡献。
+- `selection.max_fhe_papers / max_fhe_fraction`：默认 `2 / 0.35`；`include_zero_stars` 默认 `false`。
+- `enrichment.max_evidence_chars`：每篇正文证据字符预算，默认 20000；`ranking.batch_size` 默认 3，平衡全文分析成本与 JSON 输出长度。
 
 修改后先跑：
 
@@ -281,6 +301,10 @@ python scripts/dry_run.py
 - 0 星为浅灰纸面；1 星为暖白；2 星有暗朱红书脊；3 星是全站唯一炭黑/香槟金卡。
 - 每一期第一次真正滚到 3 星卡时只播放一次 0.8 秒金线扫光；状态保存在浏览器 `localStorage`。
 - 顶栏可切换归档、显示进度、仅看 2—3 星。
+- 每张卡顶部固定显示 `☆ 0 星`、`⭐ 1 星`、`⭐⭐ 2 星` 或 `⭐⭐⭐ GOLD`。
+- 图片点击放大；实验指标可展开原文引句并跳转出处页码。
+- 顶栏“音效”默认关闭，点击后才创建/恢复 Web Audio：一星单音轻敲、二星双音、三星三音金铃，零星静音。关闭立即停止声音，后台不播放。音效由代码原创合成，无插件、无远程音频、无音频版权依赖。
+- 按[浏览器自动播放规则](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)，每次新打开页面需主动点击启用。静音模式、微信宿主限制等仍可能让设备不出声。
 - 每张卡可打开 PDF/原文、复制标题、复制 BibTeX、本地收藏。
 - 收藏只保存在当前浏览器，不上传任何服务端。
 - 无新论文时显示空期，可从日期选择器翻往期。
@@ -308,3 +332,5 @@ GitHub Pages 在推送前已经完成部署；Cloudflare Git 集成则可能仍�
 ## 许可
 
 [MIT](LICENSE)
+
+应用源码为 MIT；新增依赖 [PyMuPDF](https://pymupdf.readthedocs.io/en/latest/about.html) 使用其自身的 AGPL / 商业双许可，部署或再分发时请遵守对应条款。论文图表和引文属于原作者，原文的许可不因本仓库 MIT 许可而改变。

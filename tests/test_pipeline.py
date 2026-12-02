@@ -12,6 +12,8 @@ from scripts.common import canonical_key, load_config, reconstruct_abstract
 from scripts.fetch_papers import CitationDateParser, _within, filter_and_score, merge_papers
 from scripts.notify_wechat import compose_message
 from scripts.rank_papers import _parse_json_text, _validate_batch, persist_issue, rank_all
+from scripts.rank_papers import select_papers, validate_experiments
+from scripts.enrich_papers import extract_evidence, extract_figure
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,17 +97,57 @@ class PipelineTests(unittest.TestCase):
                 meta,
                 update_seen=False,
             )
-            self.assertEqual(issue["count"], 10)
+            self.assertEqual(issue["count"], 7)  # five zero-star noise records are reviewed, not pushed
             self.assertEqual(issue["papers"][0]["stars"], 3)
             self.assertFalse(seen.exists())
             output = temp / "docs"
             result = build_site(ROOT / "web", data, output)
-            self.assertEqual(result["latest_count"], 10)
+            self.assertEqual(result["latest_count"], 7)
             self.assertTrue((output / "index.html").exists())
             self.assertTrue((output / "data" / "index.json").exists())
             title, body = compose_message(issue, "https://example.test/")
             self.assertIn("出金×1", title)
             self.assertIn("https://example.test/", body)
+
+    def test_selection_pqc_majority_and_hardware_tiebreak(self) -> None:
+        papers = [{"id": str(i), "title": str(i), "stars": 2, "focus": "pqc_theory"} for i in range(12)]
+        papers += [{"id": "hw", "title": "hw", "stars": 2, "focus": "pqc_hardware"}]
+        papers += [{"id": "f" + str(i), "title": "f", "stars": 3, "focus": "fhe_hardware"} for i in range(5)]
+        selected = select_papers(papers, self.config)
+        self.assertEqual(len(selected), 10)
+        self.assertEqual(sum(p["focus"].startswith("fhe_") for p in selected), 2)
+        self.assertEqual(selected[2]["id"], "hw")
+        self.assertEqual(select_papers([papers[-1]], self.config), [])
+        self.assertEqual(select_papers([{**papers[0], "focus": "other"}], self.config), [])
+
+    def test_falcon_ransomware_is_not_post_quantum(self) -> None:
+        paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}
+        self.assertFalse(filter_and_score(paper, self.config))
+
+    def test_experiment_requires_exact_quote_page_and_numbers(self) -> None:
+        paper = {"evidence": [{"id": "p3-0", "page": 3, "text": "Our FPGA reaches 200 MHz and uses 1024 LUTs with ML-KEM-768."}]}
+        row = {"metric": "频率", "value": "200 MHz", "baseline": "", "conditions": "FPGA", "evidence_id": "p3-0", "evidence_quote": "Our FPGA reaches 200 MHz and uses 1024 LUTs with ML-KEM-768."}
+        valid, rejected = validate_experiments([row], paper)
+        self.assertEqual(valid[0]["page"], 3)
+        self.assertEqual(rejected, 0)
+        for replacement in ({"value": "900 MHz"}, {"value": "24 LUTs"}, {"evidence_id": "p8-0"}, {"evidence_quote": "Our FPGA reaches 900 MHz with no cost."}):
+            self.assertEqual(validate_experiments([{**row, **replacement}], paper), ([], 1))
+
+    def test_real_pdf_rendering_and_evidence_extraction(self) -> None:
+        import fitz
+        with tempfile.TemporaryDirectory() as directory:
+            with fitz.open() as doc:
+                page = doc.new_page()
+                page.draw_rect(fitz.Rect(50, 120, 520, 260), color=(0, 0, 0))
+                page.insert_text((55, 150), "TEST FIXTURE ONLY - FPGA 200 MHz / 1024 LUTs")
+                page.insert_text((50, 290), "Figure 1: FPGA hardware architecture and performance.")
+                evidence = extract_evidence(doc)
+                self.assertTrue(any("200 MHz" in item["text"] for item in evidence))
+                target = Path(directory) / "figure.jpg"
+                figure = extract_figure(doc, target)
+                self.assertEqual(figure["status"], "available")
+                self.assertEqual(figure["page"], 1)
+                self.assertGreater(target.stat().st_size, 1000)
 
 
 if __name__ == "__main__":

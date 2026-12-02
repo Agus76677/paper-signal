@@ -5,6 +5,11 @@ on:
     - cron: '50 23 * * *'
   workflow_dispatch:
     inputs:
+      refresh_today:
+        description: '升级并重新编辑当日期数（仍严格遵守时间窗与跨日去重）'
+        required: false
+        type: boolean
+        default: false
       skip_notify:
         description: '只构建并部署，不发送微信（用于手动测试）'
         required: false
@@ -64,10 +69,27 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Fetch fresh candidates
-        run: python scripts/fetch_papers.py --output work/candidates.json
+        env:
+          REFRESH_TODAY: ${{ inputs.refresh_today }}
+        run: |
+          if [ "$REFRESH_TODAY" = 'true' ]; then
+            python scripts/fetch_papers.py --output work/candidates.json --refresh-today
+          else
+            python scripts/fetch_papers.py --output work/candidates.json
+          fi
+
+      - name: Extract paper figures and experimental evidence
+        run: python scripts/enrich_papers.py
 
       - name: Rank and select Top 10
-        run: python scripts/rank_papers.py --input work/candidates.json
+        env:
+          REFRESH_TODAY: ${{ inputs.refresh_today }}
+        run: |
+          if [ "$REFRESH_TODAY" = 'true' ]; then
+            python scripts/rank_papers.py --input work/enriched.json --refresh-existing
+          else
+            python scripts/rank_papers.py --input work/enriched.json
+          fi
 
       - name: Build static card feed
         run: python scripts/build_site.py

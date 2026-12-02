@@ -11,6 +11,8 @@
     observer: null,
     goldObserver: null,
     toastTimer: null,
+    activeId: null,
+    activeStars: 0,
   };
 
   const feed = document.querySelector("#feed");
@@ -25,6 +27,8 @@
   const favoritesList = document.querySelector("#favorites-list");
   const favoritesCount = document.querySelector("#favorites-count");
   const toast = document.querySelector("#toast");
+  const soundToggle = document.querySelector("#sound-toggle");
+  const figureDialog = document.querySelector("#figure-dialog");
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -43,7 +47,8 @@
   }
 
   function saveFavorites() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.favorites));
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.favorites)); }
+    catch (_) { showToast("浏览器未允许持久保存，收藏仅本次有效"); }
     renderFavorites();
   }
 
@@ -75,7 +80,79 @@
   }
 
   function starName(stars) {
-    return ["○", "★", "★★", "★★★ GOLD"][Number(stars) || 0];
+    return ["☆ 0 星", "⭐ 1 星", "⭐⭐ 2 星", "⭐⭐⭐ GOLD"][Number(stars) || 0];
+  }
+
+  const focusNames = { pqc_hardware: "PQC · 硬件", pqc_theory: "PQC · 理论与算法", fhe_hardware: "FHE · 硬件", fhe_system: "FHE · 系统与算法" };
+
+  function openFigure(paper) {
+    const figure = paper.figure;
+    document.querySelector("#figure-large").src = figure.path;
+    document.querySelector("#figure-dialog-label").textContent = figure.label;
+    document.querySelector("#figure-caption").textContent = figure.caption || "";
+    document.querySelector("#figure-source").href = `${figure.source_url || paper.pdf_url}#page=${figure.page}`;
+    figureDialog.showModal();
+  }
+
+  function createFigure(paper, index) {
+    const figure = paper.figure || {};
+    const wrapper = element("figure", "paper-figure");
+    if (figure.status !== "available") {
+      wrapper.classList.add("figure-unavailable");
+      wrapper.append(element("span", "figure-label", "原文图表"));
+      wrapper.append(element("p", "", figure.reason || "本期为旧版摘要归档，尚未提取图表"));
+      return wrapper;
+    }
+    const button = element("button", "figure-open");
+    button.type = "button";
+    button.setAttribute("aria-label", "放大论文原图");
+    const img = element("img", "");
+    img.src = figure.path;
+    img.alt = figure.caption || figure.label;
+    img.width = figure.width;
+    img.height = figure.height;
+    img.loading = index === 0 ? "eager" : "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      button.replaceChildren(element("p", "", "图像暂未加载，可从 PDF 查看原图"));
+      button.disabled = true;
+    });
+    button.append(img, element("span", "figure-zoom", "展开原图 ↗"));
+    button.addEventListener("click", () => openFigure(paper));
+    wrapper.append(button);
+    wrapper.append(element("figcaption", "", `${figure.label} · 图源：作者原文`));
+    return wrapper;
+  }
+
+  function createExperiments(paper) {
+    const section = element("section", "experiment-panel");
+    section.append(element("p", "section-kicker", "RESULTS / 实验与证据"));
+    const rows = paper.experiments || [];
+    if (!rows.length) {
+      section.append(element("p", "evidence-empty", paper.experiment_status === "not_reported"
+        ? "已读取原文，本次未提取到可逐字核验的实验数值。理论结论不等于 FPGA / ASIC 实测。"
+        : "全文暂不可用，摘要也未提供可核验的实验数值。请从 PDF 查看实验部分。"));
+    }
+    rows.forEach((row) => {
+      const item = element("div", "experiment-row");
+      const head = element("div", "experiment-head");
+      head.append(element("span", "", row.metric), element("strong", "", row.value));
+      item.append(head);
+      if (row.baseline) item.append(element("p", "experiment-baseline", `对照：${row.baseline}`));
+      item.append(element("p", "experiment-conditions", `条件：${row.conditions || "原文片段未交代完整条件"}`));
+      const evidence = element("details", "evidence-details");
+      evidence.append(element("summary", "", row.page ? `核对证据 · PDF 第 ${row.page} 页` : "核对证据 · 原文摘要"));
+      evidence.append(element("blockquote", "", row.evidence_quote));
+      const link = element("a", "", "打开原文核对 ↗");
+      link.href = row.page ? `${paper.pdf_url}#page=${row.page}` : paper.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      evidence.append(link);
+      item.append(evidence);
+      section.append(item);
+    });
+    if (paper.metrics) section.append(element("p", "evidence-limit", paper.metrics));
+    return section;
   }
 
   function createSignalCell(label, value) {
@@ -96,8 +173,17 @@
     const slide = element("section", "paper-slide");
     slide.dataset.paperId = paperId(paper);
     const stars = Number(paper.stars) || 0;
+    slide.dataset.stars = stars;
     const card = element("article", `paper-card star-${stars}`);
     const scrolling = element("div", "card-scroll");
+    scrolling.tabIndex = 0;
+    scrolling.setAttribute("aria-label", "卡片正文，向下滚动阅读完整解读");
+
+    const rating = element("div", "rating-bar");
+    const badge = element("span", "star-badge", starName(stars));
+    badge.setAttribute("aria-label", `${stars} 星评级`);
+    rating.append(badge, element("span", "focus-label", focusNames[paper.focus] || "研究速读"));
+    card.append(rating);
 
     const meta = element("div", "card-meta");
     meta.append(element("span", "card-number", String(index + 1).padStart(2, "0")));
@@ -105,9 +191,9 @@
     meta.append(element("span", "card-date", paper.published_date || "DATE PENDING"));
     scrolling.append(meta);
 
-    if (stars === 3) card.append(element("span", "gold-stamp", "★★★ GOLD"));
-    scrolling.append(element("h1", "paper-title", paper.title || "Untitled paper"));
     scrolling.append(element("h2", "paper-title-zh", paper.title_zh || "中文标题待整理"));
+    scrolling.append(element("h1", "paper-title", paper.title || "Untitled paper"));
+    scrolling.append(createFigure(paper, index));
     if (paper.authors && paper.authors.length) {
       const shown = paper.authors.slice(0, 5).join(" · ");
       scrolling.append(element("p", "byline", shown + (paper.authors.length > 5 ? " · et al." : "")));
@@ -117,6 +203,7 @@
     (paper.tags || []).slice(0, 3).forEach((tag) => tags.append(element("span", "tag", tag)));
     scrolling.append(tags);
 
+    scrolling.append(element("p", "section-kicker", "THE PAPER / 论文解读"));
     if (paper.summary) scrolling.append(element("p", "summary", paper.summary));
 
     if (stars === 1 && paper.highlight) {
@@ -130,8 +217,15 @@
       const grid = element("div", "signal-grid");
       grid.append(createSignalCell("痛点", paper.pain_point));
       grid.append(createSignalCell("创新", paper.innovation));
-      grid.append(createSignalCell("指标", paper.metrics));
       scrolling.append(grid);
+    }
+
+    scrolling.append(createExperiments(paper));
+    if (paper.hardware_note) {
+      const hardware = element("section", "hardware-note");
+      hardware.append(element("p", "section-kicker", "FOR HARDWARE / 对硬件研究的价值"));
+      hardware.append(element("p", "", paper.hardware_note));
+      scrolling.append(hardware);
     }
 
     if (stars === 3) {
@@ -140,6 +234,7 @@
       reason.append(document.createTextNode(paper.gold_reason || "达到出金标准，建议优先精读原文。"));
       scrolling.append(reason);
     }
+    scrolling.append(element("p", "reading-end", "本篇读完 · 继续上滑切换下一篇"));
     card.append(scrolling);
 
     const actions = element("footer", "card-actions");
@@ -167,6 +262,7 @@
           date: paper.published_date,
           stars,
           url: paper.pdf_url || paper.url,
+          figure: paper.figure,
         };
         favoriteButton.textContent = "已收藏";
         favoriteButton.classList.add("is-saved");
@@ -228,6 +324,12 @@
         if (index < 0) return;
         progressText.textContent = `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
         progressBar.style.width = `${((index + 1) / slides.length) * 100}%`;
+        const id = visible.target.dataset.paperId;
+        if (id !== state.activeId) {
+          state.activeId = id;
+          state.activeStars = Number(visible.target.dataset.stars);
+          window.PaperAudio?.play(state.activeStars);
+        }
       },
       { root: feed, threshold: [0.55, 0.75] }
     );
@@ -252,6 +354,9 @@
   }
 
   function renderIssue() {
+    if (state.observer) state.observer.disconnect();
+    if (state.goldObserver) state.goldObserver.disconnect();
+    state.activeId = null;
     const source = state.issue && Array.isArray(state.issue.papers) ? state.issue.papers : [];
     state.papers = state.signalOnly ? source.filter((paper) => Number(paper.stars) >= 2) : source;
     feed.replaceChildren();
@@ -281,6 +386,13 @@
       const item = element("article", "favorite-item");
       item.append(element("p", "favorite-item-meta", `${starName(paper.stars)} · ${paper.venue || "PAPER"} · ${paper.date || ""}`));
       item.append(element("h3", "", paper.title));
+      if (paper.figure && paper.figure.status === "available") {
+        const thumb = element("img", "favorite-figure");
+        thumb.src = paper.figure.path;
+        thumb.alt = "已收藏论文的原图";
+        thumb.loading = "lazy";
+        item.append(thumb);
+      }
       if (paper.title_zh) item.append(element("p", "", paper.title_zh));
       const actions = element("div", "favorite-item-actions");
       const link = element("a", "", "阅读");
@@ -358,6 +470,17 @@
   }
 
   issueSelect.addEventListener("change", () => loadIssue(issueSelect.value).catch((error) => showToast(error.message)));
+  soundToggle.addEventListener("click", async () => {
+    try {
+      const enabled = await window.PaperAudio.toggle();
+      soundToggle.textContent = enabled ? "音效 开" : "音效 关";
+      soundToggle.setAttribute("aria-pressed", String(enabled));
+      if (enabled) window.PaperAudio.play(state.activeStars || 1);
+      showToast(enabled ? "一星轻敲 · 二星双音 · 三星金铃" : "已关闭音效");
+    } catch (error) { showToast(error.message); }
+  });
+  document.querySelector("#figure-close").addEventListener("click", () => figureDialog.close());
+  figureDialog.addEventListener("click", (event) => { if (event.target === figureDialog) figureDialog.close(); });
   signalOnly.addEventListener("change", () => {
     state.signalOnly = signalOnly.checked;
     renderIssue();

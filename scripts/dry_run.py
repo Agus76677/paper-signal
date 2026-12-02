@@ -44,6 +44,23 @@ def main() -> int:
     for paper in fixture["papers"]:
         paper["published_date"] = issue_date
         paper["published_at"] = f"{issue_date}T00:00:00Z"
+    # Clearly labeled synthetic diagram, solely for offline image/modal QA.
+    import fitz
+    from scripts.enrich_papers import extract_figure
+    with fitz.open() as doc:
+        page = doc.new_page(width=600, height=420)
+        page.insert_text((40, 60), "MOCK PREVIEW / NOT A REAL PAPER FIGURE", fontsize=16)
+        for x, label in [(45, "BANK 0..7"), (225, "NTT CORE"), (405, "OUTPUT")]:
+            page.draw_rect(fitz.Rect(x, 110, x + 140, 230), color=(.3, .3, .3), fill=(.96, .95, .91))
+            page.insert_text((x + 20, 175), label, fontsize=13)
+        page.draw_line((185, 170), (225, 170), color=(.7, .2, .15), width=2)
+        page.draw_line((365, 170), (405, 170), color=(.7, .2, .15), width=2)
+        page.insert_text((40, 270), "Figure 1: MOCK FPGA dataflow for layout testing only.", fontsize=12)
+        fig = extract_figure(doc, data_dir / "assets" / "papers" / "mock-figure.jpg")
+        fig.update({"label": "离线演示图 · 非真实论文", "source_url": "https://example.org/mock.pdf"})
+    for paper in fixture["papers"]:
+        paper["figure"] = fig
+        paper["fulltext_status"] = "available"
     candidates = preview_root / "candidates.json"
     write_json_atomic(candidates, fixture)
 

@@ -11,6 +11,7 @@ windows:
 
 sources:
   iacr_rss: https://eprint.iacr.org/rss/rss.xml
+  eprint_public_mirror: https://opencryptology.org
   arxiv_api: https://export.arxiv.org/api/query
   arxiv_categories: [cs.CR, cs.AR, cs.DC]
   arxiv_max_results: 120
@@ -146,10 +147,22 @@ venues:
   - {name: FPL, priority: 88, aliases: [Field-Programmable Logic and Applications, FPL]}
 
 ranking:
-  batch_size: 16
+  batch_size: 3
   max_retries: 3
   gemini_models: [gemini-3.5-flash-lite, gemini-2.5-flash, gemini-2.0-flash]
   openai_model: deepseek-flash
+
+# PQC is the main research line. The cap is strict; never pad with old papers.
+selection:
+  max_fhe_papers: 2
+  max_fhe_fraction: 0.35
+  include_zero_stars: false
+  pqc_keywords: [post-quantum, post quantum, PQC, lattice, ML-KEM, Kyber, ML-DSA, Dilithium, Falcon, FrodoKEM, plain-LWE, unstructured lattice, HQC, Classic McEliece, SLH-DSA, SPHINCS+, NGCC, SCloud+, NTRU, HAWK, MAYO, SQIsign, isogeny, code-based cryptography, LWE, LWR, SIS]
+  fhe_keywords: [homomorphic encryption, FHE, CKKS, BFV, BGV, TFHE, encrypted LLM, private inference]
+  hardware_keywords: [FPGA, ASIC, hardware, accelerator, NTT, number theoretic transform, permutation network, conflict-free, RISC-V, systolic, HBM, LUT, BRAM, DSP, chip, silicon, side-channel, masking, fault injection, shuffling, crypto-agility]
+
+enrichment:
+  max_evidence_chars: 20000
 
 site:
   default_url: ""

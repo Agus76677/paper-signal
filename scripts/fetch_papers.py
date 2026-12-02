@@ -445,6 +445,19 @@ def filter_and_score(paper: dict[str, Any], config: dict[str, Any]) -> bool:
     wide_openalex = paper.get("source") == "openalex" and not venue.get("security_focused", False)
     if (wide_arxiv or wide_openalex) and not anchor_hits:
         return False
+    focus = config.get("selection", {})
+    # Ambiguous names such as Falcon/MAYO/lattice need cryptographic context,
+    # even when arXiv happens to classify the record as cs.CR.
+    context = " ".join([title, paper.get("abstract", "")])
+    pqc_hits = _hits(context, focus.get("pqc_keywords", []))
+    fhe_hits = _hits(context, focus.get("fhe_keywords", []))
+    crypto_context = bool(re.search(r"cryptograph|cryptanal|digital signature|lattice.based signature|key.encapsulation|post.quantum|\bLWE\b|\bSIS\b|\bKEM\b|lattice.based|\bML.KEM\b|\bML.DSA\b", context, re.I))
+    if paper.get("source") in {"iacr", "tches"} and pqc_hits:
+        crypto_context = True
+    if focus and not (fhe_hits or (pqc_hits and crypto_context)):
+        return False
+    paper["topic"] = "pqc" if pqc_hits and crypto_context else "fhe" if fhe_hits else "other"
+    paper["hardware_focus"] = bool(_hits(context, focus.get("hardware_keywords", [])))
     title_hits = _hits(title, config["keywords"]["domain"])
     venue_priority = int(paper.get("venue_priority") or venue.get("priority", 0))
     paper["matched_keywords"] = domain_hits
@@ -496,7 +509,7 @@ def merge_papers(papers: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [group["paper"] for group in groups]
 
 
-def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path) -> dict[str, Any]:
+def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refresh_date: str = "") -> dict[str, Any]:
     session = make_session(config)
     source_functions = [
         ("IACR ePrint", fetch_iacr),
@@ -522,6 +535,10 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path) -> dic
     merged = merge_papers(all_papers)
     relevant = [paper for paper in merged if filter_and_score(paper, config)]
     seen_payload = read_json(seen_path, {"papers": {}}) or {"papers": {}}
+    if refresh_date:
+        # Explicit same-day editorial refresh only. Earlier issues stay deduped.
+        seen_payload = {"papers": {key: value for key, value in seen_payload["papers"].items()
+                                   if value.get("reviewed_date") != refresh_date}}
     old_keys = seen_key_set(seen_payload)
     fresh = [paper for paper in relevant if not (set(paper["keys"]) & old_keys)]
     fresh.sort(key=lambda paper: (paper.get("published_at", ""), paper.get("relevance_score", 0)), reverse=True)
@@ -546,6 +563,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seen", default="data/seen_papers.json")
     parser.add_argument("--output", default="work/candidates.json")
     parser.add_argument("--now", help="Override current time with an ISO-8601 timestamp")
+    parser.add_argument("--refresh-today", action="store_true", help="Reconsider today's records, preserving the strict age window and all earlier deduplication")
     parser.add_argument("--verbose", action="store_true")
     return parser.parse_args()
 
@@ -560,7 +578,8 @@ def main() -> int:
     current = parse_datetime(args.now) if args.now else now_utc()
     if current is None:
         raise SystemExit("--now must be a valid ISO-8601 timestamp")
-    payload = run_fetch(config, current, Path(args.seen))
+    from scripts.common import beijing_date
+    payload = run_fetch(config, current, Path(args.seen), beijing_date(current) if args.refresh_today else "")
     write_json_atomic(args.output, payload)
     LOGGER.info(
         "Candidate pool: %d fresh papers (%d relevant, %d already seen)",
