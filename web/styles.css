@@ -967,6 +967,8 @@ noscript {
 .summary { border: 0; padding-top: 0; font-size: .95rem; line-height: 1.85; }
 .signal-grid { grid-template-columns: repeat(2, 1fr); }
 .experiment-panel { margin-top: 1.35rem; padding: 0 0 .5rem; border-top: 1px solid var(--hairline); }
+.result-scope { color: var(--muted); font-size: .75rem; margin: .4rem 0 .8rem; line-height: 1.6; }
+.star-3 .result-scope { color: #c4bdaf; }
 .experiment-row { padding: .85rem 0; border-bottom: 1px solid var(--hairline); }
 .experiment-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-size: .84rem; }
 .experiment-head strong { font-family: var(--mono); font-size: 1.15rem; text-align: right; font-weight: 500; }

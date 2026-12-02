@@ -127,6 +127,10 @@
   function createExperiments(paper) {
     const section = element("section", "experiment-panel");
     section.append(element("p", "section-kicker", "RESULTS / 实验与证据"));
+    const scope = paper.focus === "pqc_theory" ? "理论与算法结果 · 非硬件实测"
+      : paper.focus === "fhe_system" ? "软件 / 系统结果 · 非 FPGA / ASIC 实测"
+      : "实现结果 · 器件、参数与测试条件见下方";
+    section.append(element("p", "result-scope", scope));
     const rows = paper.experiments || [];
     if (!rows.length) {
       section.append(element("p", "evidence-empty", paper.experiment_status === "not_reported"
@@ -223,7 +227,7 @@
     scrolling.append(createExperiments(paper));
     if (paper.hardware_note) {
       const hardware = element("section", "hardware-note");
-      hardware.append(element("p", "section-kicker", "FOR HARDWARE / 对硬件研究的价值"));
+      hardware.append(element("p", "section-kicker", "FOR HARDWARE / 硬件研究启发 · 模型解读"));
       hardware.append(element("p", "", paper.hardware_note));
       scrolling.append(hardware);
     }
