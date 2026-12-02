@@ -79,6 +79,20 @@ def public_mirror_pdf(session, paper: dict, config: dict) -> str:
     return expected_url if similarity >= .88 and meta.get("citation_pdf_url") == expected_url else ""
 
 
+def landing_pdf(session, paper: dict) -> str:
+    url = paper.get("url", "")
+    if not url.startswith("https://"):
+        return ""
+    response = session.get(url, timeout=(10, 25))
+    response.raise_for_status()
+    parser = CitationPDFParser()
+    parser.feed(response.text)
+    meta = parser.metadata
+    similarity = SequenceMatcher(None, normalize_title(paper["title"]), normalize_title(meta.get("citation_title", ""))).ratio()
+    link = meta.get("citation_pdf_url", "")
+    return link if similarity >= .88 and link.startswith("https://") else ""
+
+
 def evidence_text(value: str) -> str:
     return re.sub(r"\s+", " ", value.replace("\u00ad", "")).strip().casefold()
 
@@ -193,6 +207,12 @@ def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
     result["evidence"] = [{"id": "abstract", "page": 0, "text": paper.get("abstract", "")}]
     pdf_url = paper.get("pdf_url") or ""
     result["fulltext_status"] = "unavailable"
+    session = make_session(config)
+    if not pdf_url.startswith("https://"):
+        try:
+            pdf_url = landing_pdf(session, paper)
+        except (requests.RequestException, ValueError):
+            pdf_url = ""
     if not pdf_url.startswith("https://"):
         result["figure"] = {"status": "unavailable", "reason": "暂无可公开下载的 PDF"}
         return result
@@ -200,12 +220,11 @@ def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
     cached = cache / f"{digest}.pdf"
     try:
         if not cached.exists():
-            session = make_session(config)
             try:
                 content = download_pdf(session, pdf_url)
             except (requests.RequestException, ValueError):
-                alternative = public_mirror_pdf(session, paper, config)
-                if not alternative:
+                alternative = public_mirror_pdf(session, paper, config) or landing_pdf(session, paper)
+                if not alternative or alternative == pdf_url:
                     raise
                 content = download_pdf(session, alternative)
                 pdf_url = alternative

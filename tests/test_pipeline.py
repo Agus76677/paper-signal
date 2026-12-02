@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from scripts.build_site import build_site
 from scripts.common import canonical_key, load_config, reconstruct_abstract
@@ -13,7 +13,7 @@ from scripts.fetch_papers import CitationDateParser, _within, filter_and_score, 
 from scripts.notify_wechat import compose_message
 from scripts.rank_papers import _parse_json_text, _validate_batch, persist_issue, rank_all
 from scripts.rank_papers import _mock_result, select_papers, validate_experiments
-from scripts.enrich_papers import extract_evidence, extract_figure
+from scripts.enrich_papers import extract_evidence, extract_figure, landing_pdf
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,6 +169,13 @@ class PipelineTests(unittest.TestCase):
                 figure = extract_figure(doc, Path(directory) / "table.jpg")
                 self.assertGreater(figure["width"], 800)
                 self.assertLess(figure["height"], 500)
+
+    def test_landing_pdf_requires_matching_title(self) -> None:
+        session = Mock()
+        session.get.return_value.text = '<meta name="citation_title" content="NTT on FPGA"><meta name="citation_pdf_url" content="https://publisher.test/paper.pdf">'
+        paper = {"title": "NTT on FPGA", "url": "https://publisher.test/article"}
+        self.assertEqual(landing_pdf(session, paper), "https://publisher.test/paper.pdf")
+        self.assertEqual(landing_pdf(session, {**paper, "title": "A different paper"}), "")
 
 
 if __name__ == "__main__":
