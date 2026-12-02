@@ -125,7 +125,7 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(filter_and_score(paper, self.config))
 
     def test_zero_star_overlong_summary_does_not_block_issue(self) -> None:
-        paper = {"id": "noise", "mock_stars": 0}
+        paper = {"id": "noise", "title": "噪音测试", "mock_stars": 0}
         row = _mock_result(paper)
         row["summary"] = "仅是背景相关的噪音。" + "本工作不属于研究主线。" * 20
         validated = _validate_batch({"papers": [row]}, [paper])
