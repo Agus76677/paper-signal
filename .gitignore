@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Editors / operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Reproducible local outputs
+work/
+outputs/
+
+# Runtime scratch files
+data/.candidates-*.json
+data/.ranked-*.json
+
