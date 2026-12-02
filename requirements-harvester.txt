@@ -1,0 +1,3 @@
+# Isolated manual recovery tool; never added to the daily Actions environment.
+auto-paper-download[browser] @ git+https://github.com/jxtse/auto-paper-harvester@4bcb9b505157a6342847631795056c8d7067a432
+-r requirements.txt

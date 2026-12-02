@@ -21,6 +21,8 @@ import requests
 if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.private_library import require_private_output
+
 from scripts.common import (  # noqa: E402
     beijing_date,
     canonical_key,
@@ -661,6 +663,9 @@ def main() -> int:
     candidates = read_json(args.input, None)
     if not isinstance(candidates, dict) or not isinstance(candidates.get("papers"), list):
         raise SystemExit(f"Invalid candidate file: {args.input}")
+    require_private_output(candidates, Path(args.data_dir), Path(args.input))
+    if not args.no_update_seen:
+        require_private_output(candidates, Path(args.seen), Path(args.input))
     for paper in candidates["papers"]:
         paper.setdefault("keys", paper_keys(paper))
         paper.setdefault("id", canonical_key(paper))

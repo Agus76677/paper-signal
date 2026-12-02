@@ -12,11 +12,17 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from scripts.common import read_json, write_json_atomic  # noqa: E402
+from scripts.private_library import require_private_output
 
 
 def build_site(web_dir: Path, data_dir: Path, output_dir: Path) -> dict:
     if not (web_dir / "index.html").exists():
         raise FileNotFoundError(f"Missing web entrypoint: {web_dir / 'index.html'}")
+    # Validate all privacy markers before copying even the first static asset.
+    for source in [data_dir / "latest.json", *sorted((data_dir / "archive").glob("????-??-??.json"))]:
+        payload = read_json(source, {})
+        if isinstance(payload, dict):
+            require_private_output(payload, output_dir, source)
     output_dir.mkdir(parents=True, exist_ok=True)
     for source in web_dir.rglob("*"):
         if not source.is_file():
