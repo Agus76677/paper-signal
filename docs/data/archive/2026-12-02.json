@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
   "date": "2026-12-02",
-  "generated_at": "2026-12-02T14:50:37.447758Z",
-  "count": 0,
+  "generated_at": "2026-12-02T14:53:30.583333Z",
+  "count": 3,
   "distribution": {
     "0": 0,
-    "1": 0,
-    "2": 0,
+    "1": 1,
+    "2": 2,
     "3": 0
   },
   "ranking": {
@@ -15,25 +15,26 @@
   },
   "source_meta": {
     "schema_version": 1,
-    "fetched_at": "2026-12-02T14:50:17.874671Z",
+    "fetched_at": "2026-12-02T14:52:59.294873Z",
     "source_counts": {
-      "IACR ePrint": 0,
+      "IACR ePrint": 8,
       "arXiv": 120,
       "TCHES": 0,
       "OpenAlex": 0
     },
     "source_errors": {},
     "source_warnings": {},
-    "raw_count": 120,
-    "deduplicated_count": 120,
-    "relevant_count": 2,
+    "raw_count": 128,
+    "cached_count": 4,
+    "deduplicated_count": 128,
+    "relevant_count": 5,
     "seen_filtered_count": 0,
-    "count": 2,
+    "count": 5,
     "enrichment_version": 2
   },
   "selection": {
-    "pqc": 0,
-    "fhe": 0,
+    "pqc": 2,
+    "fhe": 1,
     "hardware": 0,
     "policy": {
       "require_pqc_title_or_hardware": true,
@@ -104,5 +105,234 @@
       ]
     }
   },
-  "papers": []
+  "papers": [
+    {
+      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
+      "authors": [
+        "Radhika Garg"
+      ],
+      "abstract": "ML-DSA and FALCON (FN-DSA), the two lattice signature schemes selected for NIST standardization, are proven secure assuming an exact signer, i.e., one whose signatures follow exactly the distribution the proof analyzes. FALCON is not exact, nor are the ML-DSA variants that use a hyperball or a discrete Gaussian nonce, and the gap is not finite precision alone: the algorithm the FALCON specification prescribes already approximates the one the proof analyzes, even under exact arithmetic. No prior analysis composes approximation at every stage into the security argument. We compose every approximation in a signer into a single R\\'enyi divergence claim, and to this end propose R\\'enyi analysis tools and a one-dimensional Gaussian oracle that are of independent interest. For FALCON-512 at $Q_s = 2^{64}$ signing queries, $\\mathsf{ffSampling}$ needs $93$ fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and $4.19$ bits of total security loss; at $53$ fractional bits the worst-case center error is $2^{-4.9}$, against the $2^{-42.5}$ the analysis requires. We further show that FALCON's specified one-dimensional Gaussian uses an acceptance bit that admits no relative error bound, and propose a fix. We also use the same composition framework and tools to obtain parameters for the hybrid sampler and for Dilithium-G, each at less than one bit of approximation loss.",
+      "published_at": "2026-11-29T16:35:37Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3113",
+      "pdf_url": "https://opencryptology.org/2026/3113.pdf",
+      "identifiers": {
+        "eprint": "2026/3113"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
+      "topic": "pqc",
+      "hardware_focus": false,
+      "matched_keywords": [
+        "lattice",
+        "ML-DSA",
+        "Dilithium",
+        "Falcon"
+      ],
+      "relevance_score": 71,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3113",
+        "title:221d404b3170fd6e01a9e8f0"
+      ],
+      "id": "eprint:2026/3113",
+      "fulltext_status": "available",
+      "original_pdf_url": "https://eprint.iacr.org/2026/3113.pdf",
+      "figure": {
+        "status": "available",
+        "path": "assets/papers/126db9090c4e11c22b16c3cd.jpg",
+        "page": 3,
+        "kind": "figure_excerpt",
+        "label": "原文图像节选 · PDF 第 3 页",
+        "caption": "Fig. 1: Overall composition. The unforgeability theorem for both families (GPV [15] and Lyubashevsky [20]) needs a divergence between the implemented signer and an ideal object; prior analyses [13,9] bound the R´enyi divergence for the ideal signer, and we bound the approximation factor and compose the two at a single R´enyi order.",
+        "width": 728,
+        "height": 263,
+        "source_url": "https://opencryptology.org/2026/3113.pdf"
+      },
+      "pdf_pages": 46,
+      "pdf_sha256": "e8f32a05b08c8ffe4b577c3ddef3ff5e1a1fa12e3a77f321b9242221ce7e4480",
+      "stars": 2,
+      "title_zh": "理论与实践的鸿沟：格基数字签名的精细化Rényi散度审计",
+      "tags": [
+        "pqc",
+        "lattice_signatures",
+        "renyi_divergence"
+      ],
+      "summary": "该论文针对NIST标准化的ML-DSA和FALCON等格签名方案中“证明依赖理想采样器而实现采用近似算法”的根本差距进行了全面的Rényi散度审计。文章将签名生成过程中的每一处数值和浮点近似组合为单一的Rényi散度界，并提出了新的一维高斯预言机和分析工具。研究发现FALCON-512在支持大量查询时需要高达93个小数位的 twiddle 因子来维持安全边界，并指出了其规范中的一维高斯算法缺陷及修复方案。",
+      "highlight": "首次将格签名实现中各阶段的所有近似误差全面组成统一的Rényi散度界，证明了部分实际参数配置下标准建议存在安全界裕度不足的风险。",
+      "pain_point": "NIST标准化的格签名证明假设理想精确采样，而实际硬件与软件实现均使用有限精度浮点和近似算法，这种理论与实现的差距长期缺乏严格的组合安全边界证明。",
+      "innovation": "提出通过Rényi散度将签名器中多级近似误差进行系统性组合的分析框架，并设计了适用于混合采样器和Dilithium-G的高精度一维离散高斯量化预言机。",
+      "metrics": "对于FALCON-512在Q_s = 2^64次查询下，ffSampling的twiddle因子的存储需要93个分数比特以将近似损失控制在1比特以内，总安全损失为4.19比特。",
+      "gold_reason": "对主流PQC签名标准底层实现与安全性证明之间的数论/概率鸿沟进行了严格且极具深度的一致性审计，修正了多项关键理论边界。",
+      "focus": "pqc_theory",
+      "hardware_note": "纯理论与密码学分析工作，不涉及具体硬件实测。但其揭示的定点数精度需求（如高达93个小数位的 twiddle 因子）对ASIC/FPGA中复数乘法器和FFT流水线的字长设计有直接指导意义。",
+      "experiments": [
+        {
+          "metric": "FALCON-512采样器损失",
+          "value": "4.19 bits",
+          "baseline": "",
+          "conditions": "Qs = 2^64 查询，n = 512，ffSampling采样器",
+          "evidence_quote": "For FALCON-512 at Q_s = 2^64 signing queries, \\mathsf{ffSampling} needs 93 fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and 4.19 bits of total security loss; at 53 fractional bits the worst-case center error is 2^-4.9, against the 2^-42.5 the analysis requires.",
+          "page": 0
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0
+    },
+    {
+      "title": "HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters",
+      "authors": [
+        "Rostin Shokri",
+        "Charles Gouert",
+        "Nektarios Georgios Tsoutsos"
+      ],
+      "abstract": "HElix is a framework for private genomic queries with homomorphic encryption, in which a client compares its DNA sample with a remote repository while neither party reveals its data. For sequence similarity, the client sends a 1-bit MinHash signature under additively homomorphic encryption, and each similarity score is one polynomial product with a database signature. For k-mer membership, HElix evaluates polynomial-aligned blocked Bloom filters with TFHE. Longer 1-bit signatures are proven more accurate than wider fingerprints at equal encrypted size. Both protocols protect their responses against semi-honest parties. On 400 held-out iDASH 2021 genomes, HElix matches the 100% classification accuracy of SIG-DB, with up to $1{,}400\\times$ faster server evaluation and $4{,}091\\times$ smaller uploads on the same hardware at matched similarity error. Compared with the batched CKKS protocol of Akavia et al., which reports 1.08 s of server time per batch of $2{,}048$ genomes, HElix answers one query in 3.06 ms and uploads 8.6 to 27.3 times less data per genome. For membership with $2^{24}$ and $2^{28}$ stored items, HElix uploads about 510 times less data than Cong et al.'s released unbalanced private set intersection code and answers 1.5 to 1.6 times faster.",
+      "published_at": "2026-11-29T18:27:31Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3114",
+      "pdf_url": "https://opencryptology.org/2026/3114.pdf",
+      "identifiers": {
+        "eprint": "2026/3114"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Shokri20260c2a3d,\n  title = {HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters},\n  author = {Rostin Shokri and Charles Gouert and Nektarios Georgios Tsoutsos},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3114}\n}",
+      "topic": "fhe",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "homomorphic encryption",
+        "CKKS",
+        "TFHE"
+      ],
+      "relevance_score": 55,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3114",
+        "title:0c2a3d58d113a22edccbe4c5"
+      ],
+      "id": "eprint:2026/3114",
+      "fulltext_status": "available",
+      "original_pdf_url": "https://eprint.iacr.org/2026/3114.pdf",
+      "figure": {
+        "status": "available",
+        "path": "assets/papers/437d27df72663d28fe333b4a.jpg",
+        "page": 2,
+        "kind": "figure_excerpt",
+        "label": "原文图像节选 · PDF 第 2 页",
+        "caption": "Fig. 1. The two HElix query types. A similarity query compares the MinHash signature of the whole sequence with the database signatures using additive HE. A membership query tests one k-mer against a Bloom filter using TFHE. Only the client decrypts the answers. Similarity sizes are for L = 2,048 and R = 4, excluding the reusable public key; membership sizes are for the 512-block, two-hash iDASH filter of Section 6.7.",
+        "width": 972,
+        "height": 507,
+        "source_url": "https://opencryptology.org/2026/3114.pdf"
+      },
+      "pdf_pages": 31,
+      "pdf_sha256": "132dfa1c4ea66b14ce642b78ad975fd36b5de8ea504c02e767ab1a360d63d2f2",
+      "stars": 2,
+      "title_zh": "HElix：基于MinHash和布隆过滤器的低开销同态基因组搜索",
+      "tags": [
+        "fhe",
+        "genomic_search",
+        "minhash"
+      ],
+      "summary": "HElix是一个基于同态加密的私有基因组查询框架，支持使用加态同态加密的1位MinHash签名进行序列相似性比对，以及使用TFHE评估多项式对齐的受控布隆过滤器进行k-mer成员关系检查。该方案在保持与现有SIG-DB系统100%分类准确率的同时，实现了高达1,400倍的服务器端加速和更小的通信开销。其主要限制是依赖特定的协议假设且对客户端预计算密钥有一定要求。",
+      "highlight": "通过将1位MinHash与加法同态加密结合以及优化TFHE布隆过滤器，在iBASE基因组数据集上实现了极低的服务器查询延迟与显著减小的通信上传量。",
+      "pain_point": "传统同态基因组搜索面临高昂的密文乘法开销、巨大的通信带宽以及复杂的密文非线性选择逻辑，导致实用性受限。",
+      "innovation": "提出1位MinHash签名的加法同态相似性比对方案，并结合均值补偿模切换技术构建了单次引导即可完成的受控TFHE布隆过滤器成员关系查询机制。",
+      "metrics": "在AMD Ryzen Threadripper 7970X平台上，单次MinHash查询服务端耗时3.06 ms，上传量24.6 KB，下载量65.5 KB；成员关系查询在特定参数下耗时约0.19 s至0.33 s。",
+      "gold_reason": "在同态基因组比对这一具有挑战性的应用场景中，通过精妙的算法组合将计算和通信开销拉低到了实用化水平，显著优于先前SOTA基线。",
+      "focus": "fhe_system",
+      "hardware_note": "协议涉及大量多项式乘积、TFHE半电路引导(half-circuit bootstrap)和CMUX操作，其数据流高度契合支持NTT加速与可配置布尔/算术电路的FPGA硬件流水线，内存带宽是主要瓶颈。",
+      "experiments": [
+        {
+          "metric": "服务器评估延迟",
+          "value": "3.06 ms",
+          "baseline": "SIG-DB (8,192 bits) 508 ms",
+          "conditions": "1线程，AMD Ryzen Threadripper 7970X，400个测试基因组，MinHash协议",
+          "evidence_quote": "HElix (2,048) 100% 0.00891 24.6 KB 65.6 KB 131 KB 0.368 3.06 12.59 43.61 177.52 SIG-DB (8,192) 100% 0.07506 6.29 MB 3.09 KB 384 B 6,776 508 1,978 8,007 31,816",
+          "page": 21
+        },
+        {
+          "metric": "查询上传数据量",
+          "value": "24.6 KB",
+          "baseline": "SIG-DB (8,192 bits) 6.29 MB",
+          "conditions": "4个类代表，MinHash协议",
+          "evidence_quote": "HElix (2,048) 100% 0.00891 24.6 KB 65.6 KB 131 KB 0.368 3.06 12.59 43.61 177.52 SIG-DB (8,192) 100% 0.07506 6.29 MB 3.09 KB 384 B 6,776 508 1,978 8,007 31,816",
+          "page": 21
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0
+    },
+    {
+      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
+      "authors": [
+        "Attia Ahmed"
+      ],
+      "abstract": "Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992) replace the last basis vector of the Lagarias–Odlyzko lattice by $(\\frac12,\\dots,\\frac12,Ns)$. The resulting lattice $L'(a,N,s)$ contains the planted vector $(e-\\frac12\\mathbf{1},0)$, of squared norm $n/4$ for every $e\\in\\{0,1\\}^n$, and their Theorem 3.1 shows that a lattice oracle \"almost always\" solves subset sum of density below $1/c_0'=0.9408\\ldots$, where $c_0'=\\inf_{s>0}\\bigl(\\log_2\\theta(s)+s/(4\\ln 2)\\bigr)=1.0628\\ldots$ and $\\theta(s)=\\sum_{k\\in\\mathbb{Z}}e^{-sk^2}$. We prove the converse for their lattice, in the \"almost no\" form: for every density $d>1/c_0'$ and every $\\eta>0$, for all large $n$, all but at most $\\eta B^n$ of the weight vectors $a\\in[1,B]^n$, $B=\\lfloor 2^{n/d}\\rfloor$, have the property that no $0/1$ vector $e$, of any weight, and no scaling constant $N\\in\\frac12\\mathbb{Z}$ make $(e-\\frac12\\mathbf{1},0)$ a shortest nonzero vector of $L'(a,N,\\sum_i e_ia_i)$, even when ties are counted as shortest; via the shift-family theorem below, the same holds for every real $N$. The exceptional set of weights does not depend on $e$ or $N$. We also prove a version for the family of lattices spanned by $(u_i,Na_i)$ and $(u,Nt)$ with an arbitrary shift $u\\in\\mathbb{R}^n$ and $N\\in\\mathbb{R}$, which contains both the Lagarias–Odlyzko and the improved lattice: above density $1/c(\\omega)$, with $c(\\omega)=\\inf_{s>0}(\\log_2\\theta(s)+s\\omega/\\ln 2)$, for almost all weights, every planted vector $(e-u,0)$ with $\\|e-u\\|^2\\ge(\\omega-\\delta)n$ has exponentially many strictly shorter nonzero vectors. The proof is the second-moment count of short integer relations of the companion paper on the Lagarias–Odlyzko lattice (Cryptology ePrint Archive 2026/3090), run at radius $\\omega n$ instead of $n/2$. The main theorem, the shift-family theorem and a corollary for all shifts at once are formalized in Lean 4 with Mathlib, the formal proofs depend only on the standard axioms of Lean, and the shift-family theorem is registered in the Palomar registry. The formal proofs are at https://github.com/Attia-Ahmed/cjloss (commit b6f1afc), and the registry entry is https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000042. We claim no consequence for the complexity of subset sum.",
+      "published_at": "2026-11-29T20:25:09Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3117",
+      "pdf_url": "https://opencryptology.org/2026/3117.pdf",
+      "identifiers": {
+        "eprint": "2026/3117"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Ahmed20263c3d9d,\n  title = {The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem},\n  author = {Attia Ahmed},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3117}\n}",
+      "topic": "pqc",
+      "hardware_focus": false,
+      "matched_keywords": [
+        "lattice"
+      ],
+      "relevance_score": 38,
+      "venue_priority": 0,
+      "keys": [
+        "eprint:2026/3117",
+        "title:3c3d9d7402ecfeb0aae3a466"
+      ],
+      "id": "eprint:2026/3117",
+      "fulltext_status": "available",
+      "original_pdf_url": "https://eprint.iacr.org/2026/3117.pdf",
+      "figure": {
+        "status": "available",
+        "path": "assets/papers/0f5084d97a315d8272b2a532.jpg",
+        "page": 13,
+        "kind": "table_excerpt",
+        "label": "原文表格节选 · PDF 第 13 页",
+        "caption": "Table 1: Results of the paper and their formal counterparts.",
+        "width": 884,
+        "height": 452,
+        "source_url": "https://opencryptology.org/2026/3117.pdf"
+      },
+      "pdf_pages": 16,
+      "pdf_sha256": "145132427a6fb4273e68979668ea116963995f84b73450caf04e6077ffe29ff9",
+      "stars": 1,
+      "title_zh": "改进低密度格植入向量在临界密度之上的非最短性：CJLOSS定理逆命题的Lean 4形式化",
+      "tags": [
+        "Lattice Cryptography",
+        "Formal Verification",
+        "Subset Sum"
+      ],
+      "summary": "本文利用Lean 4证明了Coster-Joux-LaMacchia-Odlyzko-Schnorr-Stern (CJLOSS) 格在临界密度之上植入向量几乎从不作为最短向量出现的逆命题。研究给出了高密度下基于第二矩方法的严格几何性质分析，并通过Lean 4与Mathlib完成了全形式化验证，注册于Palomar登记处。该工作纯属格密码理论与形式化数学证明。",
+      "highlight": "完成了CJLOSS格植入向量在临界密度之上的非最短性定理的全机助形式化验证。",
+      "pain_point": "传统密码学中的格归约与子集和问题分析依赖复杂的渐近概率论证，历史上缺乏机器可检验的严密形式化保证。",
+      "innovation": "将第二矩局部极限定理与格几何分析在Lean 4中进行了深度形式化，建立了严密的无sorry机器证明。",
+      "metrics": "无具体硬件性能指标；形式化项目包含多个Lean源文件并已通过核心内核与Comparator验证。",
+      "gold_reason": "纯理论与形式化证明工作，推进了格密码基础理论的机器可信度，但对硬件系统实现无直接度量贡献。",
+      "focus": "pqc_theory",
+      "hardware_note": "纯密码学理论与形式化数学证明，不涉及硬件实现、数据流或算子优化，结果无法直接转化为硬件设计收益。",
+      "experiments": [],
+      "experiment_status": "not_reported",
+      "evidence_rejected": 0
+    }
+  ]
 }

@@ -1,27 +1,26 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T14:52:39.888032Z",
-  "seed_provenance": "previous verified issue at commit 281c86a; original timestamps revalidated",
+  "updated_at": "2026-12-02T14:52:59.294873Z",
   "papers": [
     {
-      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
+      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
       "authors": [
-        "Radhika Garg"
+        "Attia Ahmed"
       ],
-      "abstract": "ML-DSA and FALCON (FN-DSA), the two lattice signature schemes selected for NIST standardization, are proven secure assuming an exact signer, i.e., one whose signatures follow exactly the distribution the proof analyzes. FALCON is not exact, nor are the ML-DSA variants that use a hyperball or a discrete Gaussian nonce, and the gap is not finite precision alone: the algorithm the FALCON specification prescribes already approximates the one the proof analyzes, even under exact arithmetic. No prior analysis composes approximation at every stage into the security argument. We compose every approximation in a signer into a single R\\'enyi divergence claim, and to this end propose R\\'enyi analysis tools and a one-dimensional Gaussian oracle that are of independent interest. For FALCON-512 at $Q_s = 2^{64}$ signing queries, $\\mathsf{ffSampling}$ needs $93$ fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and $4.19$ bits of total security loss; at $53$ fractional bits the worst-case center error is $2^{-4.9}$, against the $2^{-42.5}$ the analysis requires. We further show that FALCON's specified one-dimensional Gaussian uses an acceptance bit that admits no relative error bound, and propose a fix. We also use the same composition framework and tools to obtain parameters for the hybrid sampler and for Dilithium-G, each at less than one bit of approximation loss.",
-      "published_at": "2026-11-29T16:35:37Z",
+      "abstract": "Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992) replace the last basis vector of the Lagarias–Odlyzko lattice by $(\\frac12,\\dots,\\frac12,Ns)$. The resulting lattice $L'(a,N,s)$ contains the planted vector $(e-\\frac12\\mathbf{1},0)$, of squared norm $n/4$ for every $e\\in\\{0,1\\}^n$, and their Theorem 3.1 shows that a lattice oracle \"almost always\" solves subset sum of density below $1/c_0'=0.9408\\ldots$, where $c_0'=\\inf_{s>0}\\bigl(\\log_2\\theta(s)+s/(4\\ln 2)\\bigr)=1.0628\\ldots$ and $\\theta(s)=\\sum_{k\\in\\mathbb{Z}}e^{-sk^2}$. We prove the converse for their lattice, in the \"almost no\" form: for every density $d>1/c_0'$ and every $\\eta>0$, for all large $n$, all but at most $\\eta B^n$ of the weight vectors $a\\in[1,B]^n$, $B=\\lfloor 2^{n/d}\\rfloor$, have the property that no $0/1$ vector $e$, of any weight, and no scaling constant $N\\in\\frac12\\mathbb{Z}$ make $(e-\\frac12\\mathbf{1},0)$ a shortest nonzero vector of $L'(a,N,\\sum_i e_ia_i)$, even when ties are counted as shortest; via the shift-family theorem below, the same holds for every real $N$. The exceptional set of weights does not depend on $e$ or $N$. We also prove a version for the family of lattices spanned by $(u_i,Na_i)$ and $(u,Nt)$ with an arbitrary shift $u\\in\\mathbb{R}^n$ and $N\\in\\mathbb{R}$, which contains both the Lagarias–Odlyzko and the improved lattice: above density $1/c(\\omega)$, with $c(\\omega)=\\inf_{s>0}(\\log_2\\theta(s)+s\\omega/\\ln 2)$, for almost all weights, every planted vector $(e-u,0)$ with $\\|e-u\\|^2\\ge(\\omega-\\delta)n$ has exponentially many strictly shorter nonzero vectors. The proof is the second-moment count of short integer relations of the companion paper on the Lagarias–Odlyzko lattice (Cryptology ePrint Archive 2026/3090), run at radius $\\omega n$ instead of $n/2$. The main theorem, the shift-family theorem and a corollary for all shifts at once are formalized in Lean 4 with Mathlib, the formal proofs depend only on the standard axioms of Lean, and the shift-family theorem is registered in the Palomar registry. The formal proofs are at https://github.com/Attia-Ahmed/cjloss (commit b6f1afc), and the registry entry is https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000042. We claim no consequence for the complexity of subset sum.",
+      "published_at": "2026-11-29T20:25:09Z",
       "published_date": "2026-11-29",
       "source": "iacr",
       "venue": "IACR ePrint",
-      "url": "https://eprint.iacr.org/2026/3113",
-      "pdf_url": "https://opencryptology.org/2026/3113.pdf",
+      "url": "https://eprint.iacr.org/2026/3117",
+      "pdf_url": "https://eprint.iacr.org/2026/3117.pdf",
       "identifiers": {
-        "eprint": "2026/3113"
+        "eprint": "2026/3117"
       },
       "categories": [
         "cryptography"
       ],
-      "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
+      "bibtex": "@misc{Ahmed20263c3d9d,\n  title = {The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem},\n  author = {Attia Ahmed},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3117}\n}",
       "venue_priority": 0
     },
     {
@@ -37,7 +36,7 @@
       "source": "iacr",
       "venue": "IACR ePrint",
       "url": "https://eprint.iacr.org/2026/3114",
-      "pdf_url": "https://opencryptology.org/2026/3114.pdf",
+      "pdf_url": "https://eprint.iacr.org/2026/3114.pdf",
       "identifiers": {
         "eprint": "2026/3114"
       },
@@ -45,6 +44,27 @@
         "cryptography"
       ],
       "bibtex": "@misc{Shokri20260c2a3d,\n  title = {HElix: Low-Overhead Homomorphic Genome Search with MinHash and Bloom Filters},\n  author = {Rostin Shokri and Charles Gouert and Nektarios Georgios Tsoutsos},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3114}\n}",
+      "venue_priority": 0
+    },
+    {
+      "title": "It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures",
+      "authors": [
+        "Radhika Garg"
+      ],
+      "abstract": "ML-DSA and FALCON (FN-DSA), the two lattice signature schemes selected for NIST standardization, are proven secure assuming an exact signer, i.e., one whose signatures follow exactly the distribution the proof analyzes. FALCON is not exact, nor are the ML-DSA variants that use a hyperball or a discrete Gaussian nonce, and the gap is not finite precision alone: the algorithm the FALCON specification prescribes already approximates the one the proof analyzes, even under exact arithmetic. No prior analysis composes approximation at every stage into the security argument. We compose every approximation in a signer into a single R\\'enyi divergence claim, and to this end propose R\\'enyi analysis tools and a one-dimensional Gaussian oracle that are of independent interest. For FALCON-512 at $Q_s = 2^{64}$ signing queries, $\\mathsf{ffSampling}$ needs $93$ fractional bits on the stored twiddle factors to hold the approximation loss under one bit, and $4.19$ bits of total security loss; at $53$ fractional bits the worst-case center error is $2^{-4.9}$, against the $2^{-42.5}$ the analysis requires. We further show that FALCON's specified one-dimensional Gaussian uses an acceptance bit that admits no relative error bound, and propose a fix. We also use the same composition framework and tools to obtain parameters for the hybrid sampler and for Dilithium-G, each at less than one bit of approximation loss.",
+      "published_at": "2026-11-29T16:35:37Z",
+      "published_date": "2026-11-29",
+      "source": "iacr",
+      "venue": "IACR ePrint",
+      "url": "https://eprint.iacr.org/2026/3113",
+      "pdf_url": "https://eprint.iacr.org/2026/3113.pdf",
+      "identifiers": {
+        "eprint": "2026/3113"
+      },
+      "categories": [
+        "cryptography"
+      ],
+      "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
       "venue_priority": 0
     },
     {
@@ -62,8 +82,7 @@
       "url": "https://arxiv.org/abs/2612.00710",
       "pdf_url": "https://arxiv.org/pdf/2612.00710v1",
       "identifiers": {
-        "arxiv": "2612.00710",
-        "doi": ""
+        "arxiv": "2612.00710"
       },
       "categories": [
         "cs.CR"
@@ -72,24 +91,26 @@
       "venue_priority": 0
     },
     {
-      "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
+      "title": "BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning",
       "authors": [
-        "Attia Ahmed"
+        "Amine Barrak"
       ],
-      "abstract": "Coster, Joux, LaMacchia, Odlyzko, Schnorr and Stern (1992) replace the last basis vector of the Lagarias–Odlyzko lattice by $(\\frac12,\\dots,\\frac12,Ns)$. The resulting lattice $L'(a,N,s)$ contains the planted vector $(e-\\frac12\\mathbf{1},0)$, of squared norm $n/4$ for every $e\\in\\{0,1\\}^n$, and their Theorem 3.1 shows that a lattice oracle \"almost always\" solves subset sum of density below $1/c_0'=0.9408\\ldots$, where $c_0'=\\inf_{s>0}\\bigl(\\log_2\\theta(s)+s/(4\\ln 2)\\bigr)=1.0628\\ldots$ and $\\theta(s)=\\sum_{k\\in\\mathbb{Z}}e^{-sk^2}$. We prove the converse for their lattice, in the \"almost no\" form: for every density $d>1/c_0'$ and every $\\eta>0$, for all large $n$, all but at most $\\eta B^n$ of the weight vectors $a\\in[1,B]^n$, $B=\\lfloor 2^{n/d}\\rfloor$, have the property that no $0/1$ vector $e$, of any weight, and no scaling constant $N\\in\\frac12\\mathbb{Z}$ make $(e-\\frac12\\mathbf{1},0)$ a shortest nonzero vector of $L'(a,N,\\sum_i e_ia_i)$, even when ties are counted as shortest; via the shift-family theorem below, the same holds for every real $N$. The exceptional set of weights does not depend on $e$ or $N$. We also prove a version for the family of lattices spanned by $(u_i,Na_i)$ and $(u,Nt)$ with an arbitrary shift $u\\in\\mathbb{R}^n$ and $N\\in\\mathbb{R}$, which contains both the Lagarias–Odlyzko and the improved lattice: above density $1/c(\\omega)$, with $c(\\omega)=\\inf_{s>0}(\\log_2\\theta(s)+s\\omega/\\ln 2)$, for almost all weights, every planted vector $(e-u,0)$ with $\\|e-u\\|^2\\ge(\\omega-\\delta)n$ has exponentially many strictly shorter nonzero vectors. The proof is the second-moment count of short integer relations of the companion paper on the Lagarias–Odlyzko lattice (Cryptology ePrint Archive 2026/3090), run at radius $\\omega n$ instead of $n/2$. The main theorem, the shift-family theorem and a corollary for all shifts at once are formalized in Lean 4 with Mathlib, the formal proofs depend only on the standard axioms of Lean, and the shift-family theorem is registered in the Palomar registry. The formal proofs are at https://github.com/Attia-Ahmed/cjloss (commit b6f1afc), and the registry entry is https://palomar-registry.org/entry.html?id=PALOMAR-2026-11-28-000042. We claim no consequence for the complexity of subset sum.",
-      "published_at": "2026-11-29T20:25:09Z",
-      "published_date": "2026-11-29",
-      "source": "iacr",
-      "venue": "IACR ePrint",
-      "url": "https://eprint.iacr.org/2026/3117",
-      "pdf_url": "https://opencryptology.org/2026/3117.pdf",
+      "abstract": "Federated learning (FL) clients share model updates that can leak their training data. Homomorphic encryption (HE) lets the server sum the updates while they stay encrypted. Serverless functions can run this aggregation in parallel and avoid paying for a server that idles most of each round. HE ciphertexts, however, are many times larger than the weights, so a fully encrypted model exceeds a function's memory. Selective HE, such as MaskCrypt, encrypts only the most sensitive weights, but these are scattered across the model, which MaskCrypt aggregates on one server. We present BlockGuard. It divides the model into blocks (groups of layers): blocks with many sensitive weights are encrypted whole, the other blocks encrypt only their sensitive weights, and every block is cut into shards small enough for one function. Functions then aggregate all shards in parallel. On AWS Lambda with 3 GB functions, encrypted ResNet-18 and ResNet-34 updates do not fit one function, while BlockGuard's shards stay below 1.4 GB. BlockGuard aggregates 1.9-2.1x faster than MaskCrypt in one function, costs 7x less than full HE, and matches plaintext accuracy. Although encrypting about 10% of the weights stops an attacker that guesses the encrypted weights, an attacker that uses only the unencrypted weights still reconstructs training images, a limit of partial encryption in general.",
+      "published_at": "2026-11-30T21:09:39Z",
+      "published_date": "2026-11-30",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00377",
+      "pdf_url": "https://arxiv.org/pdf/2612.00377v1",
       "identifiers": {
-        "eprint": "2026/3117"
+        "arxiv": "2612.00377",
+        "doi": "10.1145/3861043.3861052"
       },
       "categories": [
-        "cryptography"
+        "cs.CR",
+        "cs.DC"
       ],
-      "bibtex": "@misc{Ahmed20263c3d9d,\n  title = {The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem},\n  author = {Attia Ahmed},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3117}\n}",
+      "bibtex": "@misc{Barrak202678fcb6,\n  title = {BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning},\n  author = {Amine Barrak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00377},\n  doi = {10.1145/3861043.3861052}\n}",
       "venue_priority": 0
     }
   ]
