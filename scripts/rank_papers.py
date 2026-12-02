@@ -357,6 +357,8 @@ def _validate_batch(
         cleaned["hardware_note"] = str(row.get("hardware_note") or "").strip()
         if not cleaned["hardware_note"]:
             raise ValueError("Missing hardware interpretation")
+        if focus.endswith("hardware") and re.search(r"(?:未|没有|不)(?:直接)?(?:涉及|提供|进行|包含).{0,18}(?:FPGA|ASIC|RTL|硬件加速|硬件实现)", cleaned["hardware_note"], re.I):
+            raise ValueError("focus says hardware but hardware_note explicitly says no FPGA/ASIC implementation. Classify software attacks/theory as pqc_theory and software FHE as fhe_system; do not claim a hardware accelerator.")
         diagnostics = []
         cleaned["experiments"], rejected = validate_experiments(row.get("experiments"), inputs[row["id"]], diagnostics)
         if rejected and not cleaned["experiments"] and stars > 0 and focus != "pqc_theory":

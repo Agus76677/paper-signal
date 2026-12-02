@@ -22,8 +22,12 @@ def years_ago(current: datetime, years: int = 2) -> datetime:
 def backfill_eligible(paper: dict, config: dict, current: datetime) -> bool:
     date = parse_datetime(paper.get("published_at"))
     venues = {venue["name"] for venue in config["venues"]}
+    title = paper.get("title", "")
+    attack = re.search(r"\battacks?\b|\bkey recovery\b|side.channel in\b", title, re.I)
+    architecture = re.search(r"\barchitecture\b|hardware implementation|hardware accelerator|FPGA accelerator|protected|resilient|countermeasure", title, re.I)
     return bool(date and years_ago(current, config.get("backfill", {}).get("years", 2)) <= date <= current
-                and paper.get("venue") in venues and paper.get("hardware_focus"))
+                and paper.get("venue") in venues and paper.get("hardware_focus")
+                and not (attack and not architecture))
 
 
 def get_backfill(session, config: dict, current: datetime, old_keys: set, fresh: list,

@@ -174,6 +174,9 @@ class PipelineTests(unittest.TestCase):
         self.assertFalse(backfill_eligible({**paper, "published_at":"2024-12-01T00:00:00Z"}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "venue":"Unknown Journal"}, self.config, current))
         self.assertFalse(backfill_eligible({**paper, "hardware_focus":False}, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "title":"NTT-PEEL: Bit Shift Side-Channel in FALCON's Number Theoretic Transform"}, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "title":"DPA-Style Attacks on HQC"}, self.config, current))
+        self.assertTrue(backfill_eligible({**paper, "title":"A Framework for designing High-Order Side-Channel Protected Hardware Implementations of ML-KEM"}, self.config, current))
         self.assertEqual(years_ago(datetime(2024,2,29,tzinfo=timezone.utc)).day,28)
 
     def test_hardware_backfill_displaces_recent_theory(self) -> None:
