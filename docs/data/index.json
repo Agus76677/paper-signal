@@ -4,11 +4,11 @@
   "issues": [
     {
       "date": "2026-12-02",
-      "count": 3,
+      "count": 10,
       "distribution": {
         "0": 0,
-        "1": 1,
-        "2": 2,
+        "1": 0,
+        "2": 10,
         "3": 0
       },
       "path": "data/archive/2026-12-02.json"
