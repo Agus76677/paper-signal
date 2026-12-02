@@ -131,6 +131,10 @@ def extract_evidence(doc, max_chars: int = 20000) -> list[dict]:
 
 
 def extract_figure(doc, destination: Path) -> dict:
+    return extract_figures(doc, destination, 1)[0]
+
+
+def extract_figures(doc, destination: Path, max_figures: int = 3) -> list[dict]:
     """Render the actual captioned figure band, including vector diagrams.
 
     Crops are explicitly called excerpts; they may contain adjoining text. If a
@@ -190,29 +194,40 @@ def extract_figure(doc, destination: Path) -> dict:
             clip = fitz.Rect(left, top, right, bottom)
             if clip.height < 65:
                 continue
-            score = (0 if is_table else 100) + len(EXPERIMENT.findall(caption)) * 10 - number
+            architecture = bool(re.search(r"architecture|overview|data.?flow|block diagram|microarchitecture|pipeline|butterfly|memory|interconnect", caption, re.I))
+            score = (0 if is_table else 100) + architecture * 90 + len(EXPERIMENT.findall(caption)) * 10 - number
             choices.append((score, number, clip, caption, is_table))
     if not choices:
         if not len(doc):
-            return {"status": "no_figure", "reason": "原文没有可渲染页面"}
+            return [{"status": "no_figure", "reason": "原文没有可渲染页面"}]
         # Theory papers often contain no figures. Show the actual first page,
         # explicitly labeled as a page excerpt, never as a fabricated diagram.
         page = doc[0]
         pix = page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
         width, height = save_excerpt(pix, destination)
-        return {"status": "available", "path": f"assets/papers/{destination.name}", "page": 1,
+        return [{"id": "page-1", "status": "available", "path": f"assets/papers/{destination.name}", "page": 1,
                 "kind": "page_excerpt", "label": "原文首页 · 未识别到图表", "caption": "这是论文原始页面，不是实验图或生成配图。",
-                "width": width, "height": height}
-    _, number, clip, caption, is_table = max(choices, key=lambda x: x[0])
-    page = doc[number]
-    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip, alpha=False)
-    width, height = save_excerpt(pix, destination)
-    return {
-        "status": "available", "path": f"assets/papers/{destination.name}",
-        "page": number + 1, "kind": "table_excerpt" if is_table else "figure_excerpt",
-        "label": f"原文{'表格' if is_table else '图像'}节选 · PDF 第 {number + 1} 页",
-        "caption": caption[:500], "width": width, "height": height,
-    }
+                "width": width, "height": height}]
+    output, seen_captions = [], set()
+    for _, number, clip, caption, is_table in sorted(choices, key=lambda x: -x[0]):
+        caption_id = re.match(CAPTION, caption).group(0)
+        if caption_id in seen_captions:
+            continue
+        seen_captions.add(caption_id)
+        page = doc[number]
+        target = destination if max_figures == 1 else destination.with_name(f"{destination.stem}-p{number+1}-{len(output)+1}.jpg")
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip, alpha=False)
+        width, height = save_excerpt(pix, target)
+        context = page.get_text("text", sort=False)
+        output.append({
+            "id": f"p{number+1}-figure-{len(output)+1}", "status": "available", "path": f"assets/papers/{target.name}",
+            "page": number + 1, "kind": "table_excerpt" if is_table else "figure_excerpt",
+            "label": f"{caption_id} · PDF 第 {number + 1} 页", "caption": caption[:600],
+            "width": width, "height": height, "context": context[:6000],
+        })
+        if len(output) >= max_figures:
+            break
+    return output
 
 
 def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
@@ -236,11 +251,22 @@ def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
             try:
                 content = download_pdf(session, pdf_url)
             except (requests.RequestException, ValueError):
-                alternative = public_mirror_pdf(session, paper, config) or landing_pdf(session, paper)
-                if not alternative or alternative == pdf_url:
-                    raise
-                content = download_pdf(session, alternative)
-                pdf_url = alternative
+                content = None
+                for alternative in paper.get("pdf_candidates", [])[:4]:
+                    if alternative == pdf_url:
+                        continue
+                    try:
+                        content = download_pdf(session, alternative)
+                        pdf_url = alternative
+                        break
+                    except (requests.RequestException, ValueError):
+                        continue
+                if content is None:
+                    alternative = public_mirror_pdf(session, paper, config) or landing_pdf(session, paper)
+                    if not alternative or alternative == pdf_url:
+                        raise
+                    content = download_pdf(session, alternative)
+                    pdf_url = alternative
             cache.mkdir(parents=True, exist_ok=True)
             cached.write_bytes(content)
             write_json_atomic(cached.with_suffix(".json"), {"resolved_url": pdf_url})
@@ -251,8 +277,12 @@ def enrich_one(paper: dict, config: dict, cache: Path, assets: Path) -> dict:
             if doc.needs_pass:
                 raise ValueError("PDF requires a password")
             result["evidence"].extend(extract_evidence(doc, config.get("enrichment", {}).get("max_evidence_chars", 20000)))
-            result["figure"] = extract_figure(doc, assets / f"{digest}.jpg")
-            result["figure"]["source_url"] = pdf_url
+            result["figures"] = extract_figures(doc, assets / f"{digest}.jpg", config.get("enrichment", {}).get("max_figures", 3))
+            for figure in result["figures"]:
+                figure["source_url"] = pdf_url
+            result["figure"] = result["figures"][0]
+            from scripts.inspect_artifacts import inspect_artifacts
+            result["code_evidence"] = inspect_artifacts(doc, paper, config, cache)
             result["fulltext_status"] = "available"
             result["pdf_pages"] = len(doc)
             result["pdf_sha256"] = hashlib.sha256(cached.read_bytes()).hexdigest()

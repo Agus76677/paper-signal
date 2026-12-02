@@ -9,7 +9,7 @@
     <title>Paper Signal · 每日论文信号</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=2.1" />
+    <link rel="stylesheet" href="styles.css?v=3" />
   </head>
   <body>
     <div class="progress-track" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -20,6 +20,7 @@
         <span>PAPER SIGNAL</span>
       </a>
       <div class="topbar-tools">
+        <button id="return-issue" type="button" class="sound-toggle" hidden>返回日报</button>
         <label class="date-picker" aria-label="切换历史期数">
           <select id="issue-select"></select>
         </label>
@@ -30,11 +31,12 @@
           <span class="toggle-label">强信号</span>
         </label>
         <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="false" title="点击开启：一星轻敲、二星双音、三星金铃">音效 关</button>
-        <button id="favorites-open" class="icon-button" type="button" aria-label="打开收藏抽屉">
+        <button id="favorites-open" class="icon-button" type="button" aria-label="打开收藏抽屉" title="收藏夹：回看已保存的完整论文卡">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5h11v16L12 17l-5.5 3.5z" /></svg>
           <span id="favorites-count" class="favorite-count">0</span>
         </button>
       </div>
+      <span class="debug-label">调试预览 · 微信推送已暂停</span>
     </header>
 
     <main id="feed" class="feed" aria-label="每日论文卡片流">
@@ -54,6 +56,8 @@
         <button id="favorites-close" class="close-button" type="button" aria-label="关闭收藏抽屉">关闭</button>
       </div>
       <div id="favorites-list" class="favorites-list"></div>
+      <div class="favorite-backup"><button id="favorites-export" type="button">导出收藏备份</button><button id="favorites-import" type="button">导入收藏</button><input id="favorites-file" type="file" accept="application/json,.json" hidden /></div>
+      <p class="drawer-empty">收藏保存在当前浏览器；不会自动下载 PDF，也不会自动跨设备同步。导出备份后可在另一台设备导入。</p>
     </aside>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -61,10 +65,11 @@
       <div class="figure-dialog-bar"><span id="figure-dialog-label">原文图像</span><button id="figure-close" type="button">关闭</button></div>
       <img id="figure-large" alt="论文原图放大" />
       <p id="figure-caption"></p>
+      <p id="figure-reading" class="figure-reading"></p>
       <a id="figure-source" target="_blank" rel="noopener noreferrer">在 PDF 中查看这一页</a>
     </dialog>
     <noscript>此卡片流需要启用 JavaScript 才能读取日报 JSON。</noscript>
     <script src="audio.js?v=2" defer></script>
-    <script src="app.js?v=2.1" defer></script>
+    <script src="app.js?v=3" defer></script>
   </body>
 </html>

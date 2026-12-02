@@ -1013,3 +1013,44 @@ noscript {
   .wordmark { display: none; }
   .topbar-tools { gap: .35rem; }
 }
+
+/* Hardware reading edition: source figures, artifact notes, and saved cards. */
+:root { --topbar-h: 5.25rem; }
+.topbar { padding-bottom: 1.65rem; }
+.debug-label { position: absolute; bottom: .35rem; left: 50%; transform: translateX(-50%); font-size: .68rem; color: var(--muted); white-space: nowrap; letter-spacing: .02em; }
+.reading-track { display: inline-block; margin: 0 0 .65rem; color: var(--muted); font-size: .7rem; }
+.reading-track.is-backfill { color: #8d5335; border-bottom: 1px solid #d4bda9; padding-bottom: .2rem; }
+.star-3 .reading-track { color: #cbb77b; }
+.figure-gallery { margin: 1rem 0 .5rem; min-width: 0; }
+.gallery-nav { display: flex; gap: .4rem; align-items: center; font-size: .7rem; color: var(--muted); }
+.gallery-nav > span { margin-right: auto; }
+.gallery-tab { padding: .35rem .55rem; border: 1px solid var(--hairline); background: transparent; font-family: var(--mono); color: inherit; cursor: pointer; }
+.gallery-tab[aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+.star-3 .gallery-tab[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+.gallery-rail { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%; }
+.gallery-rail::-webkit-scrollbar { display: none; }
+.gallery-panel { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.gallery-panel .paper-figure { margin-top: .55rem; }
+.figure-reading { padding: .65rem .8rem; margin-top: .6rem; border-left: 2px solid #b8ad98; background: #eeebe3; font-size: .85rem; line-height: 1.8; }
+.figure-reading > span { font-family: var(--mono); font-weight: 600; font-size: .7rem; color: var(--red); }
+.figure-reading p { margin: .3rem 0 0; }
+.star-3 .figure-reading { background: #25231d; color: #e4dcc8; }
+.star-3 .figure-reading > span { color: var(--gold); }
+.code-panel { border-top: 1px solid var(--hairline); margin-top: 1.4rem; }
+.artifact-item { padding: .7rem 0; border-bottom: 1px solid var(--hairline); font-size: .84rem; line-height: 1.75; }
+.artifact-item p { margin: .4rem 0; }
+.artifact-scope { font-weight: 650; }
+.artifact-link { overflow-wrap: anywhere; font-family: var(--mono); font-size: .78rem; color: var(--red); text-underline-offset: .2rem; }
+.artifact-run { font-weight: 600; }
+.artifact-license { font-size: .72rem; color: var(--muted); }
+.artifact-command { padding: .75rem; background: #eeebe3; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .75rem; }
+.star-3 .artifact-command { background: #25231d; }
+.star-3 .artifact-link { color: var(--gold); }
+.star-3 .code-panel, .star-3 .artifact-item { border-color: #4a4230; }
+.card-action:last-child { color: var(--red); font-weight: 750; background: #f0ece3; }
+.card-action.is-saved { background: #e8e1d3; }
+.star-3 .card-action:last-child { background: #262219; color: var(--gold); }
+.favorite-backup { display: flex; gap: 1rem; padding-top: 1.2rem; }
+.favorite-backup button { border: 1px solid var(--hairline); padding: .5rem .7rem; background: transparent; cursor: pointer; color: var(--ink); font-size: .8rem; }
+.favorite-item-actions { flex-wrap: wrap; }
+@media (max-width: 720px) { :root { --topbar-h: 4.8rem; } }

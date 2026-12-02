@@ -43,11 +43,12 @@ env:
   WXPUSHER_UID: ${{ secrets.WXPUSHER_UID }}
   SERVERCHAN_KEY: ${{ secrets.SERVERCHAN_KEY }}
   NOTIFICATIONS_ENABLED: ${{ vars.NOTIFICATIONS_ENABLED }}
+  GH_READ_TOKEN: ${{ github.token }}
 
 jobs:
   daily:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -69,7 +70,7 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
-      - name: Fetch fresh candidates
+      - name: Fetch recent papers and two-year hardware reading pool
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
         run: |
@@ -86,10 +87,12 @@ jobs:
         env:
           REFRESH_TODAY: ${{ inputs.refresh_today }}
         run: |
+          SEEN_FLAG=''
+          if [ "$NOTIFICATIONS_ENABLED" != 'true' ]; then SEEN_FLAG='--no-update-seen'; fi
           if [ "$REFRESH_TODAY" = 'true' ]; then
-            python scripts/rank_papers.py --input work/enriched.json --refresh-existing
+            python scripts/rank_papers.py --input work/enriched.json --refresh-existing $SEEN_FLAG
           else
-            python scripts/rank_papers.py --input work/enriched.json
+            python scripts/rank_papers.py --input work/enriched.json $SEEN_FLAG
           fi
 
       - name: Build static card feed

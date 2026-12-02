@@ -13,6 +13,7 @@
     toastTimer: null,
     activeId: null,
     activeStars: 0,
+    favoriteView: false,
   };
 
   const feed = document.querySelector("#feed");
@@ -37,10 +38,15 @@
     return node;
   }
 
+  function safeLink(value) {
+    try { const parsed = new URL(value, location.href); return ["http:", "https:"].includes(parsed.protocol) ? parsed.href : "#"; }
+    catch (_) { return "#"; }
+  }
+
   function loadFavorites() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
+      return parsed && typeof parsed === "object" ? Object.assign(Object.create(null), parsed) : Object.create(null);
     } catch (_) {
       return {};
     }
@@ -85,17 +91,16 @@
 
   const focusNames = { pqc_hardware: "PQC · 硬件", pqc_theory: "PQC · 理论与算法", fhe_hardware: "FHE · 硬件", fhe_system: "FHE · 系统与算法" };
 
-  function openFigure(paper) {
-    const figure = paper.figure;
+  function openFigure(paper, figure = paper.figure) {
     document.querySelector("#figure-large").src = figure.path;
     document.querySelector("#figure-dialog-label").textContent = figure.label;
     document.querySelector("#figure-caption").textContent = figure.caption || "";
-    document.querySelector("#figure-source").href = `${figure.source_url || paper.pdf_url}#page=${figure.page}`;
+    document.querySelector("#figure-reading").textContent = figure.explanation || "本篇归档未提供逐图解读。";
+    document.querySelector("#figure-source").href = safeLink(`${figure.source_url || paper.pdf_url}#page=${figure.page}`);
     figureDialog.showModal();
   }
 
-  function createFigure(paper, index) {
-    const figure = paper.figure || {};
+  function createFigure(paper, index, figure = paper.figure || {}) {
     const wrapper = element("figure", "paper-figure");
     if (figure.status !== "available") {
       wrapper.classList.add("figure-unavailable");
@@ -118,10 +123,67 @@
       button.disabled = true;
     });
     button.append(img, element("span", "figure-zoom", "展开原图 ↗"));
-    button.addEventListener("click", () => openFigure(paper));
+    button.addEventListener("click", () => openFigure(paper, figure));
     wrapper.append(button);
     wrapper.append(element("figcaption", "", `${figure.label} · 图源：作者原文`));
     return wrapper;
+  }
+
+  function createGallery(paper, index) {
+    const figures = paper.figures?.length ? paper.figures : [paper.figure || {}];
+    const section = element("section", "figure-gallery");
+    const nav = element("div", "gallery-nav");
+    nav.append(element("span", "", `原文图组 · ${figures.length} 张`));
+    const rail = element("div", "gallery-rail");
+    const buttons = [];
+    figures.forEach((figure, n) => {
+      const panel = element("div", "gallery-panel");
+      panel.append(createFigure(paper, index, figure));
+      if (figure.explanation) {
+        const reading = element("div", "figure-reading");
+        reading.append(element("span", "", "读图"), element("p", "", figure.explanation));
+        panel.append(reading);
+      }
+      rail.append(panel);
+      const button = element("button", "gallery-tab", String(n + 1).padStart(2, "0"));
+      button.type = "button";
+      button.setAttribute("aria-label", `查看第 ${n + 1} 张原图`);
+      button.setAttribute("aria-pressed", String(n === 0));
+      button.addEventListener("click", () => rail.scrollTo({left: rail.clientWidth * n, behavior:"smooth"}));
+      nav.append(button);
+      buttons.push(button);
+    });
+    rail.addEventListener("scroll", () => {
+      const active = Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth));
+      buttons.forEach((button, n) => button.setAttribute("aria-pressed", String(n === active)));
+    }, {passive:true});
+    section.append(nav, rail);
+    return section;
+  }
+
+  function createCodePanel(paper) {
+    const section = element("section", "code-panel");
+    section.append(element("p", "section-kicker", "OPEN SOURCE / 开源与复现"));
+    const artifacts = paper.artifacts || [];
+    if (!artifacts.length) {
+      section.append(element("p", "evidence-empty", "本次未找到并核实作者配套代码的公开链接，暂不能确认开源范围与运行方式。"));
+      return section;
+    }
+    const scopes = {full_system:"整套系统（仓库说明）",core_modules:"部分核心模块",evaluation_only:"评测 / 仿真工具",unclear:"开源范围待确认"};
+    const relations = {author:"作者配套",third_party:"第三方 / 基线",unclear:"与论文关系待确认"};
+    artifacts.forEach((artifact) => {
+      const item = element("article", "artifact-item");
+      item.append(element("p", "artifact-scope", `${relations[artifact.relationship] || relations.unclear} · ${scopes[artifact.scope] || scopes.unclear}`));
+      const link = element("a", "artifact-link", artifact.url.replace(/^https?:\/\//, ""));
+      link.href = safeLink(artifact.url); link.target = "_blank"; link.rel = "noopener noreferrer";
+      item.append(link, element("p", "", artifact.scope_notes));
+      const runLabel = artifact.run_status === "documented_entry" ? "README 提供运行入口 · 尚未实跑" : artifact.run_status === "manual_setup" ? "需要手动配置 · 尚未实跑" : "一键运行能力尚未确认";
+      item.append(element("p", "artifact-run", runLabel), element("p", "", artifact.setup));
+      if (artifact.command) item.append(element("pre", "artifact-command", artifact.command));
+      item.append(element("p", "artifact-license", `许可证：${artifact.license || "未确认"} · 核查：${(artifact.checked_at || "").slice(0,10) || "待核查"}`));
+      section.append(item);
+    });
+    return section;
   }
 
   function createExperiments(paper) {
@@ -148,7 +210,7 @@
       evidence.append(element("summary", "", row.page ? `核对证据 · PDF 第 ${row.page} 页` : "核对证据 · 原文摘要"));
       evidence.append(element("blockquote", "", row.evidence_quote));
       const link = element("a", "", "打开原文核对 ↗");
-      link.href = row.page ? `${paper.pdf_url}#page=${row.page}` : paper.url;
+      link.href = safeLink(row.page ? `${paper.pdf_url}#page=${row.page}` : paper.url);
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       evidence.append(link);
@@ -194,10 +256,11 @@
     meta.append(element("span", "card-venue", paper.venue || paper.source || "PREPRINT"));
     meta.append(element("span", "card-date", paper.published_date || "DATE PENDING"));
     scrolling.append(meta);
+    scrolling.append(element("p", `reading-track ${paper.reading_track === "backfill" ? "is-backfill" : ""}`, paper.reading_track === "backfill" ? "近两年补读 · 顶刊顶会硬件精选" : "近期新作"));
 
     scrolling.append(element("h2", "paper-title-zh", paper.title_zh || "中文标题待整理"));
     scrolling.append(element("h1", "paper-title", paper.title || "Untitled paper"));
-    scrolling.append(createFigure(paper, index));
+    scrolling.append(createGallery(paper, index));
     if (paper.authors && paper.authors.length) {
       const shown = paper.authors.slice(0, 5).join(" · ");
       scrolling.append(element("p", "byline", shown + (paper.authors.length > 5 ? " · et al." : "")));
@@ -225,6 +288,7 @@
     }
 
     scrolling.append(createExperiments(paper));
+    scrolling.append(createCodePanel(paper));
     if (paper.hardware_note) {
       const hardware = element("section", "hardware-note");
       hardware.append(element("p", "section-kicker", "FOR HARDWARE / 硬件研究启发 · 模型解读"));
@@ -243,7 +307,7 @@
 
     const actions = element("footer", "card-actions");
     const sourceLink = element("a", "card-action", paper.pdf_url ? "阅读 PDF" : "阅读原文");
-    sourceLink.href = paper.pdf_url || paper.url || "#";
+    sourceLink.href = safeLink(paper.pdf_url || paper.url || "#");
     sourceLink.target = "_blank";
     sourceLink.rel = "noopener noreferrer";
     actions.append(sourceLink);
@@ -259,21 +323,26 @@
         showToast("已移出收藏");
       } else {
         state.favorites[id] = {
+          ...paper,
           id,
           title: paper.title,
           title_zh: paper.title_zh,
           venue: paper.venue,
           date: paper.published_date,
           stars,
-          url: paper.pdf_url || paper.url,
+          url: paper.url,
+          pdf_url: paper.pdf_url,
+          issue_date: state.issue?.date,
           figure: paper.figure,
         };
         favoriteButton.textContent = "已收藏";
         favoriteButton.classList.add("is-saved");
-        showToast("已存到本机收藏夹");
+        showToast("整张论文卡已收藏，可从右上角收藏夹回看");
       }
+      favoriteButton.setAttribute("aria-pressed", String(Boolean(state.favorites[id])));
       saveFavorites();
     }, saved ? "is-saved" : "");
+    favoriteButton.setAttribute("aria-pressed", String(saved));
     actions.append(favoriteButton);
     card.append(actions);
     slide.append(card);
@@ -291,7 +360,7 @@
         "",
         kind === "filtered"
           ? "本期没有 2—3 星论文。关掉强信号筛选，仍可浏览完整日报。"
-          : "严格时间窗里没有未推送的新论文。这里不会用旧文填满十张卡；可以从顶部日期切换往期。"
+          : "本次新论文与近两年硬件补读池中暂无符合条件的未读论文。可从顶部切换往期，或打开收藏夹继续阅读。"
       )
     );
     if (kind === "filtered") {
@@ -361,7 +430,9 @@
     if (state.observer) state.observer.disconnect();
     if (state.goldObserver) state.goldObserver.disconnect();
     state.activeId = null;
-    const source = state.issue && Array.isArray(state.issue.papers) ? state.issue.papers : [];
+    const source = state.favoriteView ? Object.values(state.favorites) : state.issue && Array.isArray(state.issue.papers) ? state.issue.papers : [];
+    document.querySelector("#return-issue").hidden = !state.favoriteView;
+    issueSelect.closest(".date-picker").hidden = state.favoriteView;
     state.papers = state.signalOnly ? source.filter((paper) => Number(paper.stars) >= 2) : source;
     feed.replaceChildren();
     feed.scrollTop = 0;
@@ -400,10 +471,21 @@
       if (paper.title_zh) item.append(element("p", "", paper.title_zh));
       const actions = element("div", "favorite-item-actions");
       const link = element("a", "", "阅读");
-      link.href = paper.url || "#";
+      link.href = safeLink(paper.pdf_url || paper.url || "#");
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       actions.append(link);
+      const review = element("button", "", "回看完整卡片");
+      review.type = "button";
+      review.addEventListener("click", () => {
+        const current = state.issue?.papers?.find((p) => paperId(p) === paper.id);
+        if (current) state.favorites[paper.id] = {...paper, ...current};
+        state.favoriteView = true; state.signalOnly = false; signalOnly.checked = false;
+        closeDrawer(); renderIssue();
+        const position = state.papers.findIndex((p) => paperId(p) === paper.id);
+        feed.scrollTo({top: Math.max(0, position) * feed.clientHeight, behavior:"instant"});
+      });
+      actions.append(review);
       const remove = element("button", "", "移除");
       remove.type = "button";
       remove.addEventListener("click", () => {
@@ -432,10 +514,12 @@
   }
 
   async function loadIssue(path) {
+    state.favoriteView = false;
     feed.innerHTML = '<section class="loading-state"><span class="loading-rule"></span><p>正在整理今日信号</p></section>';
     const response = await fetch(path, { cache: "no-store" });
     if (!response.ok) throw new Error(`日报读取失败（HTTP ${response.status}）`);
     state.issue = await response.json();
+    document.querySelector(".debug-label").textContent = state.issue.debug_mode === false ? "新作优先 · 近两年硬件补读" : "调试预览 · 微信推送已暂停";
     renderIssue();
   }
 
@@ -474,6 +558,26 @@
   }
 
   issueSelect.addEventListener("change", () => loadIssue(issueSelect.value).catch((error) => showToast(error.message)));
+  document.querySelector("#return-issue").addEventListener("click", () => { state.favoriteView = false; renderIssue(); });
+  document.querySelector("#favorites-export").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({schema_version:2, papers:Object.values(state.favorites)}, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob); const link = document.createElement("a");
+    link.href = url; link.download = "paper-signal-favorites.json"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.querySelector("#favorites-import").addEventListener("click", () => document.querySelector("#favorites-file").click());
+  document.querySelector("#favorites-file").addEventListener("change", async (event) => {
+    try {
+      const file = event.target.files[0]; if (!file) return;
+      if (file.size > 4 * 1024 * 1024) throw new Error("收藏文件超过 4 MB");
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed.papers)) throw new Error("不是有效的收藏备份");
+      const imported = parsed.papers.filter((p) => typeof p.id === "string" && !["__proto__","constructor","prototype"].includes(p.id) && typeof p.title === "string" && Number.isInteger(p.stars) && p.stars >= 0 && p.stars <= 3);
+      imported.forEach((p) => { state.favorites[p.id] = p; });
+      saveFavorites(); showToast(`已导入 ${imported.length} 篇收藏`);
+    } catch (error) { showToast(error.message); }
+    event.target.value = "";
+  });
   soundToggle.addEventListener("click", async () => {
     try {
       const enabled = await window.PaperAudio.toggle();

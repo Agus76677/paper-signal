@@ -9,11 +9,12 @@ from unittest.mock import Mock, patch
 
 from scripts.build_site import build_site
 from scripts.common import canonical_key, load_config, reconstruct_abstract
-from scripts.fetch_papers import CitationDateParser, _within, cache_is_fresh, filter_and_score, merge_papers
+from scripts.fetch_papers import CitationDateParser, _within, _alias_matches, cache_is_fresh, filter_and_score, merge_papers
+from scripts.backfill_papers import backfill_eligible, years_ago
 from scripts.notify_wechat import compose_message
 from scripts.rank_papers import _parse_json_text, _validate_batch, persist_issue, rank_all
 from scripts.rank_papers import _mock_result, select_papers, validate_experiments
-from scripts.enrich_papers import extract_evidence, extract_figure, landing_pdf
+from scripts.enrich_papers import extract_evidence, extract_figure, extract_figures, landing_pdf
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,11 +117,70 @@ class PipelineTests(unittest.TestCase):
         papers += [{"id": "hw", "title": "hw", "stars": 2, "focus": "pqc_hardware"}]
         papers += [{"id": "f" + str(i), "title": "f", "stars": 3, "focus": "fhe_hardware"} for i in range(5)]
         selected = select_papers(papers, self.config)
-        self.assertEqual(len(selected), 10)
-        self.assertEqual(sum(p["focus"].startswith("fhe_") for p in selected), 2)
-        self.assertEqual(selected[2]["id"], "hw")
+        self.assertEqual(len(selected), 3)
+        self.assertEqual(sum(p["focus"].startswith("fhe_") for p in selected), 1)
+        self.assertEqual(selected[1]["id"], "hw")
         self.assertEqual(select_papers([papers[-1]], self.config), [])
         self.assertEqual(select_papers([{**papers[0], "focus": "other"}], self.config), [])
+
+    def test_top_venue_names_do_not_match_unrelated_journals(self) -> None:
+        self.assertFalse(_alias_matches("Journal of Cryptographic Engineering", "CRYPTO"))
+        self.assertFalse(_alias_matches("Cryptography", "CRYPTO"))
+        self.assertFalse(_alias_matches("IEEE Transactions on Circuits and Systems II", "IEEE Transactions on Circuits and Systems I"))
+        self.assertTrue(_alias_matches("Advances in Cryptology - CRYPTO 2025", "CRYPTO"))
+
+    def test_debug_guard_never_calls_notification_channels(self) -> None:
+        from scripts import notify_wechat
+        with patch.dict("os.environ", {"NOTIFICATIONS_ENABLED": "false", "PUSHPLUS_TOKEN": "test-only"}), \
+             patch("sys.argv", ["notify_wechat.py"]), \
+             patch.object(notify_wechat, "configured_channels") as channels:
+            self.assertEqual(notify_wechat.main(), 0)
+            channels.assert_not_called()
+
+    def test_figure_explanations_and_artifact_commands_are_grounded(self) -> None:
+        paper = {"id": "mock", "title": "test", "mock_stars": 0,
+                 "figures": [{"id": "f1", "status": "available"}],
+                 "code_evidence": [{"url": "https://github.com/example/artifact", "readme": "make test"}]}
+        row = _mock_result(paper)
+        row["figure_notes"] = []
+        with self.assertRaises(ValueError):
+            _validate_batch({"papers": [row]}, [paper])
+        row["figure_notes"] = [{"figure_id": "f1", "explanation": "真实图注解读"}]
+        row["artifacts"] = [{"url": "https://github.com/example/artifact", "relationship": "author", "scope": "core_modules", "command": "invented-command", "run_status": "documented_entry"}]
+        artifact = _validate_batch({"papers": [row]}, [paper])["mock"]["artifacts"][0]
+        self.assertEqual(artifact["command"], "")
+        self.assertFalse(artifact["executed"])
+        row["artifacts"][0]["url"] = "https://github.com/invented/repo"
+        with self.assertRaises(ValueError):
+            _validate_batch({"papers": [row]}, [paper])
+
+    def test_multiple_pdf_figures_keep_page_and_identity(self) -> None:
+        import fitz
+        with tempfile.TemporaryDirectory() as directory:
+            with fitz.open() as doc:
+                for number in (1, 2, 3):
+                    page = doc.new_page()
+                    page.draw_rect(fitz.Rect(50, 100, 500, 250), color=(0, 0, 0))
+                    page.insert_text((50, 280), f"Figure {number}: Hardware architecture fixture.")
+                figures = extract_figures(doc, Path(directory) / "test.jpg", 3)
+                self.assertEqual(len(figures), 3)
+                self.assertEqual({f["page"] for f in figures}, {1, 2, 3})
+                self.assertEqual(len({f["id"] for f in figures}), 3)
+
+    def test_backfill_is_two_year_top_venue_hardware_only(self) -> None:
+        current = datetime(2026, 12, 2, tzinfo=timezone.utc)
+        paper = {"published_at":"2025-04-01T00:00:00Z", "venue":"TCHES", "hardware_focus":True}
+        self.assertTrue(backfill_eligible(paper, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "published_at":"2024-12-01T00:00:00Z"}, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "venue":"Unknown Journal"}, self.config, current))
+        self.assertFalse(backfill_eligible({**paper, "hardware_focus":False}, self.config, current))
+        self.assertEqual(years_ago(datetime(2024,2,29,tzinfo=timezone.utc)).day,28)
+
+    def test_hardware_backfill_displaces_recent_theory(self) -> None:
+        papers = [{"id":str(i), "title":str(i), "stars":1, "focus":"pqc_hardware", "reading_track":"backfill"} for i in range(10)]
+        papers += [{"id":"theory", "title":"theory", "stars":2, "focus":"pqc_theory", "reading_track":"fresh"}]
+        self.assertEqual(len(select_papers(papers,self.config)),10)
+        self.assertNotIn("theory",[p["id"] for p in select_papers(papers,self.config)])
 
     def test_falcon_ransomware_is_not_post_quantum(self) -> None:
         paper = {"title": "Falcon: A Cross-Stack Ransomware Detector", "abstract": "Static binary signatures and hardware performance counters detect malware.", "source": "arxiv", "categories": ["cs.CR"]}

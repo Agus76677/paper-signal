@@ -1,53 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02T14:55:39.088459Z",
+  "updated_at": "2026-12-02T15:05:56.335586Z",
   "papers": [
-    {
-      "title": "COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation",
-      "authors": [
-        "Rui Li",
-        "Wenyuan Wu",
-        "Weijie Miao"
-      ],
-      "abstract": "Softmax is expensive under homomorphic encryption because accurate approximation of its exponential and reciprocal operations over wide dynamic ranges requires high multiplicative depth and costly bootstrapping. We propose COAST, an accurate and efficient homomorphic softmax method that reconstructs probabilities from the original logits using a low-cost, coarse log-partition anchor. Cancellation of the shared anchor error during normalization relaxes intermediate precision requirements and reduces bootstrapping overhead. We establish an output-error bound over specified approximation domains. Furthermore, for fixed polynomial degrees, COAST has $O(n)$ time complexity and $O(\\log n)$ multiplicative depth for $n$ logits. Zero-shot plaintext evaluation on five benchmarks with Llama-3.1-8B, Qwen3.8-27B, and Gemma-4-31B shows that COAST largely preserves model accuracy. In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to $3.0\\times 10^{4}$ and $7.3\\times 10^{4}$ and achieves speedups of up to $2.36\\times$ and $4.80\\times$, respectively.",
-      "published_at": "2026-12-01T01:51:04Z",
-      "published_date": "2026-12-01",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.00710",
-      "pdf_url": "https://arxiv.org/pdf/2612.00710v1",
-      "identifiers": {
-        "arxiv": "2612.00710"
-      },
-      "categories": [
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Li20267adde6,\n  title = {COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation},\n  author = {Rui Li and Wenyuan Wu and Weijie Miao},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00710}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning",
-      "authors": [
-        "Amine Barrak"
-      ],
-      "abstract": "Federated learning (FL) clients share model updates that can leak their training data. Homomorphic encryption (HE) lets the server sum the updates while they stay encrypted. Serverless functions can run this aggregation in parallel and avoid paying for a server that idles most of each round. HE ciphertexts, however, are many times larger than the weights, so a fully encrypted model exceeds a function's memory. Selective HE, such as MaskCrypt, encrypts only the most sensitive weights, but these are scattered across the model, which MaskCrypt aggregates on one server. We present BlockGuard. It divides the model into blocks (groups of layers): blocks with many sensitive weights are encrypted whole, the other blocks encrypt only their sensitive weights, and every block is cut into shards small enough for one function. Functions then aggregate all shards in parallel. On AWS Lambda with 3 GB functions, encrypted ResNet-18 and ResNet-34 updates do not fit one function, while BlockGuard's shards stay below 1.4 GB. BlockGuard aggregates 1.9-2.1x faster than MaskCrypt in one function, costs 7x less than full HE, and matches plaintext accuracy. Although encrypting about 10% of the weights stops an attacker that guesses the encrypted weights, an attacker that uses only the unencrypted weights still reconstructs training images, a limit of partial encryption in general.",
-      "published_at": "2026-11-30T21:09:39Z",
-      "published_date": "2026-11-30",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.00377",
-      "pdf_url": "https://arxiv.org/pdf/2612.00377v1",
-      "identifiers": {
-        "arxiv": "2612.00377",
-        "doi": "10.1145/3861043.3861052"
-      },
-      "categories": [
-        "cs.CR",
-        "cs.DC"
-      ],
-      "bibtex": "@misc{Barrak202678fcb6,\n  title = {BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning},\n  author = {Amine Barrak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00377},\n  doi = {10.1145/3861043.3861052}\n}",
-      "venue_priority": 0
-    },
     {
       "title": "The planted vector of the improved low-density lattice is almost never shortest above density $1/c_0'$: the converse of the Coster–Joux–LaMacchia–Odlyzko–Schnorr–Stern theorem",
       "authors": [
@@ -111,6 +65,52 @@
         "cryptography"
       ],
       "bibtex": "@misc{Garg2026221d40,\n  title = {It Works in Practice, But Does It Work in Theory? An Audit of Lattice-Based Signatures},\n  author = {Radhika Garg},\n  year = {2026},\n  howpublished = {IACR ePrint},\n  url = {https://eprint.iacr.org/2026/3113}\n}",
+      "venue_priority": 0
+    },
+    {
+      "title": "COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation",
+      "authors": [
+        "Rui Li",
+        "Wenyuan Wu",
+        "Weijie Miao"
+      ],
+      "abstract": "Softmax is expensive under homomorphic encryption because accurate approximation of its exponential and reciprocal operations over wide dynamic ranges requires high multiplicative depth and costly bootstrapping. We propose COAST, an accurate and efficient homomorphic softmax method that reconstructs probabilities from the original logits using a low-cost, coarse log-partition anchor. Cancellation of the shared anchor error during normalization relaxes intermediate precision requirements and reduces bootstrapping overhead. We establish an output-error bound over specified approximation domains. Furthermore, for fixed polynomial degrees, COAST has $O(n)$ time complexity and $O(\\log n)$ multiplicative depth for $n$ logits. Zero-shot plaintext evaluation on five benchmarks with Llama-3.1-8B, Qwen3.8-27B, and Gemma-4-31B shows that COAST largely preserves model accuracy. In 128-key encrypted experiments, compared with THOR (CCS '25) and Cho et al.'s Algorithm 2 (CCS '24), COAST reduces maximum absolute error by factors of up to $3.0\\times 10^{4}$ and $7.3\\times 10^{4}$ and achieves speedups of up to $2.36\\times$ and $4.80\\times$, respectively.",
+      "published_at": "2026-12-01T01:51:04Z",
+      "published_date": "2026-12-01",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00710",
+      "pdf_url": "https://arxiv.org/pdf/2612.00710v1",
+      "identifiers": {
+        "arxiv": "2612.00710"
+      },
+      "categories": [
+        "cs.CR"
+      ],
+      "bibtex": "@misc{Li20267adde6,\n  title = {COAST: Accurate and Efficient Homomorphic Softmax via Anchor Error Cancellation},\n  author = {Rui Li and Wenyuan Wu and Weijie Miao},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00710}\n}",
+      "venue_priority": 0
+    },
+    {
+      "title": "BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning",
+      "authors": [
+        "Amine Barrak"
+      ],
+      "abstract": "Federated learning (FL) clients share model updates that can leak their training data. Homomorphic encryption (HE) lets the server sum the updates while they stay encrypted. Serverless functions can run this aggregation in parallel and avoid paying for a server that idles most of each round. HE ciphertexts, however, are many times larger than the weights, so a fully encrypted model exceeds a function's memory. Selective HE, such as MaskCrypt, encrypts only the most sensitive weights, but these are scattered across the model, which MaskCrypt aggregates on one server. We present BlockGuard. It divides the model into blocks (groups of layers): blocks with many sensitive weights are encrypted whole, the other blocks encrypt only their sensitive weights, and every block is cut into shards small enough for one function. Functions then aggregate all shards in parallel. On AWS Lambda with 3 GB functions, encrypted ResNet-18 and ResNet-34 updates do not fit one function, while BlockGuard's shards stay below 1.4 GB. BlockGuard aggregates 1.9-2.1x faster than MaskCrypt in one function, costs 7x less than full HE, and matches plaintext accuracy. Although encrypting about 10% of the weights stops an attacker that guesses the encrypted weights, an attacker that uses only the unencrypted weights still reconstructs training images, a limit of partial encryption in general.",
+      "published_at": "2026-11-30T21:09:39Z",
+      "published_date": "2026-11-30",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.00377",
+      "pdf_url": "https://arxiv.org/pdf/2612.00377v1",
+      "identifiers": {
+        "arxiv": "2612.00377",
+        "doi": "10.1145/3861043.3861052"
+      },
+      "categories": [
+        "cs.CR",
+        "cs.DC"
+      ],
+      "bibtex": "@misc{Barrak202678fcb6,\n  title = {BlockGuard: Serverless Selective Homomorphic Encryption for Federated Learning},\n  author = {Amine Barrak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.00377},\n  doi = {10.1145/3861043.3861052}\n}",
       "venue_priority": 0
     }
   ]

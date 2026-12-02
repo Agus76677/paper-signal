@@ -282,9 +282,7 @@ def _alias_matches(candidate: str, alias: str) -> bool:
     needle = _normalize_venue(alias)
     if not needle:
         return False
-    if len(needle) <= 5 and " " not in needle:
-        return bool(re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack))
-    return needle in haystack
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(needle)}(?![a-z0-9])", haystack))
 
 
 def match_venue(work: dict[str, Any], config: dict[str, Any]) -> dict[str, Any] | None:
@@ -337,10 +335,11 @@ def fetch_openalex(
         params: dict[str, Any] = {
             "search": query,
             "filter": f"from_publication_date:{cutoff_date},to_publication_date:{today}",
-            "sort": "publication_date:desc",
             "per-page": config["sources"]["openalex_per_page"],
             "select": select,
         }
+        if config["sources"].get("openalex_sort", "publication_date:desc"):
+            params["sort"] = config["sources"].get("openalex_sort", "publication_date:desc")
         if mailto:
             params["mailto"] = mailto
         if api_key:
@@ -367,6 +366,10 @@ def fetch_openalex(
             primary = work.get("primary_location") or {}
             best_oa = work.get("best_oa_location") or {}
             identifiers = work.get("ids") or {}
+            locations = [primary, best_oa] + (work.get("locations") or [])
+            all_links = " ".join(str(loc.get("landing_page_url") or "") + " " + str(loc.get("pdf_url") or "") for loc in locations)
+            arxiv_match = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", all_links)
+            eprint_match = re.search(r"eprint\.iacr\.org/(\d{4}/\d+)", all_links)
             doi = normalize_doi(work.get("doi") or identifiers.get("doi"))
             url = (
                 best_oa.get("landing_page_url")
@@ -388,10 +391,12 @@ def fetch_openalex(
                 "venue": venue["name"],
                 "url": url,
                 "pdf_url": best_oa.get("pdf_url") or primary.get("pdf_url") or "",
+                "pdf_candidates": list(dict.fromkeys(loc.get("pdf_url") for loc in locations if str(loc.get("pdf_url") or "").startswith("https://"))),
                 "identifiers": {
                     "openalex": openalex_id,
                     "doi": doi,
-                    "arxiv": compact_identifier(identifiers.get("arxiv")) if identifiers.get("arxiv") else "",
+                    "arxiv": arxiv_match.group(1) if arxiv_match else compact_identifier(identifiers.get("arxiv")) if identifiers.get("arxiv") else "",
+                    "eprint": eprint_match.group(1) if eprint_match else "",
                 },
                 "categories": [clean_text(work.get("type"))],
                 "venue_priority": int(venue.get("priority", 0)),
@@ -523,7 +528,7 @@ def cache_is_fresh(paper: dict, config: dict, current: datetime) -> bool:
 
 
 def candidate_metadata(paper: dict) -> dict:
-    fields = {"title", "authors", "abstract", "published_at", "published_date", "date_precision", "source", "venue", "url", "pdf_url", "identifiers", "categories", "venue_priority", "security_focused_venue", "bibtex"}
+    fields = {"title", "authors", "abstract", "published_at", "published_date", "date_precision", "source", "venue", "url", "pdf_url", "pdf_candidates", "identifiers", "categories", "venue_priority", "security_focused_venue", "bibtex"}
     return {key: value for key, value in paper.items() if key in fields}
 
 
@@ -567,6 +572,14 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refres
     old_keys = seen_key_set(seen_payload)
     fresh = [paper for paper in relevant if not (set(paper["keys"]) & old_keys)]
     fresh.sort(key=lambda paper: (paper.get("published_at", ""), paper.get("relevance_score", 0)), reverse=True)
+    for paper in fresh:
+        paper["reading_track"] = "fresh"
+    backfill = []
+    if config.get("backfill", {}).get("enabled", False):
+        # Stage reserve candidates even when keyword matches exceed ten: the
+        # stricter LLM/evidence gate may reject some of the recent candidates.
+        from scripts.backfill_papers import get_backfill
+        backfill = get_backfill(session, config, current, old_keys, fresh, seen_path.parent / "backfill_catalog.json")
     return {
         "schema_version": 1,
         "fetched_at": iso_utc(current),
@@ -578,8 +591,10 @@ def run_fetch(config: dict[str, Any], current: datetime, seen_path: Path, refres
         "deduplicated_count": len(merged),
         "relevant_count": len(relevant),
         "seen_filtered_count": len(relevant) - len(fresh),
-        "count": len(fresh),
-        "papers": fresh,
+        "fresh_count": len(fresh),
+        "backfill_count": len(backfill),
+        "count": len(fresh) + len(backfill),
+        "papers": fresh + backfill,
     }
 
 
@@ -609,9 +624,10 @@ def main() -> int:
     payload = run_fetch(config, current, Path(args.seen), beijing_date(current) if args.refresh_today else "", Path(args.cache))
     write_json_atomic(args.output, payload)
     LOGGER.info(
-        "Candidate pool: %d fresh papers (%d relevant, %d already seen)",
+        "Candidate pool: %d total papers (%d recent, %d backfill, %d already seen)",
         payload["count"],
-        payload["relevant_count"],
+        payload["fresh_count"],
+        payload["backfill_count"],
         payload["seen_filtered_count"],
     )
     return 0
