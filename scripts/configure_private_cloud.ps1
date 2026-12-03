@@ -107,7 +107,7 @@ try {
         Pop-Location
     }
 
-    Write-Host 'Enter the rotated school password. It will be saved only as a GitHub Actions secret.'
+    Write-Host 'Enter values at the hidden prompts. Make sure the school password has already been rotated.'
     $secrets.CLOUDFLARE_API_TOKEN = Read-SecretText 'Cloudflare API token'
     $secrets.CLOUDFLARE_R2_ACCOUNT_ID = Read-SecretText 'Cloudflare account ID'
     $secrets.CLOUDFLARE_R2_ACCESS_KEY_ID = Read-SecretText 'R2 access key ID'
