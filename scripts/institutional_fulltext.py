@@ -169,8 +169,23 @@ def acquire_private(paper, library, ledger, allow_browser):
         if not allow_browser:
             return None, outcome
         outcome["route"] = "institution_chrome"
+        publisher_landing, published_pages = publisher_record(doi, ledger)
+        if os.getenv("PAPER_SIGNAL_BROWSER_MODE", "").casefold() == "cloud":
+            from scripts.cloud_browser import CloudLibraryBrowser
+            outcome["route"] = "institution_cloud_browser"
+            browser = CloudLibraryBrowser(ledger=ledger)
+            result = browser.download(doi, base / "institution" / slug / stamp,
+                                     publisher_landing=publisher_landing)
+            if result.status == "ok" and result.saved_path:
+                return accept(result.saved_path, "institution_cloud_browser", publisher_landing), outcome
+            outcome["status"] = result.status
+            if result.reason:
+                outcome["reason"] = result.reason
+            if result.http is not None:
+                outcome["http_status"] = result.http
+            return None, outcome
         browser = LibraryChrome(session="paper-signal-library", ledger=ledger)
-        browser.publisher_landing, published_pages = publisher_record(doi, ledger)
+        browser.publisher_landing = publisher_landing
         browser.work_dir = library / "tool-config/browser"
         browser.work_dir.mkdir(parents=True, exist_ok=True)
         ready, why = browser.available()

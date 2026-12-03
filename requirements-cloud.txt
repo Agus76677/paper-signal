@@ -1,0 +1,3 @@
+-r requirements-fulltext.txt
+playwright==1.65.3
+boto3==1.44.18

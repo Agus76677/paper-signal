@@ -1,8 +1,9 @@
 """Prevent private full-text derivatives from entering public output trees."""
 from __future__ import annotations
+import os
 from pathlib import Path
 
-PRIVATE_ROOT = Path(__file__).resolve().parents[1] / "private-library"
+PRIVATE_ROOT = Path(os.getenv("PAPER_SIGNAL_PRIVATE_LIBRARY", Path(__file__).resolve().parents[1] / "private-library")).resolve()
 
 
 def _inside(path: Path, root: Path) -> bool:

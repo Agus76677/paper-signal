@@ -1,0 +1,7 @@
+{
+  "name": "paper-signal-private-reader",
+  "private": true,
+  "devDependencies": {
+    "wrangler": "4.170.0"
+  }
+}

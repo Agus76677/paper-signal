@@ -1,0 +1,13 @@
+name = "paper-signal-private"
+main = "worker.js"
+compatibility_date = "2026-12-03"
+workers_dev = true
+
+[assets]
+directory = "../web"
+binding = "ASSETS"
+run_worker_first = ["/", "/index.html", "/api/*", "/data/*", "/assets/papers/*", "/pdf/*"]
+
+[[r2_buckets]]
+binding = "LIBRARY"
+bucket_name = "paper-signal-private"
