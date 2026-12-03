@@ -1,13 +1,34 @@
-param()
+param(
+    [string] $PythonPath,
+    [string] $LibraryPath
+)
 
 $ErrorActionPreference = 'Stop'
 $repository = 'Agus76677/paper-signal'
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$python = Join-Path $repositoryRoot '.venv-harvester\Scripts\python.exe'
-
-if (-not (Test-Path -LiteralPath $python)) {
-    throw 'Python 3.12 environment not found. Create .venv-harvester using the project setup instructions first.'
+$python = $PythonPath
+if ([string]::IsNullOrWhiteSpace($python)) {
+    $python = Join-Path $repositoryRoot '.venv-harvester\Scripts\python.exe'
 }
+elseif (-not [IO.Path]::IsPathRooted($python)) {
+    $python = Join-Path $repositoryRoot $python
+}
+if (-not (Test-Path -LiteralPath $python)) {
+    throw 'Python 3.12 environment not found. Pass -PythonPath to an existing Python 3.12 executable.'
+}
+$python = (Resolve-Path -LiteralPath $python).Path
+$library = $LibraryPath
+if ([string]::IsNullOrWhiteSpace($library)) {
+    $library = Join-Path $repositoryRoot 'private-library'
+}
+elseif (-not [IO.Path]::IsPathRooted($library)) {
+    $library = Join-Path $repositoryRoot $library
+}
+if (-not (Test-Path -LiteralPath $library -PathType Container)) {
+    throw 'Private library directory not found. Pass -LibraryPath to the existing private-library directory.'
+}
+$library = (Resolve-Path -LiteralPath $library).Path
+
 & $python -c 'import boto3' 2>$null
 if ($LASTEXITCODE -ne 0) {
     throw 'Install the R2 client first: .venv-harvester/Scripts/python.exe -m pip install boto3==1.44.18'
@@ -65,7 +86,8 @@ $environmentNames = @(
     'CLOUDFLARE_R2_ACCOUNT_ID',
     'CLOUDFLARE_R2_ACCESS_KEY_ID',
     'CLOUDFLARE_R2_SECRET_ACCESS_KEY',
-    'CLOUDFLARE_R2_BUCKET'
+    'CLOUDFLARE_R2_BUCKET',
+    'PAPER_SIGNAL_PRIVATE_LIBRARY'
 )
 $previousValues = @{}
 foreach ($name in $environmentNames) {
@@ -73,6 +95,18 @@ foreach ($name in $environmentNames) {
 }
 
 try {
+    $env:PAPER_SIGNAL_PRIVATE_LIBRARY = $library
+    Push-Location $repositoryRoot
+    try {
+        & $python -m scripts.cloud_storage inventory
+        if ($LASTEXITCODE -ne 0) {
+            throw 'Could not inventory the selected private-library directory.'
+        }
+    }
+    finally {
+        Pop-Location
+    }
+
     Write-Host 'Enter the rotated school password. It will be saved only as a GitHub Actions secret.'
     $secrets.CLOUDFLARE_API_TOKEN = Read-SecretText 'Cloudflare API token'
     $secrets.CLOUDFLARE_R2_ACCOUNT_ID = Read-SecretText 'Cloudflare account ID'
@@ -109,6 +143,7 @@ try {
     $env:CLOUDFLARE_R2_ACCESS_KEY_ID = $secrets.CLOUDFLARE_R2_ACCESS_KEY_ID
     $env:CLOUDFLARE_R2_SECRET_ACCESS_KEY = $secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY
     $env:CLOUDFLARE_R2_BUCKET = 'paper-signal-private'
+    $env:PAPER_SIGNAL_PRIVATE_LIBRARY = $library
 
     Push-Location $repositoryRoot
     try {

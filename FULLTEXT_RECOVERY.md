@@ -32,14 +32,16 @@ Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落�
 
 公共配置可用 `gh variable set INSTITUTION_NAME --body "学校官方名称" --repo Agus76677/paper-signal` 和 `gh variable set INSTITUTION_AUTH_HOSTS --body "登录域名" --repo Agus76677/paper-signal` 设置。
 
-在创建私有 bucket、Cloudflare API token 和 R2 S3 凭据，并先轮换学校密码后，运行下面的 CLI 配置脚本。它会隐藏提示输入所需值、生成会话签名密钥、用 GitHub CLI 写入 Actions secrets，然后把本机私人文献库迁移到 R2。密码和令牌不会写入命令参数、脚本文件或 shell 历史。
+在创建私有 bucket、Cloudflare API token 和 R2 S3 凭据，并先轮换学校密码后，运行下面的 CLI 配置脚本。先用已有 Python 3.12 建立隔离环境，避免改动 Windows 计划任务使用的环境。脚本会隐藏提示输入所需值、生成会话签名密钥、用 GitHub CLI 写入 Actions secrets，然后把本机私人文献库迁移到 R2。密码和令牌不会写入命令参数、脚本文件或 shell 历史。
 
 ```powershell
-.venv-harvester/Scripts/python.exe -m pip install boto3==1.44.18
-.\scripts\configure_private_cloud.ps1
+$python312 = Read-Host 'Enter the path to an existing Python 3.12 executable'
+& $python312 -m venv work/cloud-setup
+& work/cloud-setup/Scripts/python.exe -m pip install boto3==1.44.18
+.\scripts\configure_private_cloud.ps1 -PythonPath work/cloud-setup/Scripts/python.exe -LibraryPath 'path to the existing private-library directory'
 ```
 
-脚本通过当前进程环境把 R2 S3 凭据传给同步程序，进程结束时清除这些变量。它只上传 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。之后的 Actions 会自动拉取并回写这些状态。
+脚本先显示所选目录的白名单文件数和大小，再隐藏提示输入凭据；通过当前进程环境把文库路径和 R2 S3 凭据传给同步程序，进程结束时清除这些变量。它只上传所选 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。之后的 Actions 会自动拉取并回写这些状态。
 
 然后运行 `Deploy Private Paper Reader` 部署 Worker。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 需另用 `gh secret set NAME --repo Agus76677/paper-signal` 交互设置。
 

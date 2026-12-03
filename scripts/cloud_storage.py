@@ -150,7 +150,8 @@ def pull() -> int:
 
 
 def _local_files(library: Path = LIBRARY):
-    library.mkdir(parents=True, exist_ok=True)
+    if not library.is_dir():
+        return
     for path in library.rglob("*"):
         if not path.is_file():
             continue
@@ -160,6 +161,13 @@ def _local_files(library: Path = LIBRARY):
                 yield relative, path
         except (OSError, ValueError):
             continue
+
+
+def inventory(library: Path = LIBRARY) -> tuple[int, int]:
+    files = list(_local_files(library))
+    total_bytes = sum(path.stat().st_size for _, path in files)
+    print(f"Eligible private-library files: {len(files)}; total size: {total_bytes} bytes.")
+    return len(files), total_bytes
 
 
 def _pdf_index(library: Path = LIBRARY) -> dict[str, str]:
@@ -200,9 +208,14 @@ def push() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["pull", "push"])
+    parser.add_argument("action", choices=["inventory", "pull", "push"])
     args = parser.parse_args()
-    if args.action == "pull":
+    if args.action == "inventory":
+        count, _ = inventory()
+        if count == 0:
+            print("No allowlisted private-library files were found.")
+            return 1
+    elif args.action == "pull":
         pull()
     else:
         push()

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.cloud_storage import safe_local_path, syncable_path
+from scripts.cloud_storage import inventory, safe_local_path, syncable_path
 
 
 class CloudStorageSafetyTests(unittest.TestCase):
@@ -35,6 +35,18 @@ class CloudStorageSafetyTests(unittest.TestCase):
                              root / "daily/site/data/latest.json")
             with self.assertRaises(ValueError):
                 safe_local_path("../../outside.txt", root)
+
+    def test_inventory_counts_only_allowlisted_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paper = root / "papers" / "doi" / ("a" * 64 + ".pdf")
+            paper.parent.mkdir(parents=True)
+            paper.write_bytes(b"private pdf")
+            config = root / "tool-config" / ".env"
+            config.parent.mkdir(parents=True)
+            config.write_text("secret", encoding="utf-8")
+
+            self.assertEqual(inventory(root), (1, len(b"private pdf")))
 
 
 if __name__ == "__main__":
