@@ -7,7 +7,7 @@ Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落�
 1. 试论文自带的 arXiv、IACR ePrint、公开 PDF 链接和备选链接。遇到预印本站点不可用时，按编号与标题核对已配置的公开镜像。
 2. 有 DOI 时使用同一套 `auto-paper-download` 的 OpenAlex、Unpaywall、Crossref 客户端。已登记的作者稿、返回的其他开放位置和 Semantic Scholar 的精确 DOI 记录也可提供原件。每一份文件都要经过身份验证。
 3. Actions 跑完公开评级后生成 `paper-signal-fulltext` 清单，保存 14 天。清单只含公开书目信息、评审和来源。
-4. `Private Paper Library` 工作流下载这份清单，先复用 R2 中已验证的私人文献，再尝试开放全文、配置过的出版社授权接口和机构登录。出版社 API 仅限上游支持的服务。机构首篇通过校验后才继续其他 DOI。Playwright 浏览器配置仅在该次任务的临时 GitHub runner 上存在。
+4. `Private Paper Library` 工作流下载这份清单，先复用 R2 中已验证的私人文献，再尝试开放全文、配置过的出版社授权接口和机构登录。即使当天没有新清单，也会恢复 R2 并同步 GitHub Actions 中仍保留的清单，继续重试旧队列；下载仍受冷却和每次最多三篇的批次限制。出版社 API 仅限上游支持的服务。机构首篇通过校验后才继续其他 DOI。Playwright 浏览器配置仅在该次任务的临时 GitHub runner 上存在。
 5. 私人卡片使用同一套图表提取、实验证据校验和 Top 10 筛选。仅有公开摘要可评级时，卡片标明评级依据，再从当前 PDF 核对实验数据并生成读图指引。缺少合格评审的文件仍会留在私有文献库。
 6. 私人 PDF、校验回执、图像和卡片 JSON 只同步到私有 Cloudflare R2。Cloudflare Worker 用单独的阅读口令保护私人卡片和 PDF；GitHub Pages 与公开 Actions artifact 不接收这些文件。
 
