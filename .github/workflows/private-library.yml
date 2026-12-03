@@ -92,8 +92,27 @@ jobs:
             echo 'No public full-text queue artifact was attached to this run; nothing to process.'
           fi
 
-      - name: Restore private library from Cloudflare R2
+      - name: Check private cloud storage configuration
         if: steps.manifest-check.outputs.found == 'true'
+        id: cloud-config
+        env:
+          CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+        shell: bash
+        run: |
+          if [[ -z "$CLOUDFLARE_R2_ACCOUNT_ID" && -z "$CLOUDFLARE_R2_ACCESS_KEY_ID" && -z "$CLOUDFLARE_R2_SECRET_ACCESS_KEY" ]]; then
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo 'Private cloud storage is not configured. Skipping this private-library run.'
+          elif [[ -z "$CLOUDFLARE_R2_ACCOUNT_ID" || -z "$CLOUDFLARE_R2_ACCESS_KEY_ID" || -z "$CLOUDFLARE_R2_SECRET_ACCESS_KEY" ]]; then
+            echo 'Configure all three CLOUDFLARE_R2_* secrets before enabling private-library sync.'
+            exit 1
+          else
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore private library from Cloudflare R2
+        if: steps.manifest-check.outputs.found == 'true' && steps.cloud-config.outputs.ready == 'true'
         id: restore
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
@@ -103,7 +122,7 @@ jobs:
         run: python -m scripts.cloud_storage pull
 
       - name: Resolve authorized full texts and build the private issue
-        if: steps.manifest-check.outputs.found == 'true'
+        if: steps.manifest-check.outputs.found == 'true' && steps.cloud-config.outputs.ready == 'true'
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
@@ -127,7 +146,7 @@ jobs:
           --institution --tdm --batch 3
 
       - name: Save private library state and cards to R2
-        if: always() && steps.restore.outcome == 'success'
+        if: always() && steps.restore.outcome == 'success' && steps.cloud-config.outputs.ready == 'true'
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
