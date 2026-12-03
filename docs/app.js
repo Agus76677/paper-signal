@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "paper-signal:favorites:v1";
+  const replayFeed = location.pathname.startsWith("/replay/");
+  const replayPrefix = replayFeed ? "/replay/" : "";
   const state = {
     index: null,
     issue: null,
@@ -36,6 +38,11 @@
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = text;
     return node;
+  }
+
+  function feedPath(path) {
+    const normalized = String(path || "").replace(/^\/+/, "");
+    return replayFeed ? replayPrefix + normalized : path;
   }
 
   function safeLink(value) {
@@ -535,25 +542,37 @@
     const issues = Array.isArray(index.issues) ? index.issues : [];
     if (!issues.length) {
       const option = element("option", "", "尚无日报");
-      option.value = "data/latest.json";
+      option.value = feedPath("data/latest.json");
       issueSelect.append(option);
       return;
     }
     issues.forEach((issue) => {
       const option = element("option", "", issue.date);
-      option.value = issue.path;
+      option.value = feedPath(issue.path);
       issueSelect.append(option);
     });
   }
 
   async function start() {
     renderFavorites();
+    const host = location.hostname.toLowerCase();
+    const privateReader = host !== "localhost" && host !== "127.0.0.1" && !host.endsWith(".github.io");
+    if (privateReader) {
+      const switcher = element("a", "sound-toggle", replayFeed ? "每日卡片" : "补读归档");
+      switcher.href = replayFeed ? "/" : "/replay/";
+      switcher.setAttribute("aria-label", replayFeed ? "打开每日卡片流" : "打开历史补读归档");
+      document.querySelector(".topbar-tools").prepend(switcher);
+    }
+    if (replayFeed) {
+      document.title = "Paper Signal · 历史补读归档";
+      feed.setAttribute("aria-label", "历史补读论文卡片流");
+    }
     try {
-      const indexResponse = await fetch("data/index.json", { cache: "no-store" });
+      const indexResponse = await fetch(feedPath("data/index.json"), { cache: "no-store" });
       if (!indexResponse.ok) throw new Error(`目录读取失败（HTTP ${indexResponse.status}）`);
       state.index = await indexResponse.json();
       populateIssueSelect(state.index);
-      const path = issueSelect.value || "data/latest.json";
+      const path = issueSelect.value || feedPath("data/latest.json");
       await loadIssue(path);
     } catch (error) {
       feed.replaceChildren();
