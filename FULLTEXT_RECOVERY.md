@@ -1,14 +1,51 @@
 # 全文下载与私人卡片
 
-Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落和页码。公开日报每天北京时间 07:50 由 GitHub Actions 触发。本机的 Windows 任务使用已登录的 Chrome 补取机构订阅资源，并把符合原有筛选条件的论文编入私人期数。调试阶段微信总开关保持关闭。
+Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落和页码。公开日报每天北京时间 07:50 由 GitHub Actions 触发。云端私人任务随后从公开清单补取开放全文、获授权的出版社 TDM 全文和机构订阅全文，并把合格论文编入私有卡片流。调试阶段微信总开关保持关闭。
 
 ## 下载顺序
 
 1. 试论文自带的 arXiv、IACR ePrint、公开 PDF 链接和备选链接。遇到预印本站点不可用时，按编号与标题核对已配置的公开镜像。
 2. 有 DOI 时使用同一套 `auto-paper-download` 的 OpenAlex、Unpaywall、Crossref 客户端。已登记的作者稿、返回的其他开放位置和 Semantic Scholar 的精确 DOI 记录也可提供原件。每一份文件都要经过身份验证。
-3. Actions 跑完公开评级后生成 `paper-signal-fulltext` 清单，保存 14 天。清单只有公开书目信息、评审和来源，GitHub 托管机只使用公开网络。网页可照常托管在 GitHub Pages 或 Cloudflare Pages。
-4. 本机拉取清单，先复用已验证的私人文献，再尝试对应出版社授权接口，最后在用户同意后使用 Chrome 扩展。API 授权限于上游支持的出版社。本机任务共享同一份 SQLite 限速账本。机构首篇通过校验，才会继续其他 DOI。
-5. 私人卡片用同一套图表提取、实验证据校验和 Top 10 筛选。云端只读到公开输入。仅有公开摘要可评级时，本地卡片标明评级依据，并单独从当前 PDF 核对实验数值、生成读图指引。缺少合格评审的文件仍会留在文献库。
+3. Actions 跑完公开评级后生成 `paper-signal-fulltext` 清单，保存 14 天。清单只含公开书目信息、评审和来源。
+4. `Private Paper Library` 工作流下载这份清单，先复用 R2 中已验证的私人文献，再尝试开放全文、配置过的出版社授权接口和机构登录。出版社 API 仅限上游支持的服务。机构首篇通过校验后才继续其他 DOI。Playwright 浏览器配置仅在该次任务的临时 GitHub runner 上存在。
+5. 私人卡片使用同一套图表提取、实验证据校验和 Top 10 筛选。仅有公开摘要可评级时，卡片标明评级依据，再从当前 PDF 核对实验数据并生成读图指引。缺少合格评审的文件仍会留在私有文献库。
+6. 私人 PDF、校验回执、图像和卡片 JSON 只同步到私有 Cloudflare R2。Cloudflare Worker 用单独的阅读口令保护私人卡片和 PDF；GitHub Pages 与公开 Actions artifact 不接收这些文件。
+
+## 云端私人阅读的一次性配置
+
+配置完成后，日常下载、制卡和阅读不依赖 Windows 电脑。公开日报成功结束后会自动触发 `Private Paper Library`；私有阅读入口由 `Deploy Private Paper Reader` 部署。阅读地址在该部署的 Actions 运行摘要中显示。
+
+先在 Cloudflare 创建名为 `paper-signal-private` 的 **私有 R2 bucket**，保持公开访问关闭。为 GitHub Actions 建立限定到该 bucket 的 R2 S3 读写凭据；另建立仅用于 Wrangler 部署 Worker 和设置 Worker secrets 的 Cloudflare API token。不要把 R2 bucket 绑定成公开域名。Cloudflare secrets 全部未配置时，两个云端工作流会清楚跳过；配置了一部分时会报出配置不完整。
+
+在 GitHub 仓库 `Agus76677/paper-signal` 的 Settings → Secrets and variables → Actions 中配置这些 repository secrets：
+
+| Secret | 用途 |
+|---|---|
+| `CLOUDFLARE_R2_ACCOUNT_ID` | R2 与 Worker 所属 Cloudflare 账号 |
+| `CLOUDFLARE_R2_ACCESS_KEY_ID` / `CLOUDFLARE_R2_SECRET_ACCESS_KEY` | 对私有 bucket 读写的 S3 凭据 |
+| `CLOUDFLARE_API_TOKEN` | 部署 Worker、绑定 R2 并写入 Worker secrets |
+| `PRIVATE_READER_PASSWORD` | 私人网页阅读口令，至少 32 个字符 |
+| `PRIVATE_READER_SESSION_KEY` | 签名阅读会话的随机密钥，至少 32 个字符 |
+| `INSTITUTION_USERNAME` / `INSTITUTION_PASSWORD` | 学校统一身份认证账号；密码应先在学校官方入口修改，再直接录入 GitHub Secret |
+
+`INSTITUTION_NAME` 和 `INSTITUTION_AUTH_HOSTS` 放在 repository variables。后者必须列出学校登录实际使用的域名，逗号分隔；默认只允许 `nudt.edu.cn` 及其子域名。首次运行应核对认证跳转域名，再添加精确需要的学校域名。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 只在你持有对应授权时配置。
+
+公共配置可用 `gh variable set INSTITUTION_NAME --body "学校官方名称" --repo Agus76677/paper-signal` 和 `gh variable set INSTITUTION_AUTH_HOSTS --body "登录域名" --repo Agus76677/paper-signal` 设置。
+
+在创建私有 bucket、Cloudflare API token 和 R2 S3 凭据，并先轮换学校密码后，运行下面的 CLI 配置脚本。先用已有 Python 3.12 建立隔离环境，避免改动 Windows 计划任务使用的环境。脚本会隐藏提示输入所需值、生成会话签名密钥、用 GitHub CLI 写入 Actions secrets，然后把本机私人文献库迁移到 R2。密码和令牌不会写入命令参数、脚本文件或 shell 历史。
+
+```powershell
+$python312 = Read-Host 'Enter the path to an existing Python 3.12 executable'
+& $python312 -m venv work/cloud-setup
+& work/cloud-setup/Scripts/python.exe -m pip install boto3==1.44.18
+.\scripts\configure_private_cloud.ps1 -PythonPath work/cloud-setup/Scripts/python.exe -LibraryPath 'path to the existing private-library directory'
+```
+
+脚本先显示所选目录的白名单文件数和大小，再隐藏提示输入凭据；通过当前进程环境把文库路径和 R2 S3 凭据传给同步程序，进程结束时清除这些变量。它只上传所选 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。之后的 Actions 会自动拉取并回写这些状态。
+
+然后运行 `Deploy Private Paper Reader` 部署 Worker。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 需另用 `gh secret set NAME --repo Agus76677/paper-signal` 交互设置。
+
+**登录边界：**自动化只在 `INSTITUTION_AUTH_HOSTS` 允许的学校域名填写账号。遇到验证码、MFA、未允许域名或认证流程变化时会记录状态并停止该次机构下载；不会尝试绕过挑战。开放全文和已授权 TDM 仍可继续处理。学校若要求每次新设备登录都进行人工二次认证，便无法无人值守地下载该批订阅全文。
 
 ## 安装与本地设置
 

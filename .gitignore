@@ -6,6 +6,9 @@ __pycache__/
 .venv/
 venv/
 .venv-harvester/
+node_modules/
+.wrangler/
+*.dev.vars
 
 # Private full texts, institutional session settings and original receipts.
 # This library is retained locally; it must never enter public Git/Pages.

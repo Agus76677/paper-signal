@@ -1,6 +1,6 @@
 # Paper Signal：每日顶刊与预印本论文卡片流
 
-面向 **抗量子密码（PQC）硬件加速**、**FHE / 隐私计算**与**密态大模型推理**的零服务器自动化早报。每天北京时间 07:50 从真实学术源取回严格时间窗内的新论文，持久去重，经 LLM 克制地评为 0—3 星，只保留 Top 10，生成手机竖屏静态卡片流并通过已配置的微信渠道推送。
+面向 **抗量子密码（PQC）硬件加速**、**FHE / 隐私计算**与**密态大模型推理**的自动化早报。每天北京时间 07:50 从真实学术源取回严格时间窗内的新论文，持久去重，经 LLM 克制地评为 0—3 星，只保留 Top 10，生成手机竖屏静态卡片流并通过已配置的微信渠道推送。
 
 在线入口：[每日论文卡片流](https://agus76677.github.io/paper-signal/) · [Actions 运行记录](https://github.com/Agus76677/paper-signal/actions)
 
@@ -17,6 +17,8 @@
 ```text
 .
 ├─ .github/workflows/daily.yml   # 07:50 抓取、评级、部署、推送
+├─ .github/workflows/private-library.yml # 云端补读并同步私有卡片库
+├─ .github/workflows/deploy-private-reader.yml # 部署口令保护的私人阅读 Worker
 ├─ config.yaml                   # 关键词、来源、顶刊、模型与时间窗
 ├─ data/
 │  ├─ seen_papers.json           # 永久去重账本
@@ -38,6 +40,8 @@
 ├─ docs/                         # GitHub Pages / Cloudflare Pages 发布目录
 └─ tests/fixtures/               # 离线测试论文
 ```
+
+公开日报完成后，云端私人任务可在 GitHub Actions runner 上补取开放全文、已授权 TDM 全文和学校订阅全文，并把私人卡片与 PDF 放在私有 Cloudflare R2。私人阅读 Worker 使用独立口令保护卡片、原图和 PDF。完成一次性 Cloudflare、GitHub Secrets 与私有文献库迁移后，日常过程不依赖 Windows 电脑。学校认证遇到验证码、MFA 或未知登录域名时会安全停止；配置和首次迁移步骤见 [全文下载与私人卡片](FULLTEXT_RECOVERY.md)。
 
 数据链路：
 

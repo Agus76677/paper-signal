@@ -93,7 +93,7 @@ def verified_receipt(library, paper, desired="", institution_only=False):
         if not re.fullmatch("[a-f0-9]{64}", p.stem):
             continue
         r = read_json(p)
-        if institution_only and r["source"]["route"] != "institution_chrome":
+        if institution_only and r["source"]["route"] not in {"institution_chrome", "institution_cloud_browser"}:
             continue
         verified = r["verification"]
         path = private_path(Path(r["pdf_path"]), library)
@@ -266,7 +266,7 @@ def run(args):
                         due = False
                     if attempt["route"] != "none":
                         attempted += 1
-                    if receipt and doi == PILOT and receipt["source"]["route"] == "institution_chrome":
+                    if receipt and doi == PILOT and receipt["source"]["route"] in {"institution_chrome", "institution_cloud_browser"}:
                         pilot = receipt
                 if receipt:
                     card = make_private_card(p, receipt, library, data_dir)

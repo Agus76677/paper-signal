@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-LIBRARY = ROOT / "private-library"
+LIBRARY = Path(os.getenv("PAPER_SIGNAL_PRIVATE_LIBRARY", ROOT / "private-library")).resolve()
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.common import canonical_key, load_config, make_session, write_json_atomic
