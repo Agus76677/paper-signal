@@ -47,13 +47,14 @@ foreach ($name in $secretNames) {
 
 公共配置可用 `gh variable set INSTITUTION_NAME --body "学校官方名称" --repo Agus76677/paper-signal` 和 `gh variable set INSTITUTION_AUTH_HOSTS --body "登录域名" --repo Agus76677/paper-signal` 设置。
 
-启用后，先运行 `Deploy Private Paper Reader` 完成 Worker 部署。然后在可信本机上检查现有私有库并作一次迁移：
+启用后，先运行 `Deploy Private Paper Reader` 完成 Worker 部署。再安装一次 R2 客户端并在可信本机上迁移现有私有库：
 
 ```powershell
-python -m scripts.cloud_storage push
+.venv-harvester/Scripts/python.exe -m pip install boto3==1.44.18
+.\scripts\migrate_private_library.ps1
 ```
 
-该命令只上传 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。首次迁移会包含现有 PDF 和私人回执。常规云端任务之后会自动拉取并回写这些状态。未完成迁移时，云端只能从之后生成的清单开始积累私人库。
+迁移脚本会在终端隐藏提示 Cloudflare Account ID 和 R2 S3 凭据，只在当前进程环境中使用，不写入文件、脚本或命令历史。它只上传 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。常规云端任务之后会自动拉取并回写这些状态。未完成迁移时，云端只能从之后生成的清单开始积累私人库。
 
 **登录边界：**自动化只在 `INSTITUTION_AUTH_HOSTS` 允许的学校域名填写账号。遇到验证码、MFA、未允许域名或认证流程变化时会记录状态并停止该次机构下载；不会尝试绕过挑战。开放全文和已授权 TDM 仍可继续处理。学校若要求每次新设备登录都进行人工二次认证，便无法无人值守地下载该批订阅全文。
 
