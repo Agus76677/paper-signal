@@ -71,17 +71,35 @@ jobs:
             --jq 'select(.name == "Daily Paper Signal" and .conclusion == "success" and .head_branch == "main" and .head_repository.full_name == .repository.full_name) | .id' \
             | grep -Fx "$SOURCE_RUN_ID"
 
+      - name: Check for the public candidate manifest artifact
+        id: artifact-check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          artifact_ids=$(gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name == "paper-signal-fulltext" and .expired == false) | .id')
+          if [[ -n "$artifact_ids" ]]; then
+            echo 'found=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'found=false' >> "$GITHUB_OUTPUT"
+            echo 'This Daily Paper Signal run has no private full-text queue; nothing to process.'
+          fi
+
       - name: Download the public candidate manifest
+        if: steps.artifact-check.outputs.found == 'true'
         id: manifest
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: paper-signal-fulltext
           path: work/private-queue
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id || inputs.run_id }}
-          if-no-files-found: ignore
 
       - name: Confirm the manifest exists
+        if: steps.artifact-check.outputs.found == 'true'
         id: manifest-check
         shell: bash
         run: |
