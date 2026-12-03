@@ -86,6 +86,23 @@ def sync_manifests(queue_dir, repo, replay=False):
             write_json_atomic(dest, data)
 
 
+def prepare_queue(args, queue_dir, repo):
+    if args.manifest:
+        m = manifest(args.manifest)
+        if bool(m["public_issue"].get("source_meta", {}).get("replay")) != args.replay:
+            raise ValueError("Replay manifests must use --replay and daily manifests must use the daily library")
+        write_json_atomic(queue_dir / (m["date"] + ".json"), m)
+
+    if not args.manifest or getattr(args, "sync_history", False):
+        try:
+            sync_manifests(queue_dir, repo, args.replay)
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            print("GitHub queue sync deferred:", type(exc).__name__, file=sys.stderr)
+            if not list(queue_dir.glob("*.json")):
+                return 2
+    return 0
+
+
 def verified_receipt(library, paper, desired="", institution_only=False):
     folder = library / "receipts" / library_slug(paper)
     receipts = []
@@ -193,18 +210,8 @@ def run(args):
     repo = args.repo
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
         raise ValueError("Expected GitHub owner/repository")
-    if args.manifest:
-        m = manifest(args.manifest)
-        if bool(m["public_issue"].get("source_meta", {}).get("replay")) != args.replay:
-            raise ValueError("Replay manifests must use --replay and daily manifests must use the daily library")
-        write_json_atomic(queue_dir / (m["date"] + ".json"), m)
-    else:
-        try:
-            sync_manifests(queue_dir, repo, args.replay)
-        except (OSError, subprocess.SubprocessError, ValueError) as exc:
-            print("GitHub queue sync deferred:", type(exc).__name__, file=sys.stderr)
-            if not list(queue_dir.glob("*.json")):
-                return 2
+    if prepare_queue(args, queue_dir, repo):
+        return 2
     latest_by_date = {}
     for p in queue_dir.glob("*.json"):
         m = manifest(p)
@@ -310,6 +317,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--repo", default="Agus76677/paper-signal")
     p.add_argument("--manifest", type=Path)
+    p.add_argument("--sync-history", action="store_true",
+                   help="Also import retained full-text queue artifacts from GitHub Actions")
     p.add_argument("--replay", action="store_true", help="Build a separate private preview")
     p.add_argument("--institution", action="store_true", help="Use the opted-in Chrome extension")
     p.add_argument("--tdm", action="store_true", help="Try configured publisher API grants")

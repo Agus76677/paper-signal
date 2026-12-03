@@ -111,7 +111,7 @@ jobs:
           fi
 
       - name: Check private cloud storage configuration
-        if: steps.manifest-check.outputs.found == 'true'
+        if: steps.artifact-check.outcome == 'success'
         id: cloud-config
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
@@ -130,7 +130,7 @@ jobs:
           fi
 
       - name: Restore private library from Cloudflare R2
-        if: steps.manifest-check.outputs.found == 'true' && steps.cloud-config.outputs.ready == 'true'
+        if: steps.cloud-config.outputs.ready == 'true'
         id: restore
         env:
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
@@ -142,6 +142,7 @@ jobs:
       - name: Resolve authorized full texts and build the private issue
         if: steps.manifest-check.outputs.found == 'true' && steps.cloud-config.outputs.ready == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
           CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
@@ -161,6 +162,30 @@ jobs:
           python -m scripts.library_worker
           --repo Agus76677/paper-signal
           --manifest work/private-queue/fulltext-queue.json
+          --institution --tdm --batch 3 --sync-history
+
+      - name: Retry retained queues on empty days
+        if: steps.cloud-config.outputs.ready == 'true' && steps.manifest-check.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_BUCKET: paper-signal-private
+          INSTITUTION_USERNAME: ${{ secrets.INSTITUTION_USERNAME }}
+          INSTITUTION_PASSWORD: ${{ secrets.INSTITUTION_PASSWORD }}
+          INSTITUTION_NAME: ${{ vars.INSTITUTION_NAME }}
+          INSTITUTION_AUTH_HOSTS: ${{ vars.INSTITUTION_AUTH_HOSTS || 'nudt.edu.cn' }}
+          PAPER_SIGNAL_BROWSER_MODE: cloud
+          ELSEVIER_API_KEY: ${{ secrets.ELSEVIER_API_KEY }}
+          WILEY_TDM_TOKEN: ${{ secrets.WILEY_TDM_TOKEN }}
+          SPRINGER_API_KEY: ${{ secrets.SPRINGER_API_KEY }}
+          OPENALEX_MAILTO: ${{ secrets.OPENALEX_MAILTO || vars.OPENALEX_MAILTO }}
+          UNPAYWALL_EMAIL: ${{ secrets.OPENALEX_MAILTO || vars.OPENALEX_MAILTO }}
+          CROSSREF_MAILTO: ${{ secrets.OPENALEX_MAILTO || vars.OPENALEX_MAILTO }}
+        run: >-
+          python -m scripts.library_worker
+          --repo Agus76677/paper-signal
           --institution --tdm --batch 3
 
       - name: Save private library state and cards to R2
