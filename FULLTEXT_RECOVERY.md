@@ -13,7 +13,7 @@ Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落�
 
 ## 云端私人阅读的一次性配置
 
-配置完成后，日常下载、制卡和阅读不依赖 Windows 电脑。公开日报成功结束后会自动触发 `Private Paper Library`；私有阅读入口由 `Deploy Private Paper Reader` 部署。阅读地址在该部署的 Actions 运行摘要中显示。
+配置完成后，日常下载、制卡和阅读不依赖 Windows 电脑。公开日报成功结束后会自动触发 `Private Paper Library`；私有阅读入口由 `Deploy Private Paper Reader` 部署。阅读器根路径展示每日卡片，`/replay/` 展示历史补读归档；每日数据尚未生成时，根路径会自动打开补读归档。阅读地址在该部署的 Actions 运行摘要中显示。
 
 先在 Cloudflare 创建名为 `paper-signal-private` 的 **私有 R2 bucket**，保持公开访问关闭。为 GitHub Actions 建立限定到该 bucket 的 R2 S3 读写凭据；另建立仅用于 Wrangler 部署 Worker 和设置 Worker secrets 的 Cloudflare API token。不要把 R2 bucket 绑定成公开域名。Cloudflare secrets 全部未配置时，两个云端工作流会清楚跳过；配置了一部分时会报出配置不完整。
 

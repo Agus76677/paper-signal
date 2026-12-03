@@ -121,6 +121,10 @@ async function handle(request, env) {
   const url = new URL(request.url);
   const path = decodeURIComponent(url.pathname);
 
+  if (path === "/replay") {
+    return privateResponse(null, 308, {Location: new URL("/replay/", url).href});
+  }
+
   if (path === "/api/login" && request.method === "POST") {
     if (request.headers.get("Origin") !== url.origin) return privateResponse("Forbidden", 403);
     if (!env.PRIVATE_READER_PASSWORD || env.PRIVATE_READER_PASSWORD.length < 32 || !env.PRIVATE_READER_SESSION_KEY) {
@@ -147,25 +151,41 @@ async function handle(request, env) {
     return new Response("{}", {status: 200, headers});
   }
 
-  if (path === "/" || path === "/index.html") {
-    if (!await validSession(request, env)) return privateResponse(loginPage(url.searchParams.get("next") || "/"), 200, {"Content-Type": "text/html; charset=utf-8"});
-    return env.ASSETS.fetch(request);
+  if (path === "/" || path === "/index.html" || path === "/replay/" || path === "/replay/index.html") {
+    const next = path.startsWith("/replay/") ? "/replay/" : url.searchParams.get("next") || "/";
+    if (!await validSession(request, env)) return privateResponse(loginPage(next), 200, {"Content-Type": "text/html; charset=utf-8"});
+    if ((path === "/" || path === "/index.html") &&
+        !await env.LIBRARY.head("paper-signal/private-library/daily/site/data/index.json") &&
+        await env.LIBRARY.head("paper-signal/private-library/replay/site/data/index.json")) {
+      return privateResponse(null, 302, {Location: new URL("/replay/", url).href});
+    }
+    const assetURL = new URL(url);
+    if (path.startsWith("/replay/")) assetURL.pathname = "/";
+    return env.ASSETS.fetch(new Request(assetURL, request));
   }
 
-  const privateData = path === "/data/latest.json" || path === "/data/index.json" ||
-    /^\/data\/archive\/\d{4}-\d{2}-\d{2}\.json$/.test(path);
-  const privateImage = /^\/assets\/papers\/[A-Za-z0-9._-]+\.jpe?g$/i.test(path);
-  const pdfMatch = /^\/pdf\/([a-f0-9]{64})\.pdf$/.exec(path);
+  const replay = path.startsWith("/replay/");
+  const feedPath = replay ? path.slice("/replay".length) : path;
+  const privateData = feedPath === "/data/latest.json" || feedPath === "/data/index.json" ||
+    /^\/data\/archive\/\d{4}-\d{2}-\d{2}\.json$/.test(feedPath);
+  const privateImage = /^\/assets\/papers\/[A-Za-z0-9._-]+\.jpe?g$/i.test(feedPath);
+  const pdfMatch = /^\/pdf\/([a-f0-9]{64})\.pdf$/.exec(feedPath);
   if (privateData || privateImage || pdfMatch) {
     if (!await validSession(request, env)) return privateResponse("Unauthorized", 401);
     if (request.method !== "GET" && request.method !== "HEAD") return privateResponse("Method not allowed", 405);
-    if (privateData) return serveR2(request, env, `paper-signal/private-library/daily/site${path}`);
-    if (privateImage) return serveR2(request, env, `paper-signal/private-library/daily/site${path}`);
+    const edition = replay ? "replay" : "daily";
+    if (privateData) return serveR2(request, env, `paper-signal/private-library/${edition}/site${feedPath}`);
+    if (privateImage) return serveR2(request, env, `paper-signal/private-library/${edition}/site${feedPath}`);
     const key = await pdfKey(env, pdfMatch[1]);
     return key ? serveR2(request, env, key, true) : privateResponse("Not found", 404);
   }
 
   if (path.startsWith("/api/")) return privateResponse("Not found", 404);
+  if (replay) {
+    const assetURL = new URL(url);
+    assetURL.pathname = feedPath || "/";
+    return env.ASSETS.fetch(new Request(assetURL, request));
+  }
   return env.ASSETS.fetch(request);
 }
 
