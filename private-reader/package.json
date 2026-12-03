@@ -1,6 +1,9 @@
 {
   "name": "paper-signal-private-reader",
   "private": true,
+  "scripts": {
+    "test": "node --test worker.test.mjs"
+  },
   "devDependencies": {
     "wrangler": "4.170.0"
   }
