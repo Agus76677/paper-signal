@@ -1,0 +1,1889 @@
+{
+  "schema_version": 2,
+  "debug_mode": true,
+  "date": "2026-12-04",
+  "generated_at": "2026-12-03T22:27:57.241013Z",
+  "count": 10,
+  "distribution": {
+    "0": 0,
+    "1": 0,
+    "2": 10,
+    "3": 0
+  },
+  "ranking": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "failed_count": 1,
+    "failed_ids": [
+      "doi:10.46586/tches.v2026.i2.495-519"
+    ]
+  },
+  "source_meta": {
+    "schema_version": 1,
+    "fetched_at": "2026-12-03T22:21:28.048535Z",
+    "source_counts": {
+      "IACR ePrint": 0,
+      "arXiv": 1,
+      "TCHES": 0,
+      "OpenAlex": 0
+    },
+    "source_errors": {},
+    "source_warnings": {
+      "ranking": "1 candidate(s) failed validation and were excluded without marking seen"
+    },
+    "raw_count": 1,
+    "cached_count": 2,
+    "deduplicated_count": 2,
+    "relevant_count": 2,
+    "seen_filtered_count": 1,
+    "fresh_count": 1,
+    "backfill_count": 22,
+    "count": 23,
+    "enrichment_version": 3,
+    "unavailable_backfill_excluded": 8
+  },
+  "reading_mix": {
+    "fresh": 0,
+    "backfill": 10
+  },
+  "selection": {
+    "pqc": 8,
+    "fhe": 2,
+    "hardware": 10,
+    "policy": {
+      "max_theory_papers": 1,
+      "require_pqc_title_or_hardware": true,
+      "max_fhe_papers": 2,
+      "max_fhe_fraction": 0.35,
+      "include_zero_stars": false,
+      "pqc_keywords": [
+        "post-quantum",
+        "post quantum",
+        "PQC",
+        "lattice",
+        "ML-KEM",
+        "Kyber",
+        "ML-DSA",
+        "Dilithium",
+        "Falcon",
+        "FrodoKEM",
+        "plain-LWE",
+        "unstructured lattice",
+        "HQC",
+        "Classic McEliece",
+        "SLH-DSA",
+        "SPHINCS+",
+        "NGCC",
+        "SCloud+",
+        "NTRU",
+        "HAWK",
+        "MAYO",
+        "SQIsign",
+        "isogeny",
+        "code-based cryptography",
+        "LWE",
+        "LWR",
+        "SIS"
+      ],
+      "fhe_keywords": [
+        "homomorphic encryption",
+        "FHE",
+        "CKKS",
+        "BFV",
+        "BGV",
+        "TFHE",
+        "encrypted LLM",
+        "private inference"
+      ],
+      "hardware_keywords": [
+        "FPGA",
+        "ASIC",
+        "hardware",
+        "accelerator",
+        "NTT",
+        "number theoretic transform",
+        "permutation network",
+        "conflict-free",
+        "RISC-V",
+        "systolic",
+        "HBM",
+        "LUT",
+        "BRAM",
+        "DSP",
+        "chip",
+        "silicon",
+        "side-channel",
+        "masking",
+        "fault injection",
+        "shuffling",
+        "crypto-agility"
+      ]
+    }
+  },
+  "papers": [
+    {
+      "title": "PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC",
+      "authors": [
+        "Antonio Ras",
+        "Antoine Loiseau",
+        "Mikaël Carmona",
+        "Simon Pontié",
+        "Guénaël Renault",
+        "Benjamin Smith",
+        "Emanuele Valea"
+      ],
+      "abstract": "The transition to quantum-safe key agreement has begun: NIST has standardized ML-KEM and selected HQC for future standardization. The relative immaturity of these schemes encourages crypto-agile implementations, to facilitate resilient transitions to and between them. Intelligent crypto-agility requires efficient sharing strategies to compute operations from different cryptosystems using the same resources. This is particularly challenging for cryptosystems with distinct mathematical foundations, like lattice-based ML-KEM and code-based HQC.We introduce PHOENIX, the first crypto-agile hardware coprocessor for latticeand code-based cryptosystems—specifically, ML-KEM and HQC, at all three NIST security levels—with an effective agile sharing strategy. PHOENIX accelerates polynomial multiplication, which is the main operation in both cryptosystems, and the current bottleneck of HQC. To maximise sharing, we replace HQC’s Karatsubabased polynomial multiplication with the Frobenius Additive FFT (FAFFT), which is similar on an abstract level to ML-KEM’s Number Theoretic Transform (NTT). In hardware, our sharing strategy for the FAFFT and NTT is based on a new SuperButterfly unit that seamlessly switches between these two FFT variants over completely different rings. We have integrated PHOENIX in a real System-on-Chip FPGA scenario, where our performance measurements show that efficient cryptoagility for lattice- and code-based KEMs can be achieved with low overhead.",
+      "published_at": "2026-07-17T00:00:00Z",
+      "published_date": "2026-07-17",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2026.i3.1228-1255",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698"
+      ],
+      "identifiers": {
+        "openalex": "W7169499223",
+        "doi": "10.46586/tches.v2026.i3.1228-1255",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Ras2026385237,\n  title = {PHOENIX: Crypto-Agile Hardware Sharing for ML-KEM and HQC},\n  author = {Antonio Ras and Antoine Loiseau and Mikaël Carmona and Simon Pontié and Guénaël Renault and Benjamin Smith and Emanuele Valea},\n  year = {2026},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2026.i3.1228-1255},\n  doi = {10.46586/tches.v2026.i3.1228-1255}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "lattice",
+        "ML-KEM",
+        "HQC",
+        "FPGA",
+        "NTT",
+        "number theoretic transform",
+        "crypto-agility"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.46586/tches.v2026.i3.1228-1255",
+        "openalex:w7169499223",
+        "title:3852378831428c5d1afc230b"
+      ],
+      "id": "doi:10.46586/tches.v2026.i3.1228-1255",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+      "fulltext_status": "available",
+      "pdf_sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+      "pdf_pages": 28,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+        "version": "unknown",
+        "record": "",
+        "sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+        "pages": 28,
+        "downloaded_at": "2026-12-03T22:22:42.808935Z"
+      },
+      "figures": [
+        {
+          "id": "p7-figure-1",
+          "status": "available",
+          "path": "assets/papers/6d69065d19dec630dadd6e06-p7-1.jpg",
+          "page": 7,
+          "kind": "figure_excerpt",
+          "label": "Figure 3: · PDF 第 7 页",
+          "caption": "Figure 3: SuperButterfly hardware architecture.",
+          "width": 810,
+          "height": 606,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+          "source_version": "unknown",
+          "pdf_sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+          "explanation": "图3展示了SuperButterfly单元（SBU）的硬件架构，包含多个运算模块（COMP1~COMP4）及多路选择器。读者应关注其如何通过数据通路复用同时支持32位HQC运算与双16位并行ML-KEM运算。"
+        },
+        {
+          "id": "p9-figure-2",
+          "status": "available",
+          "path": "assets/papers/6d69065d19dec630dadd6e06-p9-2.jpg",
+          "page": 9,
+          "kind": "figure_excerpt",
+          "label": "Figure 4: · PDF 第 9 页",
+          "caption": "Figure 4: SuperButterfly configurations for NTT multiplication.",
+          "width": 811,
+          "height": 606,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+          "source_version": "unknown",
+          "pdf_sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+          "explanation": "图4详细列出了SuperButterfly在ML-KEM的NTT、INTT以及PWM0/PWM1各种模式下的具体配置数据流。灰色线条表示处于非激活状态的旁路或未用模块。"
+        },
+        {
+          "id": "p10-figure-3",
+          "status": "available",
+          "path": "assets/papers/6d69065d19dec630dadd6e06-p10-3.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 10 页",
+          "caption": "Figure 5: SuperButterfly configurations for FAFFT multiplication. PWM is much simpler here than in the NTT: only a carryless modular multiplication is used.",
+          "width": 811,
+          "height": 629,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+          "source_version": "unknown",
+          "pdf_sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+          "explanation": "图5展示了SuperButterfly在FAFFT乘法（FFTLCH、IFFTLCH、PWMLCH）下的配置结构。读者可对比图4，理解其在无进位模乘上的简化控制逻辑。"
+        }
+      ],
+      "figure": {
+        "id": "p7-figure-1",
+        "status": "available",
+        "path": "assets/papers/6d69065d19dec630dadd6e06-p7-1.jpg",
+        "page": 7,
+        "kind": "figure_excerpt",
+        "label": "Figure 3: · PDF 第 7 页",
+        "caption": "Figure 3: SuperButterfly hardware architecture.",
+        "width": 810,
+        "height": 606,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13148/12698",
+        "source_version": "unknown",
+        "pdf_sha256": "6d69065d19dec630dadd6e06714fe3ce90093043c221776b5a1f02e66631a292",
+        "explanation": "图3展示了SuperButterfly单元（SBU）的硬件架构，包含多个运算模块（COMP1~COMP4）及多路选择器。读者应关注其如何通过数据通路复用同时支持32位HQC运算与双16位并行ML-KEM运算。"
+      },
+      "stars": 2,
+      "title_zh": "PHOENIX：面向ML-KEM与HQC的加密敏捷硬件共享架构",
+      "tags": [
+        "Crypto-Agility",
+        "PQC Hardware",
+        "FPGA Accelerator"
+      ],
+      "summary": "针对后量子密码学中网格基ML-KEM与编码基HQC需要共存以实现安全过渡的挑战，该论文提出了PHOENIX，这是首个面向这两种不同数学基础的密码体制的加密敏捷硬件协处理器。为了实现最大化的资源共享，作者将HQC的Karatsuba多项式乘法替换为与ML-KEM的NTT在抽象层面上相似的Frobenius加性FFT（FAFFT）。硬件上设计了全新的SuperButterfly单元，能够完全跨不同环无缝切换这两种FFT变体。在Artix-7等FPGA上的实测表明，该加密敏捷协处理器以极低的面积开销实现了高效的复合加速。",
+      "highlight": "设计了首个同时支持格基ML-KEM与编码基HQC的加密敏捷多项式乘法硬件架构，通过SuperButterfly单元实现了NTT与FAFFT的双模高效共享。",
+      "pain_point": "ML-KEM与HQC采用截然不同的数学底层（多项式环与有限域线性码），传统方案若直接堆叠会导致巨大的硬件面积开销和通信瓶颈。",
+      "innovation": "引入了SuperButterfly可配置数字电路，将HQC的FAFFT与ML-KEM的NTT算子在统一流水线中复用，并通过优化的定制指令集与存储管理策略减少片上开销。",
+      "metrics": "在Xilinx Artix-7 FPGA上最高工作频率达147 MHz，单次NTT加速消耗3861 LUTs、2528 FFs、8.5 BRAMs、4 DSPs，总SEC为3381。",
+      "gold_reason": "在TCHES上发表的扎实硬件架构工作，成功解决了异构PQC体制间的硬件资源共享与加密敏捷性难题，具有极高的硬件复用参考价值。",
+      "focus": "pqc_hardware",
+      "hardware_note": "该设计对FPGA研究者极具价值：通过精巧的复用逻辑将两种异构密码算法（NTT与FAFFT）收敛到同一物理蝶形单元中。数据流采用了双端口BRAM的ping-pong存储方案，通过流水线阶段同步处理12位/32位混合位宽，展示了极佳的异构密码硬件折衷。",
+      "experiments": [
+        {
+          "metric": "Slice Equivalent Cost (SEC)",
+          "value": "3381",
+          "baseline": "",
+          "conditions": "Xilinx Artix-7 FPGA, 147 MHz",
+          "evidence_quote": "This work 3861 2528 8.5 4 3381 232 147 1.57 5336 1",
+          "page": 16,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "Single NTT Latency / Cycles",
+          "value": "232 cycles",
+          "baseline": "",
+          "conditions": "Artix-7 FPGA, 147 MHz",
+          "evidence_quote": "This work 3861 2528 8.5 4 3381 232 147 1.57 5336 1",
+          "page": 16,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "ML-KEM-512 Encapsulation Speedup",
+          "value": "1.46×",
+          "baseline": "",
+          "conditions": "RISC-V CV32E40P HW-SW codesign",
+          "evidence_quote": "This Work RISC-V SW 1,021,379 – 1,123,585 – 1,328,327 – CV32E40P HW-SW 786,312 1.30×767,053 1.46×803,877 1.65×",
+          "page": 20,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": []
+    },
+    {
+      "title": "A Framework for designing High-Order Side-Channel Protected Hardware Implementations of ML-KEM",
+      "authors": [
+        "Eros Camacho-Ruiz",
+        "Pablo Navarro-Torrero",
+        "Alejandro Cabrera Aldaya"
+      ],
+      "abstract": "ML-KEM (formerly Kyber) has recently been adopted as FIPS 203 in the NIST Post-Quantum Cryptography standardization process. While existing hardware implementations primarily optimize for performance, they often lack protections against side-channel attacks. We introduce HOPE-MLKEM, a framework that includes the first configurable, open, and full-hardware implementation of ML-KEM with integrated high-order protection against timing and power side-channel attacks. Our modular architecture supports all security levels and operations, incorporating optimized building blocks for polynomial arithmetic, modular multiplication, and programmable control logic. At the same time, this methodology enables the seamless integration of masking countermeasures up to high orders. We evaluated HOPE-MLKEM on FPGA and ASIC platforms, achieving competitive results compared to state-ofthe- art unprotected designs while providing resistance against high-order side-channel attacks. Beyond its technical contributions, HOPE-MLKEM is released as an opensource framework to foster community-driven exploration of design choices, leakage evaluation, and hardware optimizations.",
+      "published_at": "2026-04-23T00:00:00Z",
+      "published_date": "2026-04-23",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2026.i2.272-295",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516"
+      ],
+      "identifiers": {
+        "openalex": "W7155402690",
+        "doi": "10.46586/tches.v2026.i2.272-295",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{CamachoRuiz20260c4a54,\n  title = {A Framework for designing High-Order Side-Channel Protected Hardware Implementations of ML-KEM},\n  author = {Eros Camacho-Ruiz and Pablo Navarro-Torrero and Alejandro Cabrera Aldaya},\n  year = {2026},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2026.i2.272-295},\n  doi = {10.46586/tches.v2026.i2.272-295}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "ML-KEM",
+        "Kyber",
+        "FPGA",
+        "ASIC",
+        "side-channel",
+        "masking"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.46586/tches.v2026.i2.272-295",
+        "openalex:w7155402690",
+        "title:0c4a54cc3a3a91c980f374bc"
+      ],
+      "id": "doi:10.46586/tches.v2026.i2.272-295",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+      "fulltext_status": "available",
+      "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+      "pdf_pages": 24,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+        "version": "unknown",
+        "record": "",
+        "sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+        "pages": 24,
+        "downloaded_at": "2026-12-03T22:22:48.664315Z"
+      },
+      "figures": [
+        {
+          "id": "p6-figure-1",
+          "status": "available",
+          "path": "assets/papers/28aefacc8c0e72bb716d1ea7-p6-1.jpg",
+          "page": 6,
+          "kind": "figure_excerpt",
+          "label": "Figure 3: · PDF 第 6 页",
+          "caption": "Figure 3: Top-level design of the Butterfly Unit",
+          "width": 552,
+          "height": 355,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+          "source_version": "unknown",
+          "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+          "explanation": "图3展示了蝶形运算单元（BU）的顶层设计，包括两个双端口RAM组成的ping-pong结构、控制单元以及ROM Z。读者应重点观察其如何通过双RAM并行访问加速多项式算术。"
+        },
+        {
+          "id": "p10-figure-2",
+          "status": "available",
+          "path": "assets/papers/28aefacc8c0e72bb716d1ea7-p10-2.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 10 页",
+          "caption": "Figure 5: Arithmetic unit of the Butterfly Unit. In gray the original datapath to perform NTT and INTT. In red included modifications to perform the PWM, while in blue the modifications to perform either ADD or SUB. The table indicates the Multiplexer control.",
+          "width": 811,
+          "height": 541,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+          "source_version": "unknown",
+          "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+          "explanation": "图5展示了蝶形单元内部算术逻辑的9级流水线结构，并用不同颜色区分了NTT、PWM以及加减法（ADD/SUB）的复用逻辑。"
+        },
+        {
+          "id": "p17-figure-3",
+          "status": "available",
+          "path": "assets/papers/28aefacc8c0e72bb716d1ea7-p17-3.jpg",
+          "page": 17,
+          "kind": "figure_excerpt",
+          "label": "Figure 8: · PDF 第 17 页",
+          "caption": "Figure 8: Detailed dataflow of the masked architecture. Blue regions indicate public domains; Red regions indicate sensitive domains. The control logic has been removed to ease the understanding the dataflow.",
+          "width": 811,
+          "height": 488,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+          "source_version": "unknown",
+          "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+          "explanation": "图8展示了掩码架构的详细数据流。蓝色代表公共域，红色代表敏感掩码域。读者应注意编码器（Encoder）处唯一的份额重组交汇点。"
+        }
+      ],
+      "figure": {
+        "id": "p6-figure-1",
+        "status": "available",
+        "path": "assets/papers/28aefacc8c0e72bb716d1ea7-p6-1.jpg",
+        "page": 6,
+        "kind": "figure_excerpt",
+        "label": "Figure 3: · PDF 第 6 页",
+        "caption": "Figure 3: Top-level design of the Butterfly Unit",
+        "width": 552,
+        "height": 355,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12889/12516",
+        "source_version": "unknown",
+        "pdf_sha256": "28aefacc8c0e72bb716d1ea722bbefbeef15710e0edd3fe59311db8dc2c05d39",
+        "explanation": "图3展示了蝶形运算单元（BU）的顶层设计，包括两个双端口RAM组成的ping-pong结构、控制单元以及ROM Z。读者应重点观察其如何通过双RAM并行访问加速多项式算术。"
+      },
+      "stars": 2,
+      "title_zh": "HOPE-MLKEM：面向ML-KEM的高阶侧信道保护硬件实现框架",
+      "tags": [
+        "ML-KEM",
+        "Side-Channel Attack",
+        "Masking Hardware"
+      ],
+      "summary": "针对NIST标准化后的ML-KEM硬件实现普遍缺乏侧信道防护的问题，该论文推出了HOPE-MLKEM，这是一个开源且高度可配置的硬件框架，集成了针对时间和功率侧信道攻击的高阶掩码防护。该设计支持所有安全级别和所有KEM操作，提出了一种新型的蝶形运算单元（BU）架构，通过双端口RAM并行处理和精细流水线显著降低了面积开销，同时系统性地整合了布尔掩码与算术掩码转换对策。在FPGA和ASIC上的综合评估表明，该设计在提供高阶侧信道安全性的同时，保持了极具竞争力的性能与硬件效率。",
+      "highlight": "实现了首个兼顾全配置、开源及高阶侧信道保护（抗功耗与时序攻击）的ML-KEM全硬件加速框架，提出多级掩码转换与蝶形流水线优化方案。",
+      "pain_point": "现有的ML-KEM硬件加速器多追求极致吞吐而忽视了侧信道安全，而直接引入高阶掩码会导致组合逻辑面积与随机数生成开销呈指数级暴增。",
+      "innovation": "设计了新型蝶形算术单元，通过双端口RAM ping-pong机制实现多值并行处理，并结合专用的安全二进制到算术（B2A）转换机制和独立随机源，实现了高效的高阶掩码保护。",
+      "metrics": "在Artix-7 FPGA上，NBU=1的高阶保护实现占用67757 LUTs、37057 FFs、14.5 BRAMs、16 DSPs，总ENS为39909；在ASIC Nangate45下高阶保护版面积为580.56 kGE。",
+      "gold_reason": "TCHES上高质量的侧信道安全硬件工作，填补了ML-KEM在高阶掩码防护硬件开源框架上的空白，评估极为详尽。",
+      "focus": "pqc_hardware",
+      "hardware_note": "该工作展示了密码硬件设计中防护开销与性能的典型权衡。其核心亮点在于将掩码域与明文域的边界（如Encoder+Compress处的重合点）进行了严格约束，且通过SDRR机制解耦了Keccak布尔掩码与CBD算术掩码。适合研究侧信道防护与高性能算子融合的硬件工程师借鉴。",
+      "experiments": [
+        {
+          "metric": "Equivalent Number of Slices (ENS)",
+          "value": "39909",
+          "baseline": "",
+          "conditions": "Xilinx Artix-7 FPGA, High-Order Protected",
+          "evidence_quote": "This work High-Order 5.8 7.6 11.2 33.1 43.4 64.0 175 67757 37057 14.5 16 39909 5.61 ✓ ✓",
+          "page": 19,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "ASIC Gate Equivalent (GE)",
+          "value": "580.56 kGE",
+          "baseline": "",
+          "conditions": "Nangate45 cell library, High-Order Protected",
+          "evidence_quote": "In contrast, the first-order and high-order protected implementations required around 385.67kGE and 580.56kGE, respectively.",
+          "page": 19,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "Key Generation Cycles (High-Order)",
+          "value": "5.8 k cycles",
+          "baseline": "",
+          "conditions": "Artix-7 FPGA, ML-KEM-512, High-Order",
+          "evidence_quote": "This work High-Order 5.8 7.6 11.2 33.1 43.4 64.0 175 67757 37057 14.5 16 39909 5.61 ✓ ✓",
+          "page": 19,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": [
+        {
+          "url": "https://github.com/HWSec-CSIC/hope-mlkem",
+          "relationship": "author",
+          "scope": "full_system",
+          "scope_notes": "作者开源了HOPE-MLKEM的完整硬件RTL代码、仿真脚本、综合与侧信道评估工具。",
+          "run_status": "manual_setup",
+          "setup": "需要配置Yosys/OpenSTA、Xilinx Vivado及Python环境进行综合与仿真验证。",
+          "command": "",
+          "checked_at": "2026-12-03T22:22:50.275135Z",
+          "accessible": true,
+          "license": "MIT",
+          "readme_url": "https://github.com/HWSec-CSIC/hope-mlkem/blob/main/README.md",
+          "found_on_page": 2,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "DRR-NTT: Efficient NTT Accelerator in Lattice-Based Cryptography By Dimensionality Reduction in RRAM",
+      "authors": [
+        "Yijun Cui",
+        "Chen Yang",
+        "Bei Wang",
+        "Ziying Ni",
+        "Lixia Han",
+        "Fei Lyu",
+        "C Wang",
+        "Weiqiang Liu"
+      ],
+      "abstract": "Lattice-based cryptographic (LBC) algorithms, including Post-Quantum Cryptography (PQC) schemes and Fully Homomorphic Encryption (FHE), represent one of the most important families of quantum-resistant cryptosystems. A key computational primitive shared across these lattice-based algorithms is the Number Theoretic Transform (NTT), which often constitutes a performance bottleneck in practical implementations. Resistive random access memory (RRAM) is particularly well-suited for compute-in-memory (CIM) architectures due to its non-volatility, high density, analog computing capability, and inherent parallelism. Nevertheless, achieving high computational accuracy for NTT operations within RRAM-based CIM architectures remains a significant challenge for the efficient deployment of LBC.In this paper, we propose a novel NTT accelerator based on RRAM array, which is called DRR-NTT. First, we utilize a matrix decomposition method to create the most compact RRAM-CIM-based NTT architecture to date, which reduces system latency and significantly mitigates inter-column interference in the RRAM array. Second, we use a 3-bit weight mapping scheme for RRAM-based NTT accelerators, optimizing array utilization and accommodating various modulus values. Unlike prior works that relied solely on simulations, we incorporate real-world resistance measurements from fabricated RRAM devices into our quantization error analysis. Under equivalent conditions, our architecture achieves error control at the 10−6 level, surpassing previous CIM-based designs by over three orders of magnitude. Furthermore, we are the first to introduce the Plantard modular multiplication algorithm into RRAMbased CIM architectures, enhancing it to align with RRAM characteristics. This improvement boosts the efficiency of modular reduction operations while minimizing the hardware complexity and power consumption typically associated with managing precomputed twiddle factor matrices. Our architecture fully leverages the parallel nature of RRAM arrays and meets the high precision requirements of cryptography; it not only enhances throughput but also minimizes data movement overhead, leading to improved energy efficiency. Experimental results demonstrate that our proposed accelerator achieves a latency reduction of 1.5x ∼ 2.47x, an improvement in throughput and energy efficiency ranging from 1.6x ∼ 4.52x and over 1.5x improvement in throughput/area compared to state-of-the-art CIM-based solutions. This research will provide technical support for the efficient and high-precision implementation of LBC on RRAM.",
+      "published_at": "2026-04-23T00:00:00Z",
+      "published_date": "2026-04-23",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2026.i2.808-833",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537"
+      ],
+      "identifiers": {
+        "openalex": "W7155356794",
+        "doi": "10.46586/tches.v2026.i2.808-833",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Cui2026c3a2da,\n  title = {DRR-NTT: Efficient NTT Accelerator in Lattice-Based Cryptography By Dimensionality Reduction in RRAM},\n  author = {Yijun Cui and Chen Yang and Bei Wang and Ziying Ni and Lixia Han and Fei Lyu and C Wang and Weiqiang Liu},\n  year = {2026},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2026.i2.808-833},\n  doi = {10.46586/tches.v2026.i2.808-833}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "PQC",
+        "lattice",
+        "NTT",
+        "number theoretic transform",
+        "homomorphic encryption",
+        "FHE"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.46586/tches.v2026.i2.808-833",
+        "openalex:w7155356794",
+        "title:c3a2da996d518b5a420425b4"
+      ],
+      "id": "doi:10.46586/tches.v2026.i2.808-833",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+      "fulltext_status": "available",
+      "pdf_sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+      "pdf_pages": 26,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+        "version": "unknown",
+        "record": "",
+        "sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+        "pages": 26,
+        "downloaded_at": "2026-12-03T22:22:54.016151Z"
+      },
+      "figures": [
+        {
+          "id": "p6-figure-1",
+          "status": "available",
+          "path": "assets/papers/873bdd6273b213ce6b958e40-p6-1.jpg",
+          "page": 6,
+          "kind": "figure_excerpt",
+          "label": "Figure 1: · PDF 第 6 页",
+          "caption": "Figure 1: Computation of MVM using a one-transistor–one-resistor (1T1R) RRAM architecture",
+          "width": 809,
+          "height": 454,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+          "source_version": "unknown",
+          "pdf_sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+          "explanation": "该图展示了基于单晶体管单电阻（1T1R）RRAM架构的矩阵向量乘（MVM）计算原理。字线（WL）施加输入电压，位线（BL）流过输出电流，利用欧姆定律和基尔霍夫电流定律在物理层面实现高并行度矩阵乘法。读者应重点观察电导矩阵如何与电压向量在交叉阵列中融合，这是理解整个CIM加速器低延迟特性的物理基础。"
+        },
+        {
+          "id": "p7-figure-2",
+          "status": "available",
+          "path": "assets/papers/873bdd6273b213ce6b958e40-p7-2.jpg",
+          "page": 7,
+          "kind": "figure_excerpt",
+          "label": "Figure 2: · PDF 第 7 页",
+          "caption": "Figure 2: (a) Overall DRR-NTT architecture comprising 33 tiles; (b) A single tile containing four processing elements (PEs), an adder, and a mode-approximation simplex; (c) Circuit implementation of the improved Plantard modular multiplication algorithm; (d) 16×16 1T1R RRAM array, where each RRAM cell encodes values from 0 to 7, corresponding to eight resistive states ranging from LRS to HRS",
+          "width": 811,
+          "height": 642,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+          "source_version": "unknown",
+          "pdf_sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+          "explanation": "图2详细给出了DRR-NTT的总体架构及内部核心模块。(a)显示了包含33个Tile的整体布局；(b)展示了包含4个PE、加法器和模数近似单纯形的单个Tile；(c)给出了改进Plantard模乘算法的电路实现；(d)展示了16x16 1T1R RRAM阵列中从LRS到HRS的8种电阻状态映射。读者可透过此图全面审视从全局控制、片上缓存到底层交叉阵列的层次化硬件结构。"
+        },
+        {
+          "id": "p10-figure-3",
+          "status": "available",
+          "path": "assets/papers/873bdd6273b213ce6b958e40-p10-3.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 4: · PDF 第 10 页",
+          "caption": "Figure 4: Representative architectures for RRAM-based analog CIM",
+          "width": 812,
+          "height": 536,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+          "source_version": "unknown",
+          "pdf_sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+          "explanation": "该图呈现了RRAM模拟计算内存（CIM）的代表性架构细节，重点描绘了1T1R阵列配合采样保持（S&H）、多路选择器（MUX）及ADC的信号链。读者应仔细观察电流累加路径与外围模拟前端的衔接方式，这是评估模拟计算噪声与面积开销的核心观察点。"
+        }
+      ],
+      "figure": {
+        "id": "p6-figure-1",
+        "status": "available",
+        "path": "assets/papers/873bdd6273b213ce6b958e40-p6-1.jpg",
+        "page": 6,
+        "kind": "figure_excerpt",
+        "label": "Figure 1: · PDF 第 6 页",
+        "caption": "Figure 1: Computation of MVM using a one-transistor–one-resistor (1T1R) RRAM architecture",
+        "width": 809,
+        "height": 454,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12909/12537",
+        "source_version": "unknown",
+        "pdf_sha256": "873bdd6273b213ce6b958e406d1e60326e4344632e4eb39072bd7ef300ee8af6",
+        "explanation": "该图展示了基于单晶体管单电阻（1T1R）RRAM架构的矩阵向量乘（MVM）计算原理。字线（WL）施加输入电压，位线（BL）流过输出电流，利用欧姆定律和基尔霍夫电流定律在物理层面实现高并行度矩阵乘法。读者应重点观察电导矩阵如何与电压向量在交叉阵列中融合，这是理解整个CIM加速器低延迟特性的物理基础。"
+      },
+      "stars": 2,
+      "title_zh": "DRR-NTT：基于阻变存储器降维的高效格密码数论变换加速器",
+      "tags": [
+        "PQC",
+        "RRAM",
+        "NTT"
+      ],
+      "summary": "本文提出了一种基于阻变存储器（RRAM）计算内存（CIM）架构的数论变换（NTT）硬件加速器DRR-NTT，旨在解决格密码实现中的性能瓶颈和计算精度问题。通过引入矩阵降维方法构建紧凑阵列、采用3位权重映射并结合真实器件测试数据进行量化误差分析，同时首次在RRAM-CIM中引入改进的Plantard模乘算法，有效降低了系统延迟、减少了列间干扰并控制了误差。实验表明，该设计在45纳米工艺下显著提升了吞吐量与能效。",
+      "highlight": "首次将Plantard模乘算法引入RRAM-CIM架构，并结合真实RRAM器件电阻测量数据开展量化误差分析，在45nm工艺下实现了10-6级别的误差控制与显著的吞吐/面积提升。",
+      "pain_point": "传统基于RRAM的CIM架构在执行高精度格密码NTT运算时，面临严重的列间干扰、存储单元利用率低以及ADC面积和能耗占比过高的问题，且以往工作多依赖纯仿真缺乏真实器件验证。",
+      "innovation": "提出了一种矩阵降维分解的RRAM-NTT拓扑结构，配合3位电阻状态权重映射方案和面向RRAM特性的改进Plantard模乘器，大幅提升了并行计算吞吐并严格限制了量化噪声。",
+      "metrics": "在45nm工艺下，相比现有最先进的CIM方案，延迟降低1.5倍至2.47倍，吞吐量与能效提升1.6倍至4.52倍，吞吐面积比提升超过1.5倍。",
+      "gold_reason": "该工作不仅在器件-电路-算法协同设计上做出了严谨的创新，将真实的阻变器件物理特性纳入量化分析，还通过精细的矩阵降维突破了RRAM做高精度密码学NTT的精度瓶颈，具有极高的硬件实现参考价值。",
+      "focus": "pqc_hardware",
+      "hardware_note": "对硬件研究者而言，其最大的参考价值在于如何平衡RRAM等效多bit存储（3位/8态）与高精度SAR ADC开销之间的权衡。ADC占了总面积的83.6%，这警示设计者在追求模拟计算并行度的同时，必须审慎评估ADC的面积与功耗代价。矩阵降维的数据流对同类向量矩阵乘（VMM）加速器具有强迁移性。",
+      "experiments": [
+        {
+          "metric": "延迟降低",
+          "value": "1.5x ∼ 2.47x",
+          "baseline": "state-of-the-art CIM-based solutions",
+          "conditions": "45nm CMOS, 400MHz",
+          "evidence_quote": "Experimental results demonstrate that our proposed accelerator achieves a latency reduction of 1.5x ∼ 2.47x, an improvement in throughput and energy efficiency ranging from 1.6x ∼ 4.52x and over 1.5x improvement in throughput/area compared to state-of-the-art CIM-based solutions.",
+          "page": 0
+        },
+        {
+          "metric": "芯片面积",
+          "value": "0.36 mm2",
+          "baseline": "",
+          "conditions": "45nm CMOS, polynomial degree 256, bitwidth 12",
+          "evidence_quote": "The overall DRR-NTT accelerator occupies 0.36 mm2 in 45 nm CMOS; as shown in Fig 8, the ADCs account for 83.6% of the total area, followed by the shifter–adder block (14.0%), the Plantard-reduction unit (1.9%), and the RRAM array itself (0.5%).",
+          "page": 15
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": []
+    },
+    {
+      "title": "HRaccoon: A High-performance Configurable SCA Resilient Raccoon Hardware Accelerator",
+      "authors": [
+        "Ziying Ni",
+        "Ayesha Khalid",
+        "Zhaoyu Zhang",
+        "Yijun Cui",
+        "Weiqiang Liu",
+        "Maire P. O'Neill"
+      ],
+      "abstract": "The lattice-based Raccoon scheme is one of the candidates in Round 1 of the National Institute of Standards and Technology (NIST) post-quantum cryptography (PQC) additional digital signatures standardization process. As a scheme with built-in masking features, Raccoon is also a viable candidate for NIST’s Masking Circuit and Threshold Cryptography project. Current Raccoon implementations are limited to software or software-hardware co-designs only and consequently lacking in terms of high throughput performance that hardware implementations can generally promise. To achieve this, we are the first to propose a configurable and high-performance pure hardware architecture for Raccoon. The proposed FPGA architecture features extensive optimizations in key modules for Raccoon such as the modular reduction, polynomial operations, and sampling. The segmentation and loop-based scheduling scheme interacts with the defined BRAM-based memory access pattern to ensure efficient and coherent data flow under the three security levels and two masking modes (non- and first-order masking). Implementation results of Raccoon on an AMD Artix- 7 FPGA device show that our proposed architecture achieves a 1.4–2.1x speedup compared to software implementations and a 20–42x speedup compared to softwarehardware co-designs for the three security levels, despite its hardware area being comparable to that of the lightweight CRYSTALS-Dilithium architecture. Finally, a TVLA test is demonstrated on Raccoon-128 with non-masking and first-order masking to evaluate its resilience to side-channel attacks.",
+      "published_at": "2025-06-05T00:00:00Z",
+      "published_date": "2025-06-05",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2025.i3.413-436",
+      "pdf_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+      "pdf_candidates": [
+        "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029"
+      ],
+      "identifiers": {
+        "openalex": "W4411157254",
+        "doi": "10.46586/tches.v2025.i3.413-436",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Ni2025312b02,\n  title = {HRaccoon: A High-performance Configurable SCA Resilient Raccoon Hardware Accelerator},\n  author = {Ziying Ni and Ayesha Khalid and Zhaoyu Zhang and Yijun Cui and Weiqiang Liu and Maire P. O'Neill},\n  year = {2025},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2025.i3.413-436},\n  doi = {10.46586/tches.v2025.i3.413-436}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "PQC",
+        "lattice",
+        "Dilithium",
+        "FPGA",
+        "hardware accelerator",
+        "side-channel",
+        "masking"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.46586/tches.v2025.i3.413-436",
+        "openalex:w4411157254",
+        "title:312b02e64f5818f1a2817a6c"
+      ],
+      "id": "doi:10.46586/tches.v2025.i3.413-436",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+      "fulltext_status": "available",
+      "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+      "pdf_pages": 24,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+        "version": "unknown",
+        "record": "",
+        "sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+        "pages": 24,
+        "downloaded_at": "2026-12-03T22:22:58.959676Z"
+      },
+      "figures": [
+        {
+          "id": "p6-figure-1",
+          "status": "available",
+          "path": "assets/papers/ca02e6e7a6de1f9d5a115bb8-p6-1.jpg",
+          "page": 6,
+          "kind": "figure_excerpt",
+          "label": "Figure 1: · PDF 第 6 页",
+          "caption": "Figure 1: The signer-side architecture of Raccoon.",
+          "width": 618,
+          "height": 348,
+          "source_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+          "source_version": "unknown",
+          "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+          "explanation": "展示了Raccoon签名侧的整体硬件架构。图中清晰划分了SHA3与采样模块、带有PreNTT FIFO的多块BRAM存储器、多模态NTT多项式运算单元以及包含RNG与刷新逻辑的掩码模块。读者应重点观察数据流如何在控制器的指挥下贯穿各个计算与存储流水级。"
+        },
+        {
+          "id": "p11-figure-2",
+          "status": "available",
+          "path": "assets/papers/ca02e6e7a6de1f9d5a115bb8-p11-2.jpg",
+          "page": 11,
+          "kind": "figure_excerpt",
+          "label": "Figure 2: · PDF 第 11 页",
+          "caption": "Figure 2: (a) The proposed polynomial operation module; (b) The proposed LUT-based reduction module for q.",
+          "width": 811,
+          "height": 454,
+          "source_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+          "source_version": "unknown",
+          "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+          "explanation": "展示了多项式运算单元（a）与基于LUT的q模约简模块（b）。图（b）通过5个5输入LUT并行处理74位中间结果的高位，配合加法树与修正步骤，展示了如何高效替代昂贵的宽位除法。读者应关注LUT分块与进位加法的流水线设计。"
+        },
+        {
+          "id": "p15-figure-3",
+          "status": "available",
+          "path": "assets/papers/ca02e6e7a6de1f9d5a115bb8-p15-3.jpg",
+          "page": 15,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 15 页",
+          "caption": "Figure 5: Main access process in BRAMa (The ’Different access pairings’ refer to the fact that that PWM computation involves 4 different modes for the prime prime fields q1 and q2 and d = 1 or d = 2).",
+          "width": 810,
+          "height": 413,
+          "source_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+          "source_version": "unknown",
+          "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+          "explanation": "详细展示了通用计算存储区域BRAMa的多块划分与在不同操作（刷新、SampleU、点乘、逆NTT）下的读写访问配对关系。读者应结合该图理解如何利用有限的BRAM双端口实现不同素数域q1/q2和不同掩码阶数下的无冲突交织访问。"
+        }
+      ],
+      "figure": {
+        "id": "p6-figure-1",
+        "status": "available",
+        "path": "assets/papers/ca02e6e7a6de1f9d5a115bb8-p6-1.jpg",
+        "page": 6,
+        "kind": "figure_excerpt",
+        "label": "Figure 1: · PDF 第 6 页",
+        "caption": "Figure 1: The signer-side architecture of Raccoon.",
+        "width": 618,
+        "height": 348,
+        "source_url": "https://moving-the-social.ub.rub.de/index.php/TCHES/article/download/12222/12029",
+        "source_version": "unknown",
+        "pdf_sha256": "ca02e6e7a6de1f9d5a115bb80d7c81014eb07f04d115c14298e6d0d7842df515",
+        "explanation": "展示了Raccoon签名侧的整体硬件架构。图中清晰划分了SHA3与采样模块、带有PreNTT FIFO的多块BRAM存储器、多模态NTT多项式运算单元以及包含RNG与刷新逻辑的掩码模块。读者应重点观察数据流如何在控制器的指挥下贯穿各个计算与存储流水级。"
+      },
+      "stars": 2,
+      "title_zh": "HRaccoon：面向Raccoon的高性能可配置抗侧信道硬件加速器",
+      "tags": [
+        "PQC Hardware",
+        "FPGA",
+        "Side-Channel Analysis"
+      ],
+      "summary": "本文针对NIST PQC候选方案Raccoon提出首个纯硬件FPGA加速架构。设计通过定制化的RNS模乘优化、基于LUT的模约简以及精心规划的BRAM双端口访存策略，实现了在三个安全级别与非/一阶掩码模式下的可配置高效处理。在AMD Artix-7上的实现显著超越了以往软件或软硬件协同设计，并通过TVLA测试评估了侧信道安全性。其局限在于 verifier 侧包含完整的密钥生成和签名功能，占用较多存储。",
+      "highlight": "提出首个Raccoon纯硬件FPGA加速器，通过RNS模乘与BRAM访存优化实现高达20–42倍的软硬件协同设计加速比，并进行了TVLA侧信道评估。",
+      "pain_point": "Raccoon算法包含内置掩码，其模数非典型、位宽大，现有的纯软件或软硬件协同实现吞吐性能低下，无法满足高速应用需求。",
+      "innovation": "提出支持六种参数配置的分割与循环调度方案，设计了针对复合模数的LUT约简模块，并精细化定义了基于双端口BRAM的混合存储与访存冲突消除机制。",
+      "metrics": "在AMD Artix-7 FPGA上，相比软件实现提速1.4–2.1x，相比软硬件协同设计提速20–42x；面积与Dilithium轻量级架构相当。",
+      "gold_reason": "该工作首次填补了Raccoon无纯硬件实现的空白，针对复合模数和掩码开销给出了完整的硬件架构与访存优化方案，具有很高的工程参考价值。",
+      "focus": "pqc_hardware",
+      "hardware_note": "论文展示了如何将复杂复合模数（49位非 NTT 友善模数）拆分为双 RNS 素数域，并通过 DSP 级联与 5 输入 LUT 减法树消除关键路径瓶颈。其 BRAM 混合存储复用方案对处理多安全级别与掩码状态的格密码硬件设计极具可迁移性。",
+      "experiments": [
+        {
+          "metric": "性能提速比",
+          "value": "1.4–2.1x (vs SW), 20–42x (vs HW/SW)",
+          "baseline": "software implementations / software-hardware co-designs",
+          "conditions": "AMD Artix-7 FPGA, three security levels, non- and first-order masking",
+          "evidence_quote": "Implementation results of Raccoon on an AMD Artix- 7 FPGA device show that our proposed architecture achieves a 1.4–2.1x speedup compared to software implementations and a 20–42x speedup compared to softwarehardware co-designs for the three security levels",
+          "page": 0
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": [
+        {
+          "url": "https://github.com/ZiyingN/Raccoon_Hardware",
+          "relationship": "author",
+          "scope": "core_modules",
+          "scope_notes": "开源了Raccoon硬件实现的RTL源码、.coe旋转因子文件以及Vivado IP配置文件（.xci），包含三个安全级别及无掩码/一阶掩码支持，但未提供一键自动化仿真顶层脚本。",
+          "run_status": "manual_setup",
+          "setup": "需要配置AMD Vivado开发环境，导入项目中的RTL文件、.coe文件以及预生成的IP核（.xci），手动设置顶层模块进行综合与仿真。",
+          "command": "",
+          "checked_at": "2026-12-03T22:23:00.350102Z",
+          "accessible": true,
+          "license": "MIT",
+          "readme_url": "https://github.com/ZiyingN/Raccoon_Hardware/blob/main/README.md",
+          "found_on_page": 2,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "FalconSign: An Efficient and High-Throughput Hardware Architecture for Falcon Signature Generation",
+      "authors": [
+        "Yi Ouyang",
+        "Yihong Zhu",
+        "Wenping Zhu",
+        "Bohan Yang",
+        "Zirui Zhang",
+        "Hanning Wang",
+        "Qichao Tao",
+        "Min Zhu",
+        "Shaojun Wei",
+        "Leibo Liu"
+      ],
+      "abstract": "Falcon is a lattice-based quantum-resistant digital signature scheme renowned for its high signature generation/verification speed and compact signature size. The scheme has been selected to be drafted in the third round of the post-quantum cryptography (PQC) standardization process due to its unique attributes and robust security features. Despite its strengths, there has been a lack of research on hardware acceleration, primarily due to its complex calculation flow and floating-point operations, which hinders its widespread adoption. To address this issue, we propose FalconSign, a high-performance, configurable crypto-processor designed to accelerate Falcon signature generation on FPGA/ASIC through algorithmhardware co-design. Our approach involves a new scheduling flow and architecture for Fast-Fourier Sampling to enhance computing unit reuse and reduce processing time. Additionally, we introduce several optimized modules, including configurable randomness generation units, parallel floating-point processing units, and an optimized SamplerZ module, to improve execution efficiency. Furthermore, this paper presents a finely optimized hardware accelerator for the Falcon scheme. Our FPGA implementation results demonstrate a throughput improvement of approximately 5.1 x compared to state-of-the-art designs, with 2.8x/4.5x/4.2x/3.2x fewer in the area (LUTs/FFs/DSPs/BRAMs)-time product, for NIST security level V. The crypto-processor occupies an area of 0.71 mm2 and achieves 5.2k OPS at throughput on the TSMC 28nm process for NIST security level I.",
+      "published_at": "2024-12-09T00:00:00Z",
+      "published_date": "2024-12-09",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2025.i1.203-226",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786"
+      ],
+      "identifiers": {
+        "openalex": "W4405242256",
+        "doi": "10.46586/tches.v2025.i1.203-226",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Ouyang2024ab999e,\n  title = {FalconSign: An Efficient and High-Throughput Hardware Architecture for Falcon Signature Generation},\n  author = {Yi Ouyang and Yihong Zhu and Wenping Zhu and Bohan Yang and Zirui Zhang and Hanning Wang and Qichao Tao and Min Zhu and Shaojun Wei and Leibo Liu},\n  year = {2024},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2025.i1.203-226},\n  doi = {10.46586/tches.v2025.i1.203-226}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "PQC",
+        "lattice",
+        "Falcon",
+        "FPGA",
+        "ASIC",
+        "hardware accelerator"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.46586/tches.v2025.i1.203-226",
+        "openalex:w4405242256",
+        "title:ab999e7e4b4ab4c05f21b336"
+      ],
+      "id": "doi:10.46586/tches.v2025.i1.203-226",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+      "fulltext_status": "available",
+      "pdf_sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+      "pdf_pages": 24,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+        "version": "unknown",
+        "record": "",
+        "sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+        "pages": 24,
+        "downloaded_at": "2026-12-03T22:23:05.622849Z"
+      },
+      "figures": [
+        {
+          "id": "p7-figure-1",
+          "status": "available",
+          "path": "assets/papers/33a5d0c1dfdbfe119984c92b-p7-1.jpg",
+          "page": 7,
+          "kind": "figure_excerpt",
+          "label": "Figure 1: · PDF 第 7 页",
+          "caption": "Figure 1: High-level architecture of FalconSign.",
+          "width": 812,
+          "height": 565,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+          "source_version": "unknown",
+          "pdf_sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+          "explanation": "图1展示了FalconSign的高层架构，包含数据内存（Data Memory）、总控制单元（Total Control Unit）以及各类计算模块（FPU、SamplerZ、SHAKE256等）。整个架构通过256位数据总线和4个独立的读写BRAM体实现高带宽吞吐。读者应重点观察数据存储体与计算阵列的互连方式。"
+        },
+        {
+          "id": "p10-figure-2",
+          "status": "available",
+          "path": "assets/papers/33a5d0c1dfdbfe119984c92b-p10-2.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 10 页",
+          "caption": "Figure 5: Eﬃcient architecture of two-round SHAKE256.",
+          "width": 713,
+          "height": 603,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+          "source_version": "unknown",
+          "pdf_sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+          "explanation": "该组合图展示了(a) ffSampling和ffLDL中的任务更新策略，以及(b) 高效的两轮次SHAKE256硬件架构。读者可透过此图理解控制逻辑如何调度树状递归采样的复杂状态机。"
+        },
+        {
+          "id": "p11-figure-3",
+          "status": "available",
+          "path": "assets/papers/33a5d0c1dfdbfe119984c92b-p11-3.jpg",
+          "page": 11,
+          "kind": "figure_excerpt",
+          "label": "Figure 6: · PDF 第 11 页",
+          "caption": "Figure 6: FFT/IFFT Architecture.",
+          "width": 812,
+          "height": 525,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+          "source_version": "unknown",
+          "pdf_sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+          "explanation": "图6详细描绘了向量化FFT/IFFT及其蝶形计算单元（BFU）的内部结构。BFU内部集成了多条经裁剪的双精度浮点加减乘流水线。读者应仔细观察输入输出置换网络（Permutation）如何与四个计算bank配合，这是解决向量化访存冲突的核心。"
+        }
+      ],
+      "figure": {
+        "id": "p7-figure-1",
+        "status": "available",
+        "path": "assets/papers/33a5d0c1dfdbfe119984c92b-p7-1.jpg",
+        "page": 7,
+        "kind": "figure_excerpt",
+        "label": "Figure 1: · PDF 第 7 页",
+        "caption": "Figure 1: High-level architecture of FalconSign.",
+        "width": 812,
+        "height": 565,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/11927/11786",
+        "source_version": "unknown",
+        "pdf_sha256": "33a5d0c1dfdbfe119984c92b2b43ecf030266e18ae376bda86bf43fd724ae6bc",
+        "explanation": "图1展示了FalconSign的高层架构，包含数据内存（Data Memory）、总控制单元（Total Control Unit）以及各类计算模块（FPU、SamplerZ、SHAKE256等）。整个架构通过256位数据总线和4个独立的读写BRAM体实现高带宽吞吐。读者应重点观察数据存储体与计算阵列的互连方式。"
+      },
+      "stars": 2,
+      "title_zh": "FalconSign：面向Falcon签名生成的高效高吞吐硬件加速器",
+      "tags": [
+        "PQC",
+        "FPGA",
+        "ASIC"
+      ],
+      "summary": "本文针对格密码数字签名方案Falcon计算流程复杂、包含大量浮点运算的痛点，提出了名为FalconSign的高性能、可配置加密处理器。通过算法-硬件协同设计，引入了优化的树状快速傅里叶采样调度流、可配置随机数生成器、并行双精度浮点处理单元（FPU）以及低延迟高斯采样器（SamplerZ）。在FPGA和TSMC 28nm ASIC平台上进行了详尽实现，展现出卓越的吞吐量与面积-时间积优势。",
+      "highlight": "设计了针对Falcon核心瓶颈的向量化浮点处理单元（FPU）与低延迟离散高斯采样器（SamplerZ），在28nm ASIC上实现了0.19ms的签名延迟和5.2k OPS的高吞吐。",
+      "pain_point": "Falcon签名方案包含密集的双精度浮点数运算、复杂的FFT/IFFT分支以及离散高斯采样的强数据依赖性，传统处理器执行效率极低且硬件加速极具挑战。",
+      "innovation": "提出了一种无特殊值处理优化的向量化浮点处理单元（节省47% DSP），并设计了支持多级流水与提前计算的高斯采样器SamplerZ，大幅削减了流水线气泡。",
+      "metrics": "在TSMC 28nm工艺下，面积为0.71 mm2（Level-I），吞吐量达到5.2k OPS，相比现有设计有显著的面积-时间积提升。",
+      "gold_reason": "该工作攻克了Falcon算法中公认最难啃的浮点数与离散高斯采样硬件化瓶颈，给出了从ASIC到FPGA的完整高性能架构，是PQC硬件加速领域的标杆性工作。",
+      "focus": "pqc_hardware",
+      "hardware_note": "对硬件研究者极具价值的是其FPU设计：通过剥离双精度浮点数中对Falcon算法无用的特殊值（Infs, NaNs, subnormals）处理逻辑，单FPU的DSP消耗直接砍掉了47%，这启示我们在密码专用算术逻辑设计中必须做精简的领域定制。同时，针对数据依赖紧密的SamplerZ，采用预计算与重叠流水策略隐藏采样延迟的思路非常值得借鉴。",
+      "experiments": [
+        {
+          "metric": "签名延迟",
+          "value": "0.19 ms (Falcon-512) / 0.38 ms (Falcon-1024)",
+          "baseline": "",
+          "conditions": "TSMC 28nm ASIC, 530MHz (Level-I) / 500MHz (Level-V)",
+          "evidence_quote": "The signature generation of our work consumes 99k/188k cycles, achieving a latency of 0.19ms/0.38ms and throughput of 5.2k/2.6k OPS for Falcon-512/Falcon-1024",
+          "page": 19
+        },
+        {
+          "metric": "芯片面积",
+          "value": "0.71 mm2 (Level-I) / 0.97 mm2 (Level-V)",
+          "baseline": "",
+          "conditions": "TSMC 28nm HPC",
+          "evidence_quote": "On the ASIC platform, the proposed architecture of Falcon-I occupies an area of 0.71 mm2 (759.0K gates + 136.3KB SRAM) and operates at a frequency of 530MHz, while the accelerator of Falcon-V occupies 0.97 mm2 (771.6K gates + 272.6KB SRAM) with 500MHz.",
+          "page": 19
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": [
+        {
+          "url": "https://github.com/YiOuyang1/FalconSign",
+          "relationship": "author",
+          "scope": "core_modules",
+          "scope_notes": "开源了Falcon签名核心算术模块（Arithmetic module，含Sign_Tree和Sign_Dynamic）与离散高斯采样器（SamplerZ）的源码。",
+          "run_status": "manual_setup",
+          "setup": "需要AMD Xilinx Vivado 2022.2环境，目标平台为Zynq UltraScale+ ZCU104，可进入对应子目录进行编译与综合。",
+          "command": "",
+          "checked_at": "2026-12-03T22:23:06.852931Z",
+          "accessible": true,
+          "license": "Apache-2.0",
+          "readme_url": "https://github.com/YiOuyang1/FalconSign/blob/main/README.md",
+          "found_on_page": 2,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "High-Performance FPGA Accelerator for the Post-quantum Signature Scheme CROSS",
+      "authors": [
+        "Patrick Karl",
+        "Francesco Antognazza",
+        "Alessandro Barenghi",
+        "Gerardo Pelosi",
+        "Georg Sigl"
+      ],
+      "abstract": "In October 2024, the National Institute of Standards and Technology announced the second round candidates of its standardization effort for additional post-quantum signatures. One of these candidates is CROSS, a code-based scheme relying on the restricted syndrome decoding problem. In this work, we present the first hardware design of CROSS, delineating efficient implementation strategies for the critical components of the cryptographic scheme. Our architecture parallelizes rejection sampling in two dimensions, enabling to simultaneously generate multiple vectors, as well as multiple entries of these vectors. We implement hardware friendly modular reduction circuits requiring only shifts and additions to obtain a DSPfree design, and carefully schedule operations enabling to hide them behind more computationally intensive tasks. Depending on the chosen security level, our design generates a key pair in 8 to 148 μs, signs a message in 338 μs to 4.62 ms, and verifies a signature in 303 μs to 3.27 ms on an AMD Artix-7 device. We show that our design is among the fastest and smallest when compared with other on-ramp candidates, namely LESS, MEDS, MAYO, Raccoon and SDitH, and comparable to current standard-selected ML-DSA, FN-DSA, and SLH-DSA in terms of efficiency.",
+      "published_at": "2026-07-17T00:00:00Z",
+      "published_date": "2026-07-17",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2026.i3.98-121",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+        "https://re.public.polimi.it/bitstream/11311/1329985/1/TCHES2026_3_04.pdf"
+      ],
+      "identifiers": {
+        "openalex": "W7169617492",
+        "doi": "10.46586/tches.v2026.i3.98-121",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Karl202620c6f7,\n  title = {High-Performance FPGA Accelerator for the Post-quantum Signature Scheme CROSS},\n  author = {Patrick Karl and Francesco Antognazza and Alessandro Barenghi and Gerardo Pelosi and Georg Sigl},\n  year = {2026},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2026.i3.98-121},\n  doi = {10.46586/tches.v2026.i3.98-121}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "ML-DSA",
+        "SLH-DSA",
+        "MAYO",
+        "FPGA"
+      ],
+      "relevance_score": 97,
+      "keys": [
+        "doi:10.46586/tches.v2026.i3.98-121",
+        "openalex:w7169617492",
+        "title:20c6f7ab9cd95e8d96d1ec70"
+      ],
+      "id": "doi:10.46586/tches.v2026.i3.98-121",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+      "fulltext_status": "available",
+      "pdf_sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+      "pdf_pages": 24,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+        "version": "unknown",
+        "record": "",
+        "sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+        "pages": 24,
+        "downloaded_at": "2026-12-03T22:23:09.765491Z"
+      },
+      "figures": [
+        {
+          "id": "p8-figure-1",
+          "status": "available",
+          "path": "assets/papers/4eab5efe3713bf31247cc114-p8-1.jpg",
+          "page": 8,
+          "kind": "figure_excerpt",
+          "label": "Figure 1: · PDF 第 8 页",
+          "caption": "Figure 1: Block diagram of the top-level of the presented design.",
+          "width": 406,
+          "height": 464,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+          "source_version": "unknown",
+          "pdf_sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+          "explanation": "展示了CROSS方案中KeyGen、Sign和Verify主要算法步骤的算术操作分布表。读者应重点关注不同阶段对模\\mathbb{F}_z与\\mathbb{F}_p上矩阵向量乘法及指数运算的依赖关系，以便理解硬件算术单元为何需要分为两个隔离的计算域。"
+        },
+        {
+          "id": "p10-figure-2",
+          "status": "available",
+          "path": "assets/papers/4eab5efe3713bf31247cc114-p10-2.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 3: · PDF 第 10 页",
+          "caption": "Figure 3: Arithmetic unit supporting all operations of KeyGen, Sign, and Verify. The dashed units are only required by RSDP(G) parameters. Colored paths depict the data flow within the commitment phase during Sign for the RSDP version.",
+          "width": 811,
+          "height": 442,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+          "source_version": "unknown",
+          "pdf_sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+          "explanation": "展示了支持所有签名阶段的顶层算术单元微架构图，包含\\mathbb{F}_z和\\mathbb{F}_p两个隔离域以及虚线标出的RSDP(G)专用扩展逻辑。彩色路径标出了承诺阶段的数据流，读者可据此观察双向多路选择器与本地工作存储器（如MEM0、MEM1）的互连拓扑。"
+        },
+        {
+          "id": "p11-figure-3",
+          "status": "available",
+          "path": "assets/papers/4eab5efe3713bf31247cc114-p11-3.jpg",
+          "page": 11,
+          "kind": "figure_excerpt",
+          "label": "Figure 4: · PDF 第 11 页",
+          "caption": "Figure 4: Block diagrams of sampling modules.",
+          "width": 813,
+          "height": 385,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+          "source_version": "unknown",
+          "pdf_sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+          "explanation": "给出了采样单元的整体架构以及具有并行度l=3的通用拒绝采样器。左侧展示了SHAKE模块通过FIFO向多个并行采样器分发伪随机数据的管道化结构，读者应关注其如何通过解耦 squeezing 与 sampling 阶段来隐藏哈希延迟。"
+        }
+      ],
+      "figure": {
+        "id": "p8-figure-1",
+        "status": "available",
+        "path": "assets/papers/4eab5efe3713bf31247cc114-p8-1.jpg",
+        "page": 8,
+        "kind": "figure_excerpt",
+        "label": "Figure 1: · PDF 第 8 页",
+        "caption": "Figure 1: Block diagram of the top-level of the presented design.",
+        "width": 406,
+        "height": 464,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/13081/12637",
+        "source_version": "unknown",
+        "pdf_sha256": "4eab5efe3713bf31247cc1140021729b532fedf9b724931f8fb10c3d06dd70c9",
+        "explanation": "展示了CROSS方案中KeyGen、Sign和Verify主要算法步骤的算术操作分布表。读者应重点关注不同阶段对模\\mathbb{F}_z与\\mathbb{F}_p上矩阵向量乘法及指数运算的依赖关系，以便理解硬件算术单元为何需要分为两个隔离的计算域。"
+      },
+      "stars": 2,
+      "title_zh": "面向后量子签名方案CROSS的高性能FPGA加速器",
+      "tags": [
+        "PQC Hardware",
+        "FPGA Accelerator",
+        "CROSS"
+      ],
+      "summary": "本文提出了第二个NIST后量子签名候选方案CROSS的首个全功能FPGA硬件加速器，支持全部18种参数集。通过设计二维并行的拒绝采样架构、免DSP的克兰道尔（Crandall）模减法器以及优化的流水线调度，该加速器在AMD Artix-7平台上实现了高效的密钥生成、签名与验证。实验表明，该设计在同类额外候选方案中具有极高的面积效率和吞吐量。",
+      "highlight": "首次实现了基于受限综合征译码（RSDP）问题的NIST后量子签名候选方案CROSS的完整FPGA硬件架构，并创新性地利用Crandall模减法实现了完全无DSP的模运算设计。",
+      "pain_point": "由于基于零知识证明的后量子签名方案具有固有的庞大内部状态和零碎的随机数生成及拒绝采样开销，传统的软件或通用硬件实现往往面临严重的计算瓶颈和极高的存储需求，难以在低成本FPGA上兼顾性能与面积。",
+      "innovation": "提出了一种在两个维度上同时并行化拒绝采样与向量多项式计算的硬件微架构，设计了优化的半灵活算术流水线，并采用无需DSP乘法器的Crandall模约减电路，显著降低了逻辑资源开销并提升了时钟频率。",
+      "metrics": "在AMD Artix-7上，RSDP-1-f参数集的KeyGen耗时0.035 ms，Sign耗时0.478 ms，Verify耗时0.409 ms，主频122 MHz，LUT占用27324，FF占用11726。",
+      "gold_reason": "作为面向NIST第二轮额外后量子签名候选方案CROSS的首个高质量FPGA硬件加速工作，其在低成本Artix-7器件上完整实现了18套参数的常数时间硬件映射，并给出了扎实的面积与时序实测数据。",
+      "focus": "pqc_hardware",
+      "hardware_note": "该设计的数据流对FPGA资源极为友好，特别是将Mersenne与Crandall素数模减用纯LUT位移和加法替代，避免了DSP资源争用。其双向FIFO解耦采样与算术单元的架构可迁移至其他基于ZKP的PQC硬件设计。",
+      "experiments": [
+        {
+          "metric": "Sign 耗时 (RSDP-1-f)",
+          "value": "0.478 ms",
+          "baseline": "",
+          "conditions": "AMD Artix-7, 122 MHz",
+          "evidence_quote": "RSDP-1-f 26741 11678 45.0 0 16.2 118 0.035 0.568 0.478 7.76 0.409 6.64",
+          "page": 18
+        },
+        {
+          "metric": "Verify 耗时 (RSDP-1-f)",
+          "value": "0.409 ms",
+          "baseline": "",
+          "conditions": "AMD Artix-7, 122 MHz",
+          "evidence_quote": "RSDP-1-f 26741 11678 45.0 0 16.2 118 0.035 0.568 0.478 7.76 0.409 6.64",
+          "page": 18
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 1,
+      "artifacts": [
+        {
+          "url": "https://github.com/CROSS-signature/CROSS-hw-implementation",
+          "relationship": "author",
+          "scope": "full_system",
+          "scope_notes": "开源了完整的SystemVerilog RTL硬件加速器代码、FuseSoC构建脚本、Vivado综合脚本、cocotb行为级仿真环境以及连接Digilent Nexys Video板卡的验证工具链。",
+          "run_status": "manual_setup",
+          "setup": "安装Vivado 2023.1、Verilator和FuseSoC，使用micromamba通过environment.yml创建Python环境后执行fusesoc命令。",
+          "command": "fusesoc run --target sim cross:top:top",
+          "checked_at": "2026-12-03T22:23:17.756941Z",
+          "accessible": true,
+          "license": "NOASSERTION",
+          "readme_url": "https://github.com/CROSS-signature/CROSS-hw-implementation/blob/main/README.md",
+          "found_on_page": 3,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "HADES: Automated Hardware Design Exploration for Cryptographic Primitives",
+      "authors": [
+        "Fabian Buschkowski",
+        "Georg Land",
+        "Niklas Höher",
+        "Jan Richter-Brockmann",
+        "Pascal Sasdrich",
+        "Tim E. Güneysu"
+      ],
+      "abstract": "While formal constructions for cryptographic schemes have steadily evolved and emerged over the past decades, the design and implementation of efficient and secure hardware instances are still mostly manual, tedious, and intuition-driven processes. With the increasing complexity of modern cryptography, e.g., Post-Quantum Cryptography (PQC) schemes, and consideration of physical implementation attacks, e.g., Side-Channel Analysis (SCA), the design space often grows exorbitantly without developers being able to weigh all design options. This emphasizes the evident necessity for tool-assisted Design Space Exploration (DSE) for efficient and secure cryptographic hardware. To address this demand, we present the HADES framework. This tool systematically traverses the design space driven by security requirements, rapidly predicts user-defined performance metrics, e.g., area footprint or cycle-accurate latency, and instantiates the most suitable candidate in a synthesizable Hardware Description Language (HDL). We demonstrate the capabilities of our framework by applying our proof-of-concept implementation to a wide-ranging selection of symmetric and PQC schemes, including the ChaCha20 stream cipher and the PQC standard Kyber. Notably, for these schemes, we present the first hardware implementations featuring arbitrary-order masking.",
+      "published_at": "2025-09-05T00:00:00Z",
+      "published_date": "2025-09-05",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2025.i4.1-45",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131"
+      ],
+      "identifiers": {
+        "openalex": "W4414017141",
+        "doi": "10.46586/tches.v2025.i4.1-45",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Buschkowski2025b70ab7,\n  title = {HADES: Automated Hardware Design Exploration for Cryptographic Primitives},\n  author = {Fabian Buschkowski and Georg Land and Niklas Höher and Jan Richter-Brockmann and Pascal Sasdrich and Tim E. Güneysu},\n  year = {2025},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2025.i4.1-45},\n  doi = {10.46586/tches.v2025.i4.1-45}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "PQC",
+        "Kyber",
+        "side-channel",
+        "masking"
+      ],
+      "relevance_score": 91,
+      "keys": [
+        "doi:10.46586/tches.v2025.i4.1-45",
+        "openalex:w4414017141",
+        "title:b70ab7b87dab43ac05fe591c"
+      ],
+      "id": "doi:10.46586/tches.v2025.i4.1-45",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+      "fulltext_status": "available",
+      "pdf_sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+      "pdf_pages": 45,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+        "version": "unknown",
+        "record": "",
+        "sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+        "pages": 45,
+        "downloaded_at": "2026-12-03T22:23:27.186827Z"
+      },
+      "figures": [
+        {
+          "id": "p10-figure-1",
+          "status": "available",
+          "path": "assets/papers/7a14f18a81283a83810a2231-p10-1.jpg",
+          "page": 10,
+          "kind": "figure_excerpt",
+          "label": "Figure 4. · PDF 第 10 页",
+          "caption": "Figure 4. Overview of the design and exploration flows.",
+          "width": 811,
+          "height": 531,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+          "source_version": "unknown",
+          "pdf_sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+          "explanation": "图 4 概括了 HADES 的设计流与探索流。读者应理清从用户定义安全与性能目标出发，经过配置提取、性能预测到最终推荐配置的自动化闭环路径。"
+        },
+        {
+          "id": "p31-figure-2",
+          "status": "available",
+          "path": "assets/papers/7a14f18a81283a83810a2231-p31-2.jpg",
+          "page": 31,
+          "kind": "figure_excerpt",
+          "label": "Figure 7. · PDF 第 31 页",
+          "caption": "Figure 7. Area-latency, area-randomness, and latency-randomness comparison to related first- order masked AES results. Results closer to the bottom left corner are better. Circle marks indicate that gadget-based masking has been deployed, while cross marks are handcrafted designs.",
+          "width": 813,
+          "height": 647,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+          "source_version": "unknown",
+          "pdf_sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+          "explanation": "图 7 展示了第一阶掩码 AES 设计在面积、延迟和随机性指标上的帕累托前沿对比。读者应关注 HADES 自动探索生成的点集（蓝色圆圈）如何逼近甚至超越多款学术界手工作品（交叉标记）。"
+        },
+        {
+          "id": "p6-figure-3",
+          "status": "available",
+          "path": "assets/papers/7a14f18a81283a83810a2231-p6-3.jpg",
+          "page": 6,
+          "kind": "figure_excerpt",
+          "label": "Figure 1. · PDF 第 6 页",
+          "caption": "Figure 1. The concept of security-aware hardware templates. Here, a template defines a module implementing specific functionality like an adder. As depicted, the Design Aspects (e.g., the adder type in the case of an adder template) do not influence the interface. In contrast, the Hardware Security Aspect (e.g., gadget type) may change the interface (in this example, the number of shares). The actual hardware description then dynamically depends on the aspects.",
+          "width": 812,
+          "height": 468,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+          "source_version": "unknown",
+          "pdf_sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+          "explanation": "图 1 阐述了安全感知硬件模板的核心概念。读者应注意算法参数和硬件安全上下文如何动态作用于底层模块的接口、控制逻辑及数据路径，从而在生成 HDL 时自动织入防护机制。"
+        }
+      ],
+      "figure": {
+        "id": "p10-figure-1",
+        "status": "available",
+        "path": "assets/papers/7a14f18a81283a83810a2231-p10-1.jpg",
+        "page": 10,
+        "kind": "figure_excerpt",
+        "label": "Figure 4. · PDF 第 10 页",
+        "caption": "Figure 4. Overview of the design and exploration flows.",
+        "width": 811,
+        "height": 531,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12402/12131",
+        "source_version": "unknown",
+        "pdf_sha256": "7a14f18a81283a83810a2231df137c2b06fd0ba19668f0599d2b745adb32b5c5",
+        "explanation": "图 4 概括了 HADES 的设计流与探索流。读者应理清从用户定义安全与性能目标出发，经过配置提取、性能预测到最终推荐配置的自动化闭环路径。"
+      },
+      "stars": 2,
+      "title_zh": "HADES：面向密码原语的自动化硬件设计探索框架",
+      "tags": [
+        "PQC",
+        "EDA",
+        "Design Space Exploration"
+      ],
+      "summary": "本文提出了 HADES 框架，用于解决现代密码学（特别是包含侧信道防护的后量子密码）中硬件设计繁琐且搜索空间巨大的痛点。通过基于 Scala 编写的安全感知硬件模板和自底向上的性能预测机制，工具能够自动化遍历设计空间、快速评估面积与延迟等指标，并生成可综合的 HDL 代码。局限在于复杂控制逻辑和布线拥堵带来的面积预测误差，且加固时受限于通用屏蔽小工具。",
+      "highlight": "提出首个结合侧信道安全防护（如任意阶掩码）与自动化设计空间探索（DSE）的密码硬件生成框架。",
+      "pain_point": "随着后量子密码和物理攻击防御复杂度的剧增，人工手工设计与调优密码硬件耗时费力，无法穷尽巨量的设计参数组合。",
+      "innovation": "提出安全感知的硬件模板概念，将算法参数、设计权衡与硬件安全上下文（如掩码阶数）解耦并联合建模，实现无需完整综合即可快速预测性能的自底向上多维分析机制。",
+      "metrics": "在 Nangate 45nm 工艺下对 Keccak、Kyber、Dilithium 及 AES 等原语进行多维自动探索，实现了诸如 Kyber 零阶到二阶掩码多达百万级配置的自动化生成与综合评估。",
+      "gold_reason": "切中密码硬件自动化 EDA 领域的长期痛点，将侧信道对抗（掩码）深度融入 DSE 搜索空间，极具学术示范与工程实用价值。",
+      "focus": "pqc_hardware",
+      "hardware_note": "基于 SpinalHDL 的高层次硬件构造方法，展示了如何通过面向对象模板在编译期自动生成参数化、可重配置且内建侧信道防护（如 HPC 掩码）的算子和流水线结构，对密码硬件 EDA 研发有巨大启发。",
+      "experiments": [
+        {
+          "metric": "Kyber-512 实例预测与综合面积 (d=0, ALP优化)",
+          "value": "108 kGE (est.)",
+          "baseline": "",
+          "conditions": "Nangate 45nm, Sklansky Adder, 零掩码",
+          "evidence_quote": "ALP 43 SKA — 108 1192 — 2561 16",
+          "page": 23
+        },
+        {
+          "metric": "Kyber-512 实例延迟 (d=0, ALP优化)",
+          "value": "2561 cycles",
+          "baseline": "",
+          "conditions": "Nangate 45nm, Sklansky Adder, 零掩码",
+          "evidence_quote": "ALP 43 SKA — 108 1192 — 2561 16",
+          "page": 23
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": [
+        {
+          "url": "https://github.com/Chair-for-Security-Engineering/HADES",
+          "relationship": "author",
+          "scope": "full_system",
+          "scope_notes": "开源了 HADES 框架的完整 Scala 源码、模板库（包含 Keccak、Kyber、AES 和加法器等）、配置文件以及自动化测试脚本。",
+          "run_status": "documented_entry",
+          "setup": "安装 Nix 或手动配置 SpinalHDL 开发环境，启动 sbt 编译并执行。",
+          "command": "runMain HADES",
+          "checked_at": "2026-12-03T22:23:33.557667Z",
+          "accessible": true,
+          "license": "NOASSERTION",
+          "readme_url": "https://github.com/Chair-for-Security-Engineering/HADES/blob/main/README.md",
+          "found_on_page": 3,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "REED: Chiplet-based Accelerator for Fully Homomorphic Encryption",
+      "authors": [
+        "Aikata Aikata",
+        "Ahmet Can Mert",
+        "Sunmin Kwon",
+        "Maxim Anatolievich Deryabin",
+        "Sujoy Sinha Roy"
+      ],
+      "abstract": "Fully Homomorphic Encryption (FHE) enables privacy-preserving computation and has many applications. However, its practical implementation faces massive computation and memory overheads. To address this bottleneck, several Application-Specific Integrated Circuit (ASIC) FHE accelerators have been proposed. All these prior works put every component needed for FHE onto one chip (monolithic), hence offering high performance. However, they encounter common challenges associated with large-scale chip design, such as inflexibility, low yield, and high manufacturing costs. In this paper, we present the first-of-its-kind multi-chiplet-based FHE accelerator ‘REED’ for overcoming the limitations of prior monolithic designs. To utilize the advantages of multi-chiplet structures while matching the performance of larger monolithic systems, we propose and implement several novel strategies in the context of FHE. These include a scalable chiplet design approach, an effective framework for workload distribution, a custom inter-chiplet communication strategy, and advanced pipelined Number Theoretic Transform and automorphism design to enhance performance. Our instruction-set and power simulations experiments with a prelayout netlist indicate that REED 2.5D microprocessor consumes 96.7mm2 chip area, 49.4Waverage power in 7nm technology. It could achieve a remarkable speedup of up to 2,991x compared to a CPU (24-core 2xIntel X5690) and offer 1.9x better performance, along with a 50% reduction in development costs when compared to state-of-the-art ASIC FHE accelerators. Furthermore, our work presents the first instance of benchmarking an encrypted deep neural network (DNN) training. Overall, the REED architecture design offers a highly effective solution for accelerating FHE, thereby significantly advancing the practicality and deployability of FHE in real-world applications.",
+      "published_at": "2025-03-04T00:00:00Z",
+      "published_date": "2025-03-04",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "TCHES",
+      "url": "https://doi.org/10.46586/tches.v2025.i2.163-208",
+      "pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+      "pdf_candidates": [
+        "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+        "https://arxiv.org/pdf/2308.02885"
+      ],
+      "identifiers": {
+        "openalex": "W4408162508",
+        "doi": "10.46586/tches.v2025.i2.163-208",
+        "arxiv": "2308.02885",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 100,
+      "security_focused_venue": true,
+      "bibtex": "@article{Aikata2025576a12,\n  title = {REED: Chiplet-based Accelerator for Fully Homomorphic Encryption},\n  author = {Aikata Aikata and Ahmet Can Mert and Sunmin Kwon and Maxim Anatolievich Deryabin and Sujoy Sinha Roy},\n  year = {2025},\n  howpublished = {TCHES},\n  url = {https://doi.org/10.46586/tches.v2025.i2.163-208},\n  doi = {10.46586/tches.v2025.i2.163-208}\n}",
+      "topic": "fhe",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "ASIC",
+        "number theoretic transform",
+        "homomorphic encryption",
+        "FHE",
+        "automorphism"
+      ],
+      "relevance_score": 88,
+      "keys": [
+        "arxiv:2308.02885",
+        "doi:10.46586/tches.v2025.i2.163-208",
+        "openalex:w4408162508",
+        "title:576a126c4b3fb1c809223620"
+      ],
+      "id": "doi:10.46586/tches.v2025.i2.163-208",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+      "fulltext_status": "available",
+      "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+      "pdf_pages": 46,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+        "version": "unknown",
+        "record": "",
+        "sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+        "pages": 46,
+        "downloaded_at": "2026-12-03T22:24:31.322109Z"
+      },
+      "figures": [
+        {
+          "id": "p14-figure-1",
+          "status": "available",
+          "path": "assets/papers/48c0cd4f21c0b3027884dd9b-p14-1.jpg",
+          "page": 14,
+          "kind": "figure_excerpt",
+          "label": "Figure 6: · PDF 第 14 页",
+          "caption": "Figure 6: The proposed novel Hybrid NTT/INTT design ﬂow with Memory access for (a) NTT and (b) INTT with N1 = 4, N2 = 4, and N = 16. The butterﬂies represent the Gentleman-Sande butterﬂy [Sco17b] operation employed in our design.",
+          "width": 811,
+          "height": 653,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+          "source_version": "unknown",
+          "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+          "explanation": "展示了所提出的混合 NTT (a) 与 INTT (b) 数据流及存储访问方式。图中结合了预处理单元 (PP)、单延迟反馈结构 (SDF) 与完全展开 NTT (U-NTT)，消除了高昂的片上转置开销。读者应关注其流水线级联与存储体访存模式。"
+        },
+        {
+          "id": "p18-figure-2",
+          "status": "available",
+          "path": "assets/papers/48c0cd4f21c0b3027884dd9b-p18-2.jpg",
+          "page": 18,
+          "kind": "figure_excerpt",
+          "label": "Figure 9: · PDF 第 18 页",
+          "caption": "Figure 9: The REED-PU design. Every data communication (memory to building blocks and oﬀ-chip to on-chip) here has a bandwidth of N2w bits/clock-cycle.",
+          "width": 811,
+          "height": 477,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+          "source_version": "unknown",
+          "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+          "explanation": "展示了 REED 处理单元 (REED-PU) 的顶层微架构。核心组件包括中心交替的 INTT/NTT 单元、两侧的 MAS 与 AUT 单元以及多个对接 HBM 的缓存体。读者应重点观察其平衡的端口带宽设计与计算和预取的解耦。"
+        },
+        {
+          "id": "p19-figure-3",
+          "status": "available",
+          "path": "assets/papers/48c0cd4f21c0b3027884dd9b-p19-3.jpg",
+          "page": 19,
+          "kind": "figure_excerpt",
+          "label": "Figure 10: · PDF 第 19 页",
+          "caption": "Figure 10: Timeline of parallel and pipelined operation ﬂow.",
+          "width": 811,
+          "height": 293,
+          "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+          "source_version": "unknown",
+          "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+          "explanation": "展示了并行与流水线操作的时间线。说明了在 KeySwitch 阶段如何将 NTT 计算与乘加累加 (MAS) 单元的操作重叠并发执行，从而节省了大量时钟周期并提升了吞吐量。"
+        }
+      ],
+      "figure": {
+        "id": "p14-figure-1",
+        "status": "available",
+        "path": "assets/papers/48c0cd4f21c0b3027884dd9b-p14-1.jpg",
+        "page": 14,
+        "kind": "figure_excerpt",
+        "label": "Figure 6: · PDF 第 14 页",
+        "caption": "Figure 6: The proposed novel Hybrid NTT/INTT design ﬂow with Memory access for (a) NTT and (b) INTT with N1 = 4, N2 = 4, and N = 16. The butterﬂies represent the Gentleman-Sande butterﬂy [Sco17b] operation employed in our design.",
+        "width": 811,
+        "height": 653,
+        "source_url": "https://tches.iacr.org/index.php/TCHES/article/download/12045/11889",
+        "source_version": "unknown",
+        "pdf_sha256": "48c0cd4f21c0b3027884dd9b3644d1ee0c9323b3b8f9c2b975fe5d3629951c84",
+        "explanation": "展示了所提出的混合 NTT (a) 与 INTT (b) 数据流及存储访问方式。图中结合了预处理单元 (PP)、单延迟反馈结构 (SDF) 与完全展开 NTT (U-NTT)，消除了高昂的片上转置开销。读者应关注其流水线级联与存储体访存模式。"
+      },
+      "stars": 2,
+      "title_zh": "REED：基于芯粒的全同态加密加速器",
+      "tags": [
+        "FHE",
+        "Chiplet",
+        "ASIC Accelerator"
+      ],
+      "summary": "本文提出首个基于芯粒的全同态加密（FHE）加速器 REED，旨在克服传统单片（Monolithic）FHE 芯片良率低、成本高和缺乏灵活性的痛点。通过设计可扩展的芯粒架构、高效的工作负载分发框架、自定义芯粒间（C2C）通信策略，并引入混合流水线 NTT 与自同构单元，REED 在 7nm 工艺下实现了优异的性能和制造成本平衡。在真实应用评估中，它显著加速了加密神经网络训练。",
+      "highlight": "提出了首个多芯粒 FHE 加速器架构 REED，通过 HBM 外部存储替代巨型片上 SRAM，在 7nm 工艺下以 96.7 mm² 面积实现了对单片 ASIC 的性能超越与 50% 的成本降低。",
+      "pain_point": "传统单片 FHE 加速器需要巨型片上存储来存放庞大的密钥，导致芯片面积庞大、制造成本高昂且良率低下，难以满足实际部署需求。",
+      "innovation": "提出了混合流水线 NTT/INTT 设计，彻底消除了高昂的矩阵转置开销；设计了精简的 REED-PU 并结合片外 HBM 预取机制，有效消除了片上存储瓶颈。",
+      "metrics": "7nm 4芯粒 REED 总面积 96.7 mm²，平均功耗 49.4 W，相比 24 核 CPU 取得达 2,991× 加速比，相比前沿单片 ASIC 提升 1.9× 性能并降低 50% 成本。",
+      "gold_reason": "打破了传统单片 FHE 芯片的面积与良率极限，开创了基于多芯粒（Chiplet）和 HBM 的 FHE 硬件加速新范式。",
+      "focus": "fhe_hardware",
+      "hardware_note": "REED 采用同构芯粒架构与环形芯粒间互连（Ring NoC），利用 HBM3 提供高带宽，通过计算与通信解耦策略隐藏了访存延迟，对超大规模密码芯片的物理设计极具参考价值。",
+      "experiments": [
+        {
+          "metric": "芯片面积 (Area)",
+          "value": "96.7 mm2",
+          "baseline": "",
+          "conditions": "7nm 工艺, 4芯粒, 1024x64 配置",
+          "evidence_quote": "Our instruction-set and power simulations experiments with a prelayout netlist indicate that REED 2.5D microprocessor consumes 96.7mm2 chip area, 49.4Waverage power in 7nm technology.",
+          "page": 0,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 2,
+      "artifacts": [
+        {
+          "url": "https://github.com/aikata10/REED",
+          "relationship": "author",
+          "scope": "core_modules",
+          "scope_notes": "开源了多芯粒周期精确模型、NTT/INTT 单元以及自同构单元的概念验证实现。",
+          "run_status": "manual_setup",
+          "setup": "参考各个子文件夹下的 README.md 进行环境配置和模型仿真。",
+          "command": "",
+          "checked_at": "2026-12-03T22:24:34.208439Z",
+          "accessible": true,
+          "license": "GPL-3.0",
+          "readme_url": "https://github.com/aikata10/REED/blob/main/README.md",
+          "found_on_page": 3,
+          "executed": false
+        }
+      ]
+    },
+    {
+      "title": "He 2: A Communication-Light Heterogeneous Architecture for Efficient Fully Homomorphic Encryption",
+      "authors": [
+        "Shangyi Shi",
+        "Husheng Han",
+        "Zhaoxuan Kan",
+        "Yinghao Yang",
+        "Jianan Mu",
+        "Tenghui Hua",
+        "Ge Yu",
+        "Xinyao Zheng",
+        "Ling Liang",
+        "Zidong Du",
+        "Xing Hu"
+      ],
+      "abstract": "CKKS, an emerging fully homomorphic encryption (FHE) scheme, has been promising in privacy-preserving applications by enabling SIMD fixed-point computations on ciphertexts. Despite its strong security guarantees, CKKS involves both compute-intensive operators (ComOps) with high computational cost and memory-intensive operators (MemOps) with large memory footprints, making existing ASIC-based or NMP-based acceleration approaches suffer from high hardware overhead and limited efficiency. This observation motivates the integration of the architectural advantages of both paradigms into a heterogeneous xPU (ASIC)-xMU (NMP) architecture. However, in such a design, frequent and long-latency heterogeneous communication caused by the dominant keyswitch operator remains a key performance bottleneck. In this paper, we propose$\\text{HE}^{2}$, a communication-light xPUxMU heterogeneous FHE accelerator with dataflow graph (DFG) optimization and architecture co-design. First, we observe that the majority of communication arises at the interface between ModUp/ModDown and neighboring MemOps. To address this, we propose a DFG-level optimization framework to fully exploit the ModUp/ModDown reduction potential of the hoisting algorithm by identifying parallel keyswitch blocks and fusing them for reduced communication frequency. Second, we design an efficient heterogeneous architecture that adopts a group-level pipelined execution to effectively hide communication latency by leveraging the inherent parallelism across decomposed groups. End-toend evaluation results show that HE2achieves$\\mathbf{1. 6 6} \\times$speedup and$9.23 \\times$lower EDAP (Energy-Delay-Area Product) compared to the state-of-the-art accelerator, with communication stalls accounting for only 6.67% of the total latency.",
+      "published_at": "2026-06-01T00:00:00Z",
+      "published_date": "2026-06-01",
+      "date_precision": "month",
+      "source": "openalex",
+      "venue": "ISCA",
+      "url": "https://arxiv.org/abs/2605.31004",
+      "pdf_url": "https://arxiv.org/pdf/2605.31004",
+      "pdf_candidates": [
+        "https://arxiv.org/pdf/2605.31004"
+      ],
+      "identifiers": {
+        "openalex": "W7172411888",
+        "doi": "10.1109/isca66397.2026.00139",
+        "arxiv": "2605.31004",
+        "eprint": ""
+      },
+      "categories": [
+        "conference-paper"
+      ],
+      "venue_priority": 94,
+      "security_focused_venue": false,
+      "bibtex": "@article{Shi2026f26427,\n  title = {He 2: A Communication-Light Heterogeneous Architecture for Efficient Fully Homomorphic Encryption},\n  author = {Shangyi Shi and Husheng Han and Zhaoxuan Kan and Yinghao Yang and Jianan Mu and Tenghui Hua and Ge Yu and Xinyao Zheng and Ling Liang and Zidong Du and Xing Hu},\n  year = {2026},\n  howpublished = {ISCA},\n  url = {https://arxiv.org/abs/2605.31004},\n  doi = {10.1109/isca66397.2026.00139}\n}",
+      "topic": "fhe",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "ASIC",
+        "homomorphic encryption",
+        "FHE",
+        "CKKS"
+      ],
+      "relevance_score": 84,
+      "keys": [
+        "arxiv:2605.31004",
+        "doi:10.1109/isca66397.2026.00139",
+        "openalex:w7172411888",
+        "title:f26427abc70efd5045a6533b"
+      ],
+      "id": "doi:10.1109/isca66397.2026.00139",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "https://arxiv.org/pdf/2605.31004",
+      "fulltext_status": "available",
+      "pdf_sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+      "pdf_pages": 15,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://arxiv.org/pdf/2605.31004",
+        "version": "preprint",
+        "record": "https://arxiv.org/pdf/2605.31004",
+        "sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+        "pages": 15,
+        "downloaded_at": "2026-12-03T22:24:35.168499Z"
+      },
+      "figures": [
+        {
+          "id": "p1-figure-1",
+          "status": "available",
+          "path": "assets/papers/225c7a21640a68a6dc742385-p1-1.jpg",
+          "page": 1,
+          "kind": "figure_excerpt",
+          "label": "Fig. 1. · PDF 第 1 页",
+          "caption": "Fig. 1. Both ASIC and NMP architectures suffer from high hardware overhead due to large on-chip SRAM (a) and near-memory compute integration (b); the heterogeneous design exploits the strengths of both computation and memory access to achieve a more practical trade-off (c), by mapping ComOps to the ASIC side and MemOps to the NMP side (d).",
+          "width": 532,
+          "height": 532,
+          "source_url": "https://arxiv.org/pdf/2605.31004",
+          "source_version": "preprint",
+          "pdf_sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+          "explanation": "对比了传统 ASIC 架构 (a)、NMP 架构 (b) 与所提出的异构 xPU-xMU 架构 (c) 及算子映射策略 (d)。清晰展示了通过将计算密集型算子和内存密集型算子分流到合适硬件以平衡开销的理念。"
+        },
+        {
+          "id": "p4-figure-2",
+          "status": "available",
+          "path": "assets/papers/225c7a21640a68a6dc742385-p4-2.jpg",
+          "page": 4,
+          "kind": "figure_excerpt",
+          "label": "Fig. 5. · PDF 第 4 页",
+          "caption": "Fig. 5. Bootstrapping performance of SHARP with hoisting across varying on-chip memory capacities. Increasing on-chip memory allows evk preloading to mitigate off-chip stalls, but reduced evk reuse under hoisting yields diminishing performance gains.",
+          "width": 532,
+          "height": 308,
+          "source_url": "https://arxiv.org/pdf/2605.31004",
+          "source_version": "preprint",
+          "pdf_sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+          "explanation": "展示了 SHARP 基础架构在应用 Hoisting 优化时随着片上存储容量变化的性能与停顿比率。揭示了直接套用 Hoisting 会因为密钥复用率降低而面临收益递减的现象。"
+        },
+        {
+          "id": "p8-figure-3",
+          "status": "available",
+          "path": "assets/papers/225c7a21640a68a6dc742385-p8-3.jpg",
+          "page": 8,
+          "kind": "figure_excerpt",
+          "label": "Fig. 10. · PDF 第 8 页",
+          "caption": "Fig. 10. The overall heterogeneous architecture contains an ASIC-based xPU (a) and an HBM-based xMU (b). The xMU PEs are deployed within the column decoder of all HBM banks (c). MemOps performed in xMU are fused to reduce write-back latency (d).",
+          "width": 532,
+          "height": 435,
+          "source_url": "https://arxiv.org/pdf/2605.31004",
+          "source_version": "preprint",
+          "pdf_sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+          "explanation": "展示了 \\text{HE}^2 的整体异构架构，包含集成在 HBM 内部的 xMU 处理单元、数据通路以及内存算子 (MemOps) 的融合优化细节。读者应重点观察 xMU PE 如何内嵌于 HBM 库结构中。"
+        }
+      ],
+      "figure": {
+        "id": "p1-figure-1",
+        "status": "available",
+        "path": "assets/papers/225c7a21640a68a6dc742385-p1-1.jpg",
+        "page": 1,
+        "kind": "figure_excerpt",
+        "label": "Fig. 1. · PDF 第 1 页",
+        "caption": "Fig. 1. Both ASIC and NMP architectures suffer from high hardware overhead due to large on-chip SRAM (a) and near-memory compute integration (b); the heterogeneous design exploits the strengths of both computation and memory access to achieve a more practical trade-off (c), by mapping ComOps to the ASIC side and MemOps to the NMP side (d).",
+        "width": 532,
+        "height": 532,
+        "source_url": "https://arxiv.org/pdf/2605.31004",
+        "source_version": "preprint",
+        "pdf_sha256": "225c7a21640a68a6dc742385fee246b167cab2231ecfa2f5299a2da42775bf22",
+        "explanation": "对比了传统 ASIC 架构 (a)、NMP 架构 (b) 与所提出的异构 xPU-xMU 架构 (c) 及算子映射策略 (d)。清晰展示了通过将计算密集型算子和内存密集型算子分流到合适硬件以平衡开销的理念。"
+      },
+      "stars": 2,
+      "title_zh": "He2：面向高效全同态加密的轻通信异构架构",
+      "tags": [
+        "FHE",
+        "Heterogeneous Architecture",
+        "NMP"
+      ],
+      "summary": "针对全同态加密中计算密集型算子（ComOps）与内存密集型算子（MemOps）在单一 ASIC 或近内存处理（NMP）架构上面临的高硬件开销与严重通信瓶颈，本文提出了 \\text{HE}^2 异构 xPU-xMU 加速器。通过提出 DFG 级图优化框架利用提升算法（Hoisting）融合并减少多密钥切换块（PKB）的通信频次，并设计支持双级流水线重叠的 xPU 与融合 MemOps 的 xMU 架构，有效隐藏了异构通信延迟。端到端评估表明，该设计取得了显著的性能提升与极低的能量延迟面积积。",
+      "highlight": "通过 DFG 级程序图优化（HERO）与异构 xPU-xMU 架构协同设计，将密钥切换中的通信开销压缩至总延迟的 6.67%，显著缓解了近内存计算中的通信墙。",
+      "pain_point": "在全同态加密的异构或近内存处理架构中，核心的密钥切换算子包含频繁交替的 ComOps 与 MemOps，导致处理器与 HBM 之间产生巨大且长延迟的中间数据传输，成为严重性能瓶颈。",
+      "innovation": "提出了 DFG 级优化框架（HERO）来融合低并行度的密钥切换块；设计了具有双级流水线重叠的 xPU 以及在 DRAM 列解码器中集成近内存 PE 的 xMU 架构。",
+      "metrics": "相比前沿加速器实现 1.66× 速度提升，9.23× 更低的 EDAP，通信停顿占总延迟仅 6.67%。",
+      "gold_reason": "首次系统性地针对全同态加密异构架构中的通信墙问题，通过图级优化与微架构重叠技术实现了数量级层面的 EDAP 改善。",
+      "focus": "fhe_hardware",
+      "hardware_note": "该工作展示了 ASIC 控制核心（xPU）与基于 HBM 的近内存计算芯粒（xMU）的紧密协同。其数据流重叠与算子融合策略对研究大容量访存受限型密码算法的存算一体或近内存加速具有高度可移植性。",
+      "experiments": [
+        {
+          "metric": "自举运算延迟 (Latency)",
+          "value": "1.33 ms",
+          "baseline": "",
+          "conditions": "HE2-LM 配置, 7nm/12nm 混合工艺",
+          "evidence_quote": "HE2-LM 1.33 0.13 10.7",
+          "page": 11,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "EDAP (能量-延迟-面积积)",
+          "value": "10.7 J·ms·mm2",
+          "baseline": "",
+          "conditions": "Bootstrapping 工作负载, HE2-LM",
+          "evidence_quote": "HE2-LM 1.33 0.13 10.7",
+          "page": 11,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 1,
+      "artifacts": []
+    },
+    {
+      "title": "Hardware Implementation and Security Analysis of Local-Masked NTT for CRYSTALS-Kyber",
+      "authors": [
+        "Rafael Carrera Rodriguez",
+        "Emanuele Valea",
+        "Florent Bruguier",
+        "Pascal Benoit"
+      ],
+      "abstract": "The rapid evolution of post-quantum cryptography, spurred by standardization efforts such as those by NIST, has highlighted the prominence of lattice-based cryptography, notably exemplified by CRYSTALS-Kyber. However, concerns persist regarding the security of cryptographic implementations, particularly in the face of Side-Channel Analysis (SCA). The usage of operations like the Number Theoretic Transform (NTT) in CRYSTALS-Kyberintroduces vulnerabilities to SCA attacks, especially single-trace attacks, such as soft-analytical side-channel attacks (SASCA). To address this threat, Ravi et al. proposed local masking as a countermeasure by randomizing the NTT’s twiddle factors, but its implementation and security implications require further investigation. This paper presents a hardware implementation of an NTT with local masking, evaluating its performance, area utilization, and security implications. Additionally, it analyzes the vulnerabilities inherent in local masking and assesses its practical security effectiveness through non-specific t-tests, showing that there are configurations of local masking that are more prone to leakage than others.",
+      "published_at": "2026-09-24T00:00:00Z",
+      "published_date": "2026-09-24",
+      "date_precision": "day",
+      "source": "openalex",
+      "venue": "IEEE TC",
+      "url": "https://doi.org/10.1109/tc.2026.3729145",
+      "pdf_url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+      "pdf_candidates": [],
+      "identifiers": {
+        "openalex": "W7214167258",
+        "doi": "10.1109/tc.2026.3729145",
+        "arxiv": "",
+        "eprint": ""
+      },
+      "categories": [
+        "article"
+      ],
+      "venue_priority": 88,
+      "security_focused_venue": false,
+      "bibtex": "@article{Rodriguez2026880a86,\n  title = {Hardware Implementation and Security Analysis of Local-Masked NTT for CRYSTALS-Kyber},\n  author = {Rafael Carrera Rodriguez and Emanuele Valea and Florent Bruguier and Pascal Benoit},\n  year = {2026},\n  howpublished = {IEEE TC},\n  url = {https://doi.org/10.1109/tc.2026.3729145},\n  doi = {10.1109/tc.2026.3729145}\n}",
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "lattice",
+        "Kyber",
+        "NTT",
+        "number theoretic transform",
+        "side-channel",
+        "masking"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "doi:10.1109/tc.2026.3729145",
+        "openalex:w7214167258",
+        "title:880a864741d7dd266b60b5fb"
+      ],
+      "id": "doi:10.1109/tc.2026.3729145",
+      "reading_track": "backfill",
+      "backfill_reason": "近两年顶刊顶会硬件补读",
+      "original_pdf_url": "",
+      "fulltext_status": "available",
+      "pdf_sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+      "pdf_pages": 24,
+      "fulltext_provenance": {
+        "url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+        "record": "https://eprint.iacr.org/2024/1194",
+        "version": "preprint",
+        "sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+        "route": "verified_repository",
+        "pages": 24,
+        "downloaded_at": "2026-12-03T22:24:14.519069Z"
+      },
+      "figures": [
+        {
+          "id": "p9-figure-1",
+          "status": "available",
+          "path": "assets/papers/9e3ec401f1dd16b1a515ee93-p9-1.jpg",
+          "page": 9,
+          "kind": "figure_excerpt",
+          "label": "Figure 3: · PDF 第 9 页",
+          "caption": "Figure 3: Simplified schematic of the proposed architecture for a local-masked NTT. The control signals from the control unit are omitted.",
+          "width": 809,
+          "height": 538,
+          "source_url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+          "source_version": "preprint",
+          "pdf_sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+          "explanation": "图3展示了局域掩码NTT加速器的总体架构。图中清晰划分了负责无冲突寻址的库解码器（Bank decoder）、包含主存与TWF ROM的存储模块、掩码单元（Masking unit）以及处理蝶形运算的处理单元（Processing Element）。读者应重点关注掩码单元如何通过双端口RAM加载随机数并对旋转因子进行实时更新。"
+        },
+        {
+          "id": "p11-figure-2",
+          "status": "available",
+          "path": "assets/papers/9e3ec401f1dd16b1a515ee93-p11-2.jpg",
+          "page": 11,
+          "kind": "figure_excerpt",
+          "label": "Figure 4: · PDF 第 11 页",
+          "caption": "Figure 4: Architecture of a Double Butterfly Unit. Control signals of the multiplexers are omitted.",
+          "width": 811,
+          "height": 465,
+          "source_url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+          "source_version": "preprint",
+          "pdf_sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+          "explanation": "图4展示了双蝶形单元（DBU）的内部数据流与流水线结构。该单元内嵌多个模加模减模块以及可配置的乘法器，支持 Cooley-Tukey 与 Gentleman-Sande 两种蝶形变换。读者应关注中间的多路选择器如何路由中间和结果，以兼顾掩码与非掩码配置。"
+        },
+        {
+          "id": "p12-figure-3",
+          "status": "available",
+          "path": "assets/papers/9e3ec401f1dd16b1a515ee93-p12-3.jpg",
+          "page": 12,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 12 页",
+          "caption": "Figure 5: Mapping of each coefficient index to all banks of memory. The scheme from [MRW+22] guarantees avoidance of memory collisions.",
+          "width": 809,
+          "height": 349,
+          "source_url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+          "source_version": "preprint",
+          "pdf_sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+          "explanation": "图5展示了采用 [MRW+22] 方案的 8体存储器中 256 个系数的无冲突映射布局。该方案通过不同的算术级数避免了多并行度下的存储器访存冲突。读者应观察同一存储库内系数索引的排布规律，理解其如何满足流水线延迟约束。"
+        }
+      ],
+      "figure": {
+        "id": "p9-figure-1",
+        "status": "available",
+        "path": "assets/papers/9e3ec401f1dd16b1a515ee93-p9-1.jpg",
+        "page": 9,
+        "kind": "figure_excerpt",
+        "label": "Figure 3: · PDF 第 9 页",
+        "caption": "Figure 3: Simplified schematic of the proposed architecture for a local-masked NTT. The control signals from the control unit are omitted.",
+        "width": 809,
+        "height": 538,
+        "source_url": "https://opencryptology.org/2024/1194/versions/20260428T172000Z.pdf",
+        "source_version": "preprint",
+        "pdf_sha256": "9e3ec401f1dd16b1a515ee937d5baee778492639bc37df97f4a12dffcf2648d8",
+        "explanation": "图3展示了局域掩码NTT加速器的总体架构。图中清晰划分了负责无冲突寻址的库解码器（Bank decoder）、包含主存与TWF ROM的存储模块、掩码单元（Masking unit）以及处理蝶形运算的处理单元（Processing Element）。读者应重点关注掩码单元如何通过双端口RAM加载随机数并对旋转因子进行实时更新。"
+      },
+      "stars": 2,
+      "title_zh": "Kyber局域掩码NTT的硬件实现与侧信道安全性分析",
+      "tags": [
+        "PQC",
+        "NTT Hardware",
+        "Side-Channel Analysis"
+      ],
+      "summary": "针对CRYSTALS-Kyber中数论变换（NTT）易受侧信道攻击威胁的问题，本文提出并实现了首个支持灵活局域掩码对抗计数器的硬件加速器。设计采用多配置双蝶形单元（DBU）与无冲突存储器映射方案，在Xilinx Artix-7 FPGA和22nm FDSOI ASIC上完成了综合评估。实验与t检验表明，局域掩码虽能降低泄露幅度，但在特定掩码配置下仍存在非满射及针对0值时的底层侧信道泄露。",
+      "highlight": "首次实现支持灵活局域掩码的NTT硬件架构，并在FPGA与ASIC上进行全面的性能与非特定t检验侧信道安全评估。",
+      "pain_point": "CRYSTALS-Kyber的NTT运算面临软解析侧信道攻击（SASCA）威胁，而现有的掩码防护硬件实现多针对加法掩码，缺乏对TWF局域掩码的全面硬件及安全性探索。",
+      "innovation": "引入了灵活配置掩码数量u的掩码单元及双蝶形单元级联结构， mutualize了主存与掩码随机数读写逻辑，在保证算法变长并行的同时降低了硬件面积开销。",
+      "metrics": "Artix-7 FPGA下占3651 LUT、1430 FF、6 BRAM、4 DSP，最高频率167.37 MHz；ASIC在22nm下占用159 kGE；相比Cortex-M4软件实现取得95x-213x加速。",
+      "gold_reason": "填补了抗量子密码中局域掩码NTT硬件加速的空白，并深入揭示了该对策在硬件实测中因非满射性带来的底层泄露隐患。",
+      "focus": "pqc_hardware",
+      "hardware_note": "该设计面向FPGA和ASIC双平台，数据流采用8体存储器排布以支持不同并行度蝶形运算。研究者可借鉴其主存与掩码复用方案及可配置DBU流水线，但需注意掩码单元会引入额外面积和控制逻辑复杂度。",
+      "experiments": [
+        {
+          "metric": "FPGA LUT",
+          "value": "3651",
+          "baseline": "",
+          "conditions": "Xilinx Artix-7 XC7A100t-3, Vivado 2021.1, wPE=4",
+          "evidence_quote": "The NTT module uses 3651 LUT, 1430 FF, 6 BRAM, 4 DSP for a maximum frequency of 167.37 MHz.",
+          "page": 14,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "ASIC Area",
+          "value": "159 kGE",
+          "baseline": "",
+          "conditions": "22nm FDSOI Global Foundries, RVT standard cells, 1.199 GHz",
+          "evidence_quote": "This corresponds to 159 kGE, using the NAND2 area of the standard cell library as a reference.",
+          "page": 14
+        },
+        {
+          "metric": "NTT Clock Cycles",
+          "value": "237 CC",
+          "baseline": "",
+          "conditions": "Unprotected NTT (u=0), 4 DSPs",
+          "evidence_quote": "Number of masks u Clock cycles without PWM protection (NTT/INTT) Clock cycles with PWM protection (NTT/INTT) 0 237/237",
+          "page": 14,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": []
+    }
+  ]
+}
