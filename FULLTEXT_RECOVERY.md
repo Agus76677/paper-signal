@@ -30,31 +30,18 @@ Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落�
 
 `INSTITUTION_NAME` 和 `INSTITUTION_AUTH_HOSTS` 放在 repository variables。后者必须列出学校登录实际使用的域名，逗号分隔；默认只允许 `nudt.edu.cn` 及其子域名。首次运行应核对认证跳转域名，再添加精确需要的学校域名。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 只在你持有对应授权时配置。
 
-CLI 用户可在已登录 `gh` 的 PowerShell 中逐项运行下面的循环。`gh secret set` 会交互读取值；不要把密码或令牌放进命令参数、脚本文件或聊天记录。
-
-```powershell
-$secretNames = @(
-  'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_R2_ACCOUNT_ID',
-  'CLOUDFLARE_R2_ACCESS_KEY_ID', 'CLOUDFLARE_R2_SECRET_ACCESS_KEY',
-  'PRIVATE_READER_PASSWORD', 'PRIVATE_READER_SESSION_KEY',
-  'INSTITUTION_USERNAME', 'INSTITUTION_PASSWORD'
-)
-foreach ($name in $secretNames) {
-  gh secret set $name --repo Agus76677/paper-signal
-  if ($LASTEXITCODE -ne 0) { throw "Failed to set $name" }
-}
-```
-
 公共配置可用 `gh variable set INSTITUTION_NAME --body "学校官方名称" --repo Agus76677/paper-signal` 和 `gh variable set INSTITUTION_AUTH_HOSTS --body "登录域名" --repo Agus76677/paper-signal` 设置。
 
-启用后，先运行 `Deploy Private Paper Reader` 完成 Worker 部署。再安装一次 R2 客户端并在可信本机上迁移现有私有库：
+在创建私有 bucket、Cloudflare API token 和 R2 S3 凭据，并先轮换学校密码后，运行下面的 CLI 配置脚本。它会隐藏提示输入所需值、生成会话签名密钥、用 GitHub CLI 写入 Actions secrets，然后把本机私人文献库迁移到 R2。密码和令牌不会写入命令参数、脚本文件或 shell 历史。
 
 ```powershell
 .venv-harvester/Scripts/python.exe -m pip install boto3==1.44.18
-.\scripts\migrate_private_library.ps1
+.\scripts\configure_private_cloud.ps1
 ```
 
-迁移脚本会在终端隐藏提示 Cloudflare Account ID 和 R2 S3 凭据，只在当前进程环境中使用，不写入文件、脚本或命令历史。它只上传 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。常规云端任务之后会自动拉取并回写这些状态。未完成迁移时，云端只能从之后生成的清单开始积累私人库。
+脚本通过当前进程环境把 R2 S3 凭据传给同步程序，进程结束时清除这些变量。它只上传 `private-library` 中通过同步白名单的文件；不会上传浏览器配置、cookie、扩展令牌、`.env` 或 SQLite 临时日志。当前本机约 203 个白名单文件、28 MB。之后的 Actions 会自动拉取并回写这些状态。
+
+然后运行 `Deploy Private Paper Reader` 部署 Worker。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 需另用 `gh secret set NAME --repo Agus76677/paper-signal` 交互设置。
 
 **登录边界：**自动化只在 `INSTITUTION_AUTH_HOSTS` 允许的学校域名填写账号。遇到验证码、MFA、未允许域名或认证流程变化时会记录状态并停止该次机构下载；不会尝试绕过挑战。开放全文和已授权 TDM 仍可继续处理。学校若要求每次新设备登录都进行人工二次认证，便无法无人值守地下载该批订阅全文。
 
