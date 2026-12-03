@@ -30,6 +30,23 @@ Paper Signal 从同一份经过身份校验的 PDF 裁图、提取实验段落�
 
 `INSTITUTION_NAME` 和 `INSTITUTION_AUTH_HOSTS` 放在 repository variables。后者必须列出学校登录实际使用的域名，逗号分隔；默认只允许 `nudt.edu.cn` 及其子域名。首次运行应核对认证跳转域名，再添加精确需要的学校域名。可选的 `ELSEVIER_API_KEY`、`WILEY_TDM_TOKEN` 和 `SPRINGER_API_KEY` 只在你持有对应授权时配置。
 
+CLI 用户可在已登录 `gh` 的 PowerShell 中逐项运行下面的循环。`gh secret set` 会交互读取值；不要把密码或令牌放进命令参数、脚本文件或聊天记录。
+
+```powershell
+$secretNames = @(
+  'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_R2_ACCOUNT_ID',
+  'CLOUDFLARE_R2_ACCESS_KEY_ID', 'CLOUDFLARE_R2_SECRET_ACCESS_KEY',
+  'PRIVATE_READER_PASSWORD', 'PRIVATE_READER_SESSION_KEY',
+  'INSTITUTION_USERNAME', 'INSTITUTION_PASSWORD'
+)
+foreach ($name in $secretNames) {
+  gh secret set $name --repo Agus76677/paper-signal
+  if ($LASTEXITCODE -ne 0) { throw "Failed to set $name" }
+}
+```
+
+公共配置可用 `gh variable set INSTITUTION_NAME --body "学校官方名称" --repo Agus76677/paper-signal` 和 `gh variable set INSTITUTION_AUTH_HOSTS --body "登录域名" --repo Agus76677/paper-signal` 设置。
+
 启用后，先运行 `Deploy Private Paper Reader` 完成 Worker 部署。然后在可信本机上检查现有私有库并作一次迁移：
 
 ```powershell
