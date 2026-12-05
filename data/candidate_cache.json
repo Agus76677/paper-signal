@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-04T11:41:35.765808Z",
+  "updated_at": "2026-12-05T04:45:43.601585Z",
   "papers": [
     {
       "title": "Celeritas: Architecture-Aware FHE Kernel Generation Across Diverse GPUs",
@@ -20,12 +20,11 @@
       "url": "https://arxiv.org/abs/2612.06132",
       "pdf_url": "https://arxiv.org/pdf/2612.06132v1",
       "identifiers": {
-        "arxiv": "2612.06132",
-        "doi": ""
+        "arxiv": "2612.06132"
       },
       "categories": [
-        "cs.CR",
-        "cs.AR"
+        "cs.AR",
+        "cs.CR"
       ],
       "bibtex": "@misc{Jayashankar20261a3af3,\n  title = {Celeritas: Architecture-Aware FHE Kernel Generation Across Diverse GPUs},\n  author = {Siddharth Jayashankar and Michael B. Sullivan and Simon Langowski and Wenting Zheng and Dimitrios Skarlatos and Christos Kozyrakis},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.06132}\n}",
       "venue_priority": 0
@@ -47,8 +46,7 @@
       "url": "https://arxiv.org/abs/2612.05999",
       "pdf_url": "https://arxiv.org/pdf/2612.05999v1",
       "identifiers": {
-        "arxiv": "2612.05999",
-        "doi": ""
+        "arxiv": "2612.05999"
       },
       "categories": [
         "cs.CR"
@@ -70,40 +68,13 @@
       "url": "https://arxiv.org/abs/2612.05462",
       "pdf_url": "https://arxiv.org/pdf/2612.05462v1",
       "identifiers": {
-        "arxiv": "2612.05462",
-        "doi": ""
+        "arxiv": "2612.05462"
       },
       "categories": [
         "cs.CR",
         "cs.NI"
       ],
       "bibtex": "@misc{Feretzakis2026aa68fb,\n  title = {A Ground-Truth Lab Dataset for Testing How TLS Scanners Report ML-KEM Key Exchange},\n  author = {Georgios Feretzakis and Alexandros Papaspyridis},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.05462}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "PQCImplement-Bench: Evaluating LLMs on Implementing NIST Post-Quantum Standards in Production Cryptographic Libraries",
-      "authors": [
-        "Souhardya Saha Dip",
-        "Moshood A. Fakorede",
-        "A. B. Siddique",
-        "Umar Farooq"
-      ],
-      "abstract": "A large-scale quantum computer would break the public-key cryptography that protects today's communications, and NIST has standardized ML-KEM, ML-DSA, and SLH-DSA (FIPS 203-205) as replacements that cryptographic libraries must implement. It remains unexplored whether coding agents can turn such a standard into a working and conforming patch for an existing library. This paper presents PQCImplement-Bench, a benchmark comprising 15 tasks derived from 14 pull requests across nine repositories and seven programming languages, each pairing a pre-change repository snapshot with a reviewed specification of requirements and interfaces. The benchmark grades patches with two independent test oracles that separate correctness within the repository from conformance to the standard. One oracle consists of relevant repository tests, and the other consists of NIST validation vectors for each standard. We evaluate three models, GPT-6.1-Sol, Kimi K3.1 Pro, and GLM-5.3-FlashX in OpenHands. Given only the problem statement, GPT-6.1-Sol reaches a mean pass rate of 29.0% on the validation vectors and 18.9% on repository tests. With the interface specification added, the pass rate for GPT-6.1-Sol rises to 100%, while Kimi K3.1 Pro reaches 55.8% and GLM-5.3-FlashX 6.7%. On the repository tests, the three models reach mean pass rates of 93.7%, 52.4%, and 0.0%. We release the dataset and evaluation framework for future research.",
-      "published_at": "2026-12-02T03:47:46Z",
-      "published_date": "2026-12-02",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.03088",
-      "pdf_url": "https://arxiv.org/pdf/2612.03088v1",
-      "identifiers": {
-        "arxiv": "2612.03088"
-      },
-      "categories": [
-        "cs.AI",
-        "cs.CR",
-        "cs.SE"
-      ],
-      "bibtex": "@misc{Dip20262f234f,\n  title = {PQCImplement-Bench: Evaluating LLMs on Implementing NIST Post-Quantum Standards in Production Cryptographic Libraries},\n  author = {Souhardya Saha Dip and Moshood A. Fakorede and A. B. Siddique and Umar Farooq},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.03088}\n}",
       "venue_priority": 0
     }
   ]
