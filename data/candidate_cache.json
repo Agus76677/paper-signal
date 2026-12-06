@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T04:45:43.601585Z",
+  "updated_at": "2026-12-06T04:20:29.040582Z",
   "papers": [
     {
       "title": "Celeritas: Architecture-Aware FHE Kernel Generation Across Diverse GPUs",
