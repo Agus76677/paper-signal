@@ -1,7 +1,18 @@
 {
   "schema_version": 1,
-  "latest_date": "2026-12-09",
+  "latest_date": "2026-12-10",
   "issues": [
+    {
+      "date": "2026-12-10",
+      "count": 10,
+      "distribution": {
+        "0": 0,
+        "1": 0,
+        "2": 9,
+        "3": 1
+      },
+      "path": "data/archive/2026-12-10.json"
+    },
     {
       "date": "2026-12-09",
       "count": 10,

@@ -1,7 +1,57 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-09T08:00:32.094760Z",
+  "updated_at": "2026-12-10T11:36:51.421003Z",
   "papers": [
+    {
+      "title": "pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures",
+      "authors": [
+        "Hsuan-Yun Hung",
+        "Jenq-Kuen Lee",
+        "Jia-Hui Su"
+      ],
+      "abstract": "Fast implementations of standardized post-quantum cryptography rely heavily on architecture-specific optimizations, making performance portability difficult to achieve. We present pqc-mlir, an MLIR-based compiler that generates high-performance implementations of ML-KEM and ML-DSA for RISC-V, x86-64, and AArch64 from a unified algorithmic description. Four domain-specific dialects preserve cryptographic semantics across algorithm expansion, module-lattice sampling, polynomial arithmetic, and SHA-3 computation. These abstractions enable both kernel-level and cross-kernel optimizations, including bound-aware modular arithmetic, vectorized rejection sampling, cost-driven Keccak batching, row-wise hashing, and sparse polynomial multiplication. A shared vector lowering framework targets RVV, AVX2, AVX-512, and NEON, complemented by target-specific configurations and generated Keccak assembly. Across 90 benchmark cases on five platform configurations, pqc-mlir achieves lower median execution times than liboqs 0.16.0 in all measured cases, with relative execution times ranging from 0.25 to 0.97 times the baseline. Compared with standalone builds of the native implementations bundled in liboqs 0.16.0, the generated code achieves lower median execution times in 86 of 90 cases. The proposed optimizations provide geometric-mean speedups of 2.0-4.9 times over scalar lowering with LLVM auto-vectorization enabled. Differential testing confirms output agreement with liboqs for all six parameter sets on the tested inputs. These results demonstrate the potential of domain-specific compilation to achieve performance portability for post-quantum cryptography. The current system is a performance-oriented research prototype; side-channel security and formal implementation assurance remain outside the scope of this work.",
+      "published_at": "2026-12-09T09:48:58Z",
+      "published_date": "2026-12-09",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.14665",
+      "pdf_url": "https://arxiv.org/pdf/2612.14665v1",
+      "identifiers": {
+        "arxiv": "2612.14665",
+        "doi": ""
+      },
+      "categories": [
+        "cs.PL",
+        "cs.CR"
+      ],
+      "bibtex": "@misc{Hung20269d5d1c,\n  title = {pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures},\n  author = {Hsuan-Yun Hung and Jenq-Kuen Lee and Jia-Hui Su},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.14665}\n}",
+      "venue_priority": 0
+    },
+    {
+      "title": "MatNova: Asymptotically Efficient Matrix Triple PCGs with GPU Acceleration",
+      "authors": [
+        "Neha Jawalkar",
+        "Nishanth Chandran",
+        "Divya Gupta",
+        "Arkaprava Basu"
+      ],
+      "abstract": "Efficient secure two-party computation (2PC) relies on correlated randomness. Pseudorandom correlation generators (PCGs) provide an efficient way to generate it from short correlated seeds that parties expand locally. Although practical PCGs exist for simple correlations such as oblivious linear evaluation (OLE), generating more complex correlations, such as the matrix triples needed for secure machine learning and data analytics, remains costly. We present a novel PCG construction for matrix triples that reduces seed size by at least a factor of $k$, where $k$ is the matrix dimension, and computational cost by a factor of $r\\log k$, where $r$ is a parameter that can be set to $64$. For $2048$ instances of $512\\times512$ matrix triples, our construction achieves a $3000\\times$ reduction in seed size and requires $360\\times$ fewer field operations than the best prior PCG construction, due to Li et al. (Eurocrypt 2025). We further extend our construction to support convolution triples and authenticated matrix triples. We present MatNova, the first implementation of a PCG for matrix triples, with optimized CPU and GPU implementations of our construction. Compared with prior approaches that generate matrix triples using PCGs for simpler correlations, MatNova achieves a $10^6\\times$ speedup and a $3\\cdot10^5\\times$ reduction in communication. State-of-the-art systems for generating matrix triples use non-PCG approaches, such as homomorphic encryption (HE). Compared with the best GPU-based HE systems, MatNova achieves a $17$-$43\\times$ speedup and reduces communication by $1541$-$8808\\times$.",
+      "published_at": "2026-12-09T07:17:48Z",
+      "published_date": "2026-12-09",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.14478",
+      "pdf_url": "https://arxiv.org/pdf/2612.14478v1",
+      "identifiers": {
+        "arxiv": "2612.14478",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR"
+      ],
+      "bibtex": "@misc{Jawalkar20267bb02a,\n  title = {MatNova: Asymptotically Efficient Matrix Triple PCGs with GPU Acceleration},\n  author = {Neha Jawalkar and Nishanth Chandran and Divya Gupta and Arkaprava Basu},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.14478}\n}",
+      "venue_priority": 0
+    },
     {
       "title": "Towards Post-Quantum Blockchain Migration: Benchmarking ML-DSA, FN-DSA, and SLH-DSA in Polkadot Substrate",
       "authors": [
@@ -16,8 +66,7 @@
       "url": "https://arxiv.org/abs/2612.13109",
       "pdf_url": "https://arxiv.org/pdf/2612.13109v1",
       "identifiers": {
-        "arxiv": "2612.13109",
-        "doi": ""
+        "arxiv": "2612.13109"
       },
       "categories": [
         "cs.CR"
@@ -124,77 +173,6 @@
         "cs.CR"
       ],
       "bibtex": "@misc{Anilkumar2026224419,\n  title = {Can AI Migrate Us to the Post-Quantum Era? A Survey of Trustworthy Cryptographic Asset Discovery, Migration, and Security Assurance},\n  author = {Vishnu Narayanan Anilkumar and Abhijith Babu and Nandana Thilak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.11211}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "PQC Migration: End-to-End Performance Profiling of Quantum Cryptographic Algorithms in QUIC",
-      "authors": [
-        "Rahul",
-        "Manjesh K. Hanawal",
-        "Sameer G. Kulkarni",
-        "K Tirumaleswar Reddy"
-      ],
-      "abstract": "Post-quantum signatures make the TLS 1.3 handshake several times larger, and QUIC limits what a server may send to an unvalidated client to three times the bytes it has received. We measure how this limit interacts with the ClientHello and with the certificate. We implement in aioquic, on the final FIPS 203 and FIPS 204 algorithms, three ClientHello key-share strategies, the four certificate-size reductions named in the IETF guidance for post-quantum TLS (cached information, compression, abridged certificates and Trust Anchor IDs), and landmark-relative and standalone Merkle Tree Certificates with an issuance log, two cosigners and trust anchor negotiation. Over 672 configurations, four emulated networks and 1.19 million verified handshakes, the round-trip count follows from flight size against budget in every cell, and the key share sets the budget. A three-certificate ML-DSA-44 chain takes two round trips (126 ms on LTE against 65 ms for ECDSA); abridging and Trust Anchor IDs halve the flight but still overflow. A landmark-relative Merkle Tree Certificate restores one round trip (65 ms), but only behind a post-quantum ClientHello, whose second datagram doubles the budget; after an X25519 ClientHello the same certificate stalls. A standalone Merkle Tree Certificate stalls even with an ECDSA key, and HelloRetryRequest adds a round trip in our measurement without ever saving one.",
-      "published_at": "2026-12-07T06:01:07Z",
-      "published_date": "2026-12-07",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.10400",
-      "pdf_url": "https://arxiv.org/pdf/2612.10400v1",
-      "identifiers": {
-        "arxiv": "2612.10400",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Rahul2026cd3f5d,\n  title = {PQC Migration: End-to-End Performance Profiling of Quantum Cryptographic Algorithms in QUIC},\n  author = {Rahul and Manjesh K. Hanawal and Sameer G. Kulkarni and K Tirumaleswar Reddy},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.10400}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "High-Memory Masked Convolutional Codes with Directed-Graph Decryption: A new Framework for Niederreiter-Type Post-Quantum Cryptography",
-      "authors": [
-        "Meir Ariel"
-      ],
-      "abstract": "This paper develops a new approach to Niederreiter-type post-quantum public-key cryptography by combining high-memory convolutional coding, structural obfuscation, and directed-graph decoding. At the core of the proposed architecture is a scalar parity-check representation of a high-memory masked convolutional code, whose underlying structure is concealed through dense stochastic perturbations and nonsingular matrix transformations. These operations produce a public-key matrix with characteristics resembling those of an unstructured random code, substantially complicating attempts to recover its hidden algebraic properties. While the resulting cryptosystem is designed to withstand known structural attacks, its security against generic code-based decryption methods is evaluated using established information-set decoding complexity estimates. Computational attack costs exceed those of McEliece and Niederreiter constructions by factors greater than 2^200. A distinguishing feature of the framework is its graph-based decryption methodology, in which multiple syndrome-dependent trellises are assembled dynamically from predefined decoding components. This architecture enables authorized users to recover encrypted information efficiently despite the complexity introduced by the masking process and provides a natural foundation for parallel processing in both hardware and software. Furthermore, the convolutional structure permits arbitrary message lengths and, message-independent computational complexity per information bit, with decryption effort growing linearly with message length. By integrating cryptographic obfuscation with computationally efficient directed-graph decoding, the proposed framework offers an alternative foundation for scalable, high-security post-quantum encryption.",
-      "published_at": "2026-12-06T14:50:14Z",
-      "published_date": "2026-12-06",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.09780",
-      "pdf_url": "https://arxiv.org/pdf/2612.09780v1",
-      "identifiers": {
-        "arxiv": "2612.09780",
-        "doi": "10.5121/ijcis.2026.16401"
-      },
-      "categories": [
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Ariel2026a12ceb,\n  title = {High-Memory Masked Convolutional Codes with Directed-Graph Decryption: A new Framework for Niederreiter-Type Post-Quantum Cryptography},\n  author = {Meir Ariel},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.09780},\n  doi = {10.5121/ijcis.2026.16401}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "CLW-HFL: Task-Decomposed Hierarchical Federated Learning for Privacy-Preserving Network Intrusion Detection",
-      "authors": [
-        "Sepehr Ahmadi",
-        "Mahmood Ahmadi"
-      ],
-      "abstract": "Accurate cyberattack classification is central to network security, yet centralized machine learning requires transmitting sensitive traffic logs to a single server, creating privacy and bandwidth risks. Federated Learning (FL) trains models locally, but hierarchical deployments introduce Non-IID heterogeneity, communication overhead, and convergence challenges that remain poorly understood. We implement and evaluate CLW-HFL, a four-layer hierarchical FL architecture whose core principle is \\emph{task decomposition}: the nine attack categories of the UNSW-NB15 benchmark are split across three specialized federated layers, each trained on a non-overlapping subset, while existing privacy components are added as a complementary stage: Secure Aggregation at the router and gateway layers, and Distributed Differential Privacy, Paillier Partial Homomorphic Encryption, and FedAdam on the gateway layer's updates at the Cloud. We evaluate it with a task-partitioned emulation on UNSW-NB15, not on traffic captured at separate network layers. CLW-HFL achieves 0.76\\,$\\pm$\\,0.017 accuracy with oracle routing (upper bound) and 0.70\\,$\\pm$\\,0.014 with a learned MLP routing classifier (90.1\\% routing accuracy), surpassing a flat FedAvg baseline (0.65) and matching a centralized baseline (0.70), while transmitting 23.5\\% less model-parameter data per round than flat FedAvg (measured). Minority classes (\\emph{Worms}, \\emph{Analysis}) remain under-detected (F1\\,$<$\\,0.15). These results report accuracy and communication efficiency for hierarchical federated intrusion detection, and the Cloud-layer behavior under an existing privacy stack.",
-      "published_at": "2026-12-06T12:30:09Z",
-      "published_date": "2026-12-06",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.09677",
-      "pdf_url": "https://arxiv.org/pdf/2612.09677v1",
-      "identifiers": {
-        "arxiv": "2612.09677",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR",
-        "cs.NI"
-      ],
-      "bibtex": "@misc{Ahmadi2026ef4a67,\n  title = {CLW-HFL: Task-Decomposed Hierarchical Federated Learning for Privacy-Preserving Network Intrusion Detection},\n  author = {Sepehr Ahmadi and Mahmood Ahmadi},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.09677}\n}",
       "venue_priority": 0
     }
   ]
