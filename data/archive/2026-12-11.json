@@ -1,0 +1,325 @@
+{
+  "schema_version": 2,
+  "debug_mode": true,
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T12:27:56.467299Z",
+  "count": 1,
+  "distribution": {
+    "0": 0,
+    "1": 1,
+    "2": 0,
+    "3": 0
+  },
+  "ranking": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "failed_count": 15,
+    "failed_ids": [
+      "arxiv:2612.14478",
+      "arxiv:2612.13109",
+      "doi:10.46586/tches.v2026.i3.1228-1255",
+      "doi:10.46586/tches.v2026.i2.272-295",
+      "doi:10.46586/tches.v2026.i2.808-833",
+      "doi:10.46586/tches.v2025.i3.413-436",
+      "doi:10.46586/tches.v2026.i3.98-121",
+      "doi:10.46586/tches.v2026.i2.495-519",
+      "doi:10.46586/tches.v2025.i4.1-45",
+      "doi:10.1109/tc.2026.3729145",
+      "doi:10.23919/fplcps00026.2026.00032",
+      "doi:10.1109/tc.2025.3558044",
+      "doi:10.46586/tches.v2025.i2.163-208",
+      "doi:10.1109/isca66397.2026.00139",
+      "doi:10.1109/hpca68181.2026.11408507"
+    ]
+  },
+  "source_meta": {
+    "schema_version": 1,
+    "fetched_at": "2026-12-11T12:22:13.522606Z",
+    "source_counts": {
+      "IACR ePrint": 0,
+      "arXiv": 120,
+      "TCHES": 0,
+      "OpenAlex": 0
+    },
+    "source_errors": {},
+    "source_warnings": {
+      "ranking": "15 candidate(s) failed validation and were excluded without marking seen"
+    },
+    "raw_count": 120,
+    "cached_count": 3,
+    "deduplicated_count": 123,
+    "relevant_count": 5,
+    "seen_filtered_count": 0,
+    "fresh_count": 5,
+    "backfill_count": 24,
+    "count": 29,
+    "enrichment_version": 3,
+    "unavailable_backfill_excluded": 11
+  },
+  "reading_mix": {
+    "fresh": 1,
+    "backfill": 0
+  },
+  "selection": {
+    "pqc": 1,
+    "fhe": 0,
+    "hardware": 1,
+    "policy": {
+      "max_theory_papers": 1,
+      "require_pqc_title_or_hardware": true,
+      "max_fhe_papers": 2,
+      "max_fhe_fraction": 0.35,
+      "include_zero_stars": false,
+      "pqc_keywords": [
+        "post-quantum",
+        "post quantum",
+        "PQC",
+        "lattice",
+        "ML-KEM",
+        "Kyber",
+        "ML-DSA",
+        "Dilithium",
+        "Falcon",
+        "FrodoKEM",
+        "plain-LWE",
+        "unstructured lattice",
+        "HQC",
+        "Classic McEliece",
+        "SLH-DSA",
+        "SPHINCS+",
+        "NGCC",
+        "SCloud+",
+        "NTRU",
+        "HAWK",
+        "MAYO",
+        "SQIsign",
+        "isogeny",
+        "code-based cryptography",
+        "LWE",
+        "LWR",
+        "SIS"
+      ],
+      "fhe_keywords": [
+        "homomorphic encryption",
+        "FHE",
+        "CKKS",
+        "BFV",
+        "BGV",
+        "TFHE",
+        "encrypted LLM",
+        "private inference"
+      ],
+      "hardware_keywords": [
+        "FPGA",
+        "ASIC",
+        "hardware",
+        "accelerator",
+        "NTT",
+        "number theoretic transform",
+        "permutation network",
+        "conflict-free",
+        "RISC-V",
+        "systolic",
+        "HBM",
+        "LUT",
+        "BRAM",
+        "DSP",
+        "chip",
+        "silicon",
+        "side-channel",
+        "masking",
+        "fault injection",
+        "shuffling",
+        "crypto-agility"
+      ]
+    }
+  },
+  "papers": [
+    {
+      "title": "pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures",
+      "authors": [
+        "Hsuan-Yun Hung",
+        "Jenq-Kuen Lee",
+        "Jia-Hui Su"
+      ],
+      "abstract": "Fast implementations of standardized post-quantum cryptography rely heavily on architecture-specific optimizations, making performance portability difficult to achieve. We present pqc-mlir, an MLIR-based compiler that generates high-performance implementations of ML-KEM and ML-DSA for RISC-V, x86-64, and AArch64 from a unified algorithmic description. Four domain-specific dialects preserve cryptographic semantics across algorithm expansion, module-lattice sampling, polynomial arithmetic, and SHA-3 computation. These abstractions enable both kernel-level and cross-kernel optimizations, including bound-aware modular arithmetic, vectorized rejection sampling, cost-driven Keccak batching, row-wise hashing, and sparse polynomial multiplication. A shared vector lowering framework targets RVV, AVX2, AVX-512, and NEON, complemented by target-specific configurations and generated Keccak assembly. Across 90 benchmark cases on five platform configurations, pqc-mlir achieves lower median execution times than liboqs 0.16.0 in all measured cases, with relative execution times ranging from 0.25 to 0.97 times the baseline. Compared with standalone builds of the native implementations bundled in liboqs 0.16.0, the generated code achieves lower median execution times in 86 of 90 cases. The proposed optimizations provide geometric-mean speedups of 2.0-4.9 times over scalar lowering with LLVM auto-vectorization enabled. Differential testing confirms output agreement with liboqs for all six parameter sets on the tested inputs. These results demonstrate the potential of domain-specific compilation to achieve performance portability for post-quantum cryptography. The current system is a performance-oriented research prototype; side-channel security and formal implementation assurance remain outside the scope of this work.",
+      "published_at": "2026-12-09T09:48:58Z",
+      "published_date": "2026-12-09",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.14665",
+      "pdf_url": "https://arxiv.org/pdf/2612.14665v1",
+      "identifiers": {
+        "arxiv": "2612.14665",
+        "doi": ""
+      },
+      "categories": [
+        "cs.PL",
+        "cs.CR"
+      ],
+      "bibtex": "@misc{Hung20269d5d1c,\n  title = {pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures},\n  author = {Hsuan-Yun Hung and Jenq-Kuen Lee and Jia-Hui Su},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.14665}\n}",
+      "venue_priority": 0,
+      "topic": "pqc",
+      "hardware_focus": true,
+      "matched_keywords": [
+        "post-quantum",
+        "PQC",
+        "lattice",
+        "ML-KEM",
+        "ML-DSA",
+        "side-channel",
+        "RISC-V"
+      ],
+      "relevance_score": 100,
+      "keys": [
+        "arxiv:2612.14665",
+        "title:9d5d1c834cbaa11588e4cfdc"
+      ],
+      "id": "arxiv:2612.14665",
+      "reading_track": "fresh",
+      "original_pdf_url": "https://arxiv.org/pdf/2612.14665v1",
+      "fulltext_status": "available",
+      "pdf_sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+      "pdf_pages": 14,
+      "fulltext_provenance": {
+        "route": "direct",
+        "url": "https://arxiv.org/pdf/2612.14665v1",
+        "version": "preprint",
+        "record": "https://arxiv.org/pdf/2612.14665v1",
+        "sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+        "pages": 14,
+        "downloaded_at": "2026-12-11T12:22:37.357177Z"
+      },
+      "figures": [
+        {
+          "id": "p11-figure-1",
+          "status": "available",
+          "path": "assets/papers/144fadf9378531a34a35eeb5-p11-1.jpg",
+          "page": 11,
+          "kind": "figure_excerpt",
+          "label": "Figure 5: · PDF 第 11 页",
+          "caption": "Figure 5: Cumulative speedup over the scalar lowering as the optimizations of Section 5 are added from top to bottom. A step without a mark does not apply to that target.",
+          "width": 1045,
+          "height": 481,
+          "source_url": "https://arxiv.org/pdf/2612.14665v1",
+          "source_version": "preprint",
+          "pdf_sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+          "explanation": "展示了随着各项优化逐层叠加在不同硬件目标（X60、A76、Xeon）上获得的累积几何平均加速比。读者可重点观察 Keccak 批处理和向量分条对性能提升的决定性作用。"
+        },
+        {
+          "id": "p4-figure-2",
+          "status": "available",
+          "path": "assets/papers/144fadf9378531a34a35eeb5-p4-2.jpg",
+          "page": 4,
+          "kind": "figure_excerpt",
+          "label": "Figure 1: · PDF 第 4 页",
+          "caption": "Figure 1: ML-KEM-768 key generation in pqc-mlir. (a) The algorithm-level operation. (b) Its expansion onto mlwe, polymod and sha3, abridged from the compiler’s output: byte slicing and the assembly of the decapsulation key are omitted, values are renamed, and !c and !n abbreviate the two polynomial types. (c) One ring operation after the strip lowering of Section 4, with values renamed and constants named by their values.",
+          "width": 1046,
+          "height": 329,
+          "source_url": "https://arxiv.org/pdf/2612.14665v1",
+          "source_version": "preprint",
+          "pdf_sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+          "explanation": "以 ML-KEM-768 密钥生成为例，展示了从算法级操作到底层循环的 MLIR 方言扩展和多项式压缩指令。"
+        },
+        {
+          "id": "p4-figure-3",
+          "status": "available",
+          "path": "assets/papers/144fadf9378531a34a35eeb5-p4-3.jpg",
+          "page": 4,
+          "kind": "figure_excerpt",
+          "label": "Figure 2: · PDF 第 4 页",
+          "caption": "Figure 2: The dialects of pqc-mlir (shaded) on top of upstream MLIR dialects (white), with the passes that lower between them. Passes that transform within a level (batching, outlining, fusion) are not shown.",
+          "width": 522,
+          "height": 547,
+          "source_url": "https://arxiv.org/pdf/2612.14665v1",
+          "source_version": "preprint",
+          "pdf_sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+          "explanation": "展示了 pqc-mlir 的多层方言栈架构及其到底层 LLVM 方言与硬件后端（RVV、AVX、NEON）的降低路径。"
+        }
+      ],
+      "figure": {
+        "id": "p11-figure-1",
+        "status": "available",
+        "path": "assets/papers/144fadf9378531a34a35eeb5-p11-1.jpg",
+        "page": 11,
+        "kind": "figure_excerpt",
+        "label": "Figure 5: · PDF 第 11 页",
+        "caption": "Figure 5: Cumulative speedup over the scalar lowering as the optimizations of Section 5 are added from top to bottom. A step without a mark does not apply to that target.",
+        "width": 1045,
+        "height": 481,
+        "source_url": "https://arxiv.org/pdf/2612.14665v1",
+        "source_version": "preprint",
+        "pdf_sha256": "144fadf9378531a34a35eeb59c6f61e0489892f332a3d8c714d52fa6258ba439",
+        "explanation": "展示了随着各项优化逐层叠加在不同硬件目标（X60、A76、Xeon）上获得的累积几何平均加速比。读者可重点观察 Keccak 批处理和向量分条对性能提升的决定性作用。"
+      },
+      "stars": 1,
+      "title_zh": "pqc-mlir：跨 CPU 架构的抗量子密码高性能可移植编译",
+      "tags": [
+        "pqc",
+        "compiler",
+        "mlir"
+      ],
+      "summary": "本文提出 pqc-mlir，一个基于 MLIR 的编译器，能够从统一的算法描述为 RISC-V、x86-64 和 AArch64 生成高性能的 ML-KEM 和 ML-DSA 实现。通过引入四个专用方言及跨核优化（如边界感知模算术、向量化拒绝采样和 Keccak 批处理），该编译器在多个平台上的执行速度超越了 liboqs 0.16.0 及原生独立构建。其核心贡献在于领域特定编译技术，但在硬件加速层面属于软件层面的编译器优化。",
+      "highlight": "通过四个专门的 MLIR 方言保持密码语义，并在多种 CPU 指令集（RVV、AVX2、AVX-512、NEON）上实现超越 liboqs 的性能。",
+      "pain_point": "高效的抗量子密码实现极度依赖特定架构的手工汇编优化，导致性能可移植性极差。",
+      "innovation": "设计了四个专用的 MLIR 方言（pqc、mlwe、polymod、sha3），实现了跨内核优化与统一的向量降低框架。",
+      "metrics": "geometric-mean speedups of 2.0-4.9x over scalar lowering",
+      "gold_reason": "提供了扎实的领域特定编译与代码生成框架，但在硬件加速维度属于 CPU 软件编译器优化，缺乏定制硬件电路或 FPGA/ASIC 加速器贡献。",
+      "focus": "pqc_hardware",
+      "hardware_note": "纯编译器与软件向量化优化研究，主要针对通用 CPU 的向量扩展（RVV、AVX、NEON）。其向量分条、算子融合与 Keccak 汇编生成策略对处理器指令级并行有参考价值，但不能等同于专用硬件加速器设计。",
+      "experiments": [
+        {
+          "metric": "几何平均加速比",
+          "value": "2.0x - 4.9x",
+          "baseline": "",
+          "conditions": "SpacemiT X60 (RVV), Cortex-A76 (NEON), Xeon (AVX-512)",
+          "evidence_quote": "The proposed optimizations provide geometric-mean speedups of 2.0-4.9 times over scalar lowering with LLVM auto-vectorization enabled.",
+          "page": 0,
+          "comparison_note": "本条引文未覆盖对比基线，因此仅展示本文指标。"
+        },
+        {
+          "metric": "基准测试用例总数",
+          "value": "90",
+          "baseline": "liboqs 0.16.0",
+          "conditions": "5个平台配置，90个测试用例",
+          "evidence_quote": "Across 90 benchmark cases on five platform configurations, pqc-mlir achieves lower median execution times than liboqs 0.16.0 in all measured cases",
+          "page": 0
+        }
+      ],
+      "experiment_status": "reported",
+      "evidence_rejected": 0,
+      "artifacts": [
+        {
+          "url": "https://github.com/XKCP/XKCP",
+          "relationship": "third_party",
+          "scope": "evaluation_only",
+          "scope_notes": "引用的开源 Keccak 代码库用于基准测试，非作者原创的编译器源码库。",
+          "run_status": "documented_entry",
+          "setup": "使用 GNU make 编译生成目标平台的静态或动态库。",
+          "command": "make x86-64/Benchmarks",
+          "checked_at": "2026-12-11T12:22:40.077978Z",
+          "accessible": true,
+          "license": "NOASSERTION",
+          "readme_url": "https://github.com/XKCP/XKCP/blob/master/README.markdown",
+          "found_on_page": 13,
+          "executed": false
+        },
+        {
+          "url": "https://github.com/llvm/llvm-project",
+          "relationship": "third_party",
+          "scope": "evaluation_only",
+          "scope_notes": "依赖的 LLVM/MLIR 基础编译基础设施。",
+          "run_status": "unknown",
+          "setup": "未核实可直接执行的启动命令。请按仓库 README 检查依赖、工具版本与手工步骤。",
+          "command": "",
+          "checked_at": "2026-12-11T12:22:41.087372Z",
+          "accessible": true,
+          "license": "NOASSERTION",
+          "readme_url": "https://github.com/llvm/llvm-project/blob/main/README.md",
+          "found_on_page": 14,
+          "executed": false
+        }
+      ]
+    }
+  ]
+}

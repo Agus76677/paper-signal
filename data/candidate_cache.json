@@ -1,7 +1,63 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-10T11:36:51.421003Z",
+  "updated_at": "2026-12-11T12:22:13.522606Z",
   "papers": [
+    {
+      "title": "QEdgeChainDB: Efficient Post-Quantum Edge Ledgers for Resilient IoT Telemetry Through Signed Batching and Asynchronous Finalization",
+      "authors": [
+        "Kabeh Mohsenzadegan",
+        "Vahid Tavakkoli",
+        "Kyandoghere Kyamakya"
+      ],
+      "abstract": "Long-lived Internet of Things (IoT) telemetry requires verifiable retention and recovery despite intermittent connectivity. Post-quantum signatures increase ledger overhead, while synchronous quorum finalization can delay recovery. QEdgeChainDB extends a continuity-aware edge ledger with standardized ML-DSA-65 signatures, SHA-384 commitments, single-device signed record envelopes, authenticated encryption, and decoupled laboratory quorum finalization. On a commodity 16-logical-CPU host, 180 concurrent HTTP trials finalized 187,200 logical records. For 20 devices with encrypted storage, 32-record envelopes increased median paired throughput by 17.37 times relative to individual signing and reduced signature bytes per record by 95.83%. On the same host and screening design as the classical predecessor (180/180 passes), the initial post-quantum Docker campaign passed 179/180 runs; all three targeted repetitions of the timed-out configuration passed after reliability changes. A separate 48-run campaign with verified IPv4 kernel drop rules at configured probabilities up to 10% finalized all 48,000 events. These findings support signature amortization and durable acceptance as complementary mechanisms for resilient post-quantum telemetry. The evaluated quorum authorities are co-located; distributed Byzantine fault tolerance, realized packet-loss rates, and independent security assurance remain outside the established claims.",
+      "published_at": "2026-12-10T13:17:42Z",
+      "published_date": "2026-12-10",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.16739",
+      "pdf_url": "https://arxiv.org/pdf/2612.16739v1",
+      "identifiers": {
+        "arxiv": "2612.16739",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR",
+        "cs.DC"
+      ],
+      "bibtex": "@misc{Mohsenzadegan20263e1b4e,\n  title = {QEdgeChainDB: Efficient Post-Quantum Edge Ledgers for Resilient IoT Telemetry Through Signed Batching and Asynchronous Finalization},\n  author = {Kabeh Mohsenzadegan and Vahid Tavakkoli and Kyandoghere Kyamakya},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.16739}\n}",
+      "venue_priority": 0
+    },
+    {
+      "title": "HESTIA: Storage-Centric Algorithm-Hardware Co-Design for Efficient Query Processing on Homomorphically Encrypted Databases",
+      "authors": [
+        "Mayank Kabra",
+        "Harshita Gupta",
+        "Phillip Widdowson",
+        "Eirini Tzermpou",
+        "Rakesh Nadig",
+        "Ataberk Olgun",
+        "Rakesh Kumar",
+        "Onur Mutlu"
+      ],
+      "abstract": "Homomorphic encryption (HE) enables relational queries to run directly on an encrypted database without decryption, providing strong privacy for analytics over sensitive data. However, query processing on HE databases suffers from two key limitations. First, prior encrypted database systems fix the operand width of every column at encryption time, which forces a tradeoff between equality and range comparisons: 16-bit operands keep equality cheap but make range comparisons deep and slow, whereas small sliced digits do the opposite. Second, HE increases the database size by 100-1000x, so storage I/O dominates execution time for large encrypted scans. Processing inside a solid-state drive (SSD) avoids this transfer, but existing in-storage HE designs either cannot evaluate relational predicates or leave much of their logic idle. We propose HESTIA, a storage-centric algorithm-hardware co-designed system for high-performance and energy-efficient relational analytics on encrypted databases. First, HESTIA lays out each wide column as small fixed-width digits before encryption, replacing one deep homomorphic comparison with several shallow ones, and merges multiple equality tests at runtime into a single test whenever its cost model predicts a gain. Second, because shallow predicates keep ciphertexts and evaluation keys small, HESTIA fits its accelerator inside the power and thermal budget of a NAND-flash-based SSD, streaming ciphertexts directly from flash and holding the active evaluation keys in on-chip SRAM. On nine TPC-H and TPC-DS filter-aggregate queries, our software-only implementation outperforms state-of-the-art exact software by 5.9x on a CPU and 5.8x on a GPU (up to 28.7x and 57.5x). Our modeled in-SSD accelerator further outperforms the GPU by 152x and the best-performing prior ASIC with a 15.6 GB/s storage link by 1.5x on average, and reduces energy consumption by 23.6x.",
+      "published_at": "2026-12-10T12:12:41Z",
+      "published_date": "2026-12-10",
+      "source": "arxiv",
+      "venue": "arXiv",
+      "url": "https://arxiv.org/abs/2612.16627",
+      "pdf_url": "https://arxiv.org/pdf/2612.16627v1",
+      "identifiers": {
+        "arxiv": "2612.16627",
+        "doi": ""
+      },
+      "categories": [
+        "cs.CR",
+        "cs.AR",
+        "cs.DB"
+      ],
+      "bibtex": "@misc{Kabra2026e9eb53,\n  title = {HESTIA: Storage-Centric Algorithm-Hardware Co-Design for Efficient Query Processing on Homomorphically Encrypted Databases},\n  author = {Mayank Kabra and Harshita Gupta and Phillip Widdowson and Eirini Tzermpou and Rakesh Nadig and Ataberk Olgun and Rakesh Kumar and Onur Mutlu},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.16627}\n}",
+      "venue_priority": 0
+    },
     {
       "title": "pqc-mlir: Performance-Portable Compilation of Post-Quantum Cryptography Across CPU Architectures",
       "authors": [
@@ -72,107 +128,6 @@
         "cs.CR"
       ],
       "bibtex": "@misc{Singh2026f7e8d7,\n  title = {Towards Post-Quantum Blockchain Migration: Benchmarking ML-DSA, FN-DSA, and SLH-DSA in Polkadot Substrate},\n  author = {Raman Singh and Hitesh Tewari},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.13109}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "Verifiable CryptoNets: Proving Neural-Network Inference on Encrypted Data",
-      "authors": [
-        "Ignacio Cascudo",
-        "Anamaria Costache",
-        "Daniele Cozzo",
-        "Adrien Dubois",
-        "Dario Fiore",
-        "Antonio Guimarães",
-        "Eduardo Soria-Vazquez"
-      ],
-      "abstract": "Machine Learning as a Service (MLaaS) is increasingly used in sensitive domains such as medical diagnosis and financial decisions. In such settings, a client needs two guarantees from an untrusted provider: confidentiality of its inputs and integrity of the outputs, i.e., assurance that each prediction is the correct output of the agreed-upon model. Fully homomorphic encryption (FHE) provides the former by letting the provider evaluate the model on encrypted inputs, as first demonstrated on the MNIST and CIFAR-10 benchmarks by CryptoNets (ICML 2016) and LoLa (ICML 2019). FHE alone does not provide integrity, and the consequences go beyond a wrong answer: a client who decrypts maliciously crafted ciphertexts and acts on the result becomes a reaction oracle, which leaks information on its data or even its secret key. This issue is addressed by publicly verifiable FHE (vFHE), where the provider sends a succinct proof that the encrypted prediction was computed correctly, so that the client decrypts only ciphertexts that passed verification. Yet this class of vFHE solutions is still in its infancy: no existing system scales to the neural-network benchmarks that FHE could already evaluate a decade ago. We present Verifiable CryptoNets, a system for verifiable encrypted inference built on the CKKS scheme, where the provider evaluates the network on the client's encrypted inputs and proves that the encrypted predictions are the correct output of a committed model. Verifiable CryptoNets is the first end-to-end implemented system to scale to the MNIST and CIFAR-10 benchmarks: at 128-bit security, a batch of 2048 MNIST images is classified with 99% accuracy, proven in 6.4 seconds and verified in 0.4 seconds; a batch of 2048 CIFAR-10 images is classified with 73% accuracy, proven in 38 seconds and verified in 1.1 seconds.",
-      "published_at": "2026-12-08T06:25:59Z",
-      "published_date": "2026-12-08",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.12546",
-      "pdf_url": "https://arxiv.org/pdf/2612.12546v1",
-      "identifiers": {
-        "arxiv": "2612.12546",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR",
-        "cs.LG"
-      ],
-      "bibtex": "@misc{Cascudo2026fb3cf9,\n  title = {Verifiable CryptoNets: Proving Neural-Network Inference on Encrypted Data},\n  author = {Ignacio Cascudo and Anamaria Costache and Daniele Cozzo and Adrien Dubois and Dario Fiore and Antonio Guimarães and Eduardo Soria-Vazquez},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.12546}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "Topology-Induced Equilibrium-SAT-Based Post-Quantum Cryptography",
-      "authors": [
-        "Keum-Bae Cho"
-      ],
-      "abstract": "Current post-quantum public-key cryptography (PQC) establishes computational asymmetry by introducing noise or errors or by concealing algebraic or combinatorial structures. Noise-based schemes require careful parameter selection and implementation overhead, while structure-hiding approaches may leave residual information that provides clues for recovery attacks. Although many NP-hard problems have been studied as mathematical foundations for cryptography, worst-case hardness alone does not guarantee that cryptographically hard instances are consistently generated during public-key generation. In this work, we propose a new topology as a Hardness Filter designed to restrict the generation of easy instances by combining structures from two representative NP-complete problems, SAT and Hamiltonian Cycle (HC). This topology is constructed using a Toroidal Binomial Lattice (TBL) and Modular Stride Encapsulation (MSE). The proposed method structurally restricts the public-key generation distribution so that generated instances share a common Topology Invariant. We combine the Equilibrium-SAT-based cryptosystem introduced on arXiv in 2025 with this topology-based key-generation method to propose a noise-free cryptosystem termed Topology-Induced Equilibrium-SAT-Based Post-Quantum Cryptography. The proposed algorithm is designed to establish computational asymmetry between public and private keys and between plaintexts and ciphertexts through different mathematical structures. It uses topology instead of noise to control the structural properties of the public-key generation distribution and provides exact decryption for correctly generated keys and ciphertexts. The proposed structure also offers potential extensions to cooperative decryption, hierarchical encryption, and homomorphic encryption.",
-      "published_at": "2026-12-08T03:27:23Z",
-      "published_date": "2026-12-08",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.12393",
-      "pdf_url": "https://arxiv.org/pdf/2612.12393v1",
-      "identifiers": {
-        "arxiv": "2612.12393",
-        "doi": ""
-      },
-      "categories": [
-        "cs.CR",
-        "cs.CC"
-      ],
-      "bibtex": "@misc{Cho2026bb1fd8,\n  title = {Topology-Induced Equilibrium-SAT-Based Post-Quantum Cryptography},\n  author = {Keum-Bae Cho},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.12393}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "Chameleon: Compute in HE, Re-encode via MPC for Private Transformer Inference",
-      "authors": [
-        "Caokai Liang",
-        "Xinyuan Qian",
-        "Xiangfu Song",
-        "Hongwei Li",
-        "Guowen Xu"
-      ],
-      "abstract": "Privacy-preserving Transformer inference seeks to protect both user inputs and proprietary model parameters while revealing only the prescribed output. Existing hybrid systems typically evaluate linear operators with homomorphic encryption (HE) and nonlinear operators with secure multiparty computation (MPC), but interactive nonlinear evaluation makes inference highly sensitive to network latency. We present Chameleon, a low-interaction hybrid framework that evaluates all Transformer operators in HE while restricting MPC to secure re-encoding and refresh at selected HE-block boundaries, thereby replacing frequent operator-level interaction with sparse block-level interaction. Realizing this design efficiently, however, is challenging because different operators favor different HE representations, while matrix-multiplication placement and modulus-chain provisioning critically affect homomorphic cost. Chameleon addresses this challenge with HE Computation, MPC Re-encoding (HCMR), whose dedicated execution rules enable efficient composition of heterogeneous HE representations while avoiding model-wide bootstrapping. To accelerate matrix-heavy blocks, Chameleon further introduces subring-adaptive SinC packing for BLAS-reduced matrix multiplication, packing independent block-product tasks into otherwise unused SinC capacity without modifying the underlying matrix-multiplication kernels. In matched CPU experiments, Chameleon achieves up to 4.0$\\times$ and 3.5$\\times$ speedups over BLB and BumbleBee. On BERT-base, it uses 22.8$\\times$ and 32.6$\\times$ fewer interaction rounds than BLB and BOLT. At 400 Mbps, raising RTT from 0.5 to 120 ms adds only 16 seconds, versus 4.9 and 10.9 minutes for BLB and BumbleBee.",
-      "published_at": "2026-12-07T15:44:51Z",
-      "published_date": "2026-12-07",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.11328",
-      "pdf_url": "https://arxiv.org/pdf/2612.11328v1",
-      "identifiers": {
-        "arxiv": "2612.11328"
-      },
-      "categories": [
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Liang20266545ba,\n  title = {Chameleon: Compute in HE, Re-encode via MPC for Private Transformer Inference},\n  author = {Caokai Liang and Xinyuan Qian and Xiangfu Song and Hongwei Li and Guowen Xu},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.11328}\n}",
-      "venue_priority": 0
-    },
-    {
-      "title": "Can AI Migrate Us to the Post-Quantum Era? A Survey of Trustworthy Cryptographic Asset Discovery, Migration, and Security Assurance",
-      "authors": [
-        "Vishnu Narayanan Anilkumar",
-        "Abhijith Babu",
-        "Nandana Thilak"
-      ],
-      "abstract": "Moving an application to post-quantum cryptography requires changes to its code, key formats, protocols, and deployment. Large language models can help with this work, but a successful patch leaves important questions unanswered: were all relevant assets found, were their replacements used correctly, and will the changed system still satisfy its security requirements? We survey AI-assisted cryptographic asset discovery, migration, and verification through these questions. The scoping review covers 107 sources, bringing together direct AI/PQC studies, cryptographic analysis and repair tools, formal verification, and implemented migrations. We classify methods by their AI techniques, cryptographic targets, replacement strategies, and effects on dependencies. We then distinguish four claims that migration evaluations often conflate: functionality, completeness, standards conformance, and security. The resulting coverage model explains how missed assets limit the meaning of reported transformation success. Comparisons of fragment, repository, and component results show that current methods can assist with well-specified changes, while protocol coordination and complete asset coverage remain poorly established in the reviewed studies. AI-assisted verification of an existing messaging implementation offers a complementary source of assurance, subject to its stated assumptions. We use these findings to develop reporting requirements and research questions for security-preserving transformation, completeness checking, and continued crypto-agility.",
-      "published_at": "2026-12-07T14:43:28Z",
-      "published_date": "2026-12-07",
-      "source": "arxiv",
-      "venue": "arXiv",
-      "url": "https://arxiv.org/abs/2612.11211",
-      "pdf_url": "https://arxiv.org/pdf/2612.11211v1",
-      "identifiers": {
-        "arxiv": "2612.11211"
-      },
-      "categories": [
-        "cs.AI",
-        "cs.CR"
-      ],
-      "bibtex": "@misc{Anilkumar2026224419,\n  title = {Can AI Migrate Us to the Post-Quantum Era? A Survey of Trustworthy Cryptographic Asset Discovery, Migration, and Security Assurance},\n  author = {Vishnu Narayanan Anilkumar and Abhijith Babu and Nandana Thilak},\n  year = {2026},\n  howpublished = {arXiv},\n  url = {https://arxiv.org/abs/2612.11211}\n}",
       "venue_priority": 0
     }
   ]
